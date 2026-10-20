@@ -4,11 +4,11 @@ setlocal EnableExtensions EnableDelayedExpansion
 rem ============================================================
 rem  Portfel PRO (Bilans) - BUILD
 rem  1) sprawdza/pobiera wspolny Node.js (D:\Users\Admin\Środowiska\NodeJS)
-rem  2) uruchamia testy rozpoznawania (tests\parser.test.mjs)
+rem  2) uruchamia testy parsera, podgladu i zapisow rownoleglych
 rem  3) sklada czysta paczke strony PWA w Środowiska\Bilans\dist
 rem  4) kopiuje gotowy wynik do katalogu projektu (obok BUILD.cmd)
 rem ============================================================
-set "VERSION=1.2.158"
+set "VERSION=1.2.160"
 set "PROJECT_DIR=%~dp0"
 if "%PROJECT_DIR:~-1%"=="\" set "PROJECT_DIR=%PROJECT_DIR:~0,-1%"
 if not defined SRODOWISKA_ROOT set "SRODOWISKA_ROOT=D:\Users\Admin\Środowiska"
@@ -41,6 +41,18 @@ if not defined NODE (
 
 echo [2/4] Testy rozpoznawania wpisow...
 "!NODE!" "%PROJECT_DIR%\tests\parser.test.mjs" > "%APP_ENV%\logs\testy.log" 2>&1
+if errorlevel 1 (
+  type "%APP_ENV%\logs\testy.log"
+  echo BLAD: testy rozpoznawania nie przeszly.
+  exit /b 1
+)
+"!NODE!" "%PROJECT_DIR%\tests\preview.test.mjs" >> "%APP_ENV%\logs\testy.log" 2>&1
+if errorlevel 1 (
+  type "%APP_ENV%\logs\testy.log"
+  echo BLAD: test podgladu nie przeszedl.
+  exit /b 1
+)
+"!NODE!" "%PROJECT_DIR%\tests\parse-race.test.mjs" >> "%APP_ENV%\logs\testy.log" 2>&1
 set "TEST_RC=!errorlevel!"
 type "%APP_ENV%\logs\testy.log"
 if not "!TEST_RC!"=="0" (

@@ -1,11 +1,29 @@
-# Portfel PRO v. 1.2 / 158
+# Portfel PRO v. 1.2 / 160
 
 Lokalna aplikacja PWA do prowadzenia bilansu, historii, raportów, kalendarza i magazynu. Dane są zapisywane w IndexedDB, opcjonalnie mogą być synchronizowane przez Dropbox.
 
-## Najważniejsze zmiany wersji 158
+## Najważniejsze zmiany wersji 160
+
+- Naprawiono równoczesne zatwierdzanie kilku rozpoznanych wpisów: podczas zapisu wszystkie przyciski zatwierdzania i odrzucania, pola edycji i ponowne rozpoznanie są zablokowane. W efekcie nie da się powtórzyć zapisu ani pomylić indeksów kart.
+- Zablokowano odrzucanie pozycji podczas jej zapisywania. Po zakończeniu operacji wszystkie elementy są odblokowywane (również po błędzie walidacji lub bazy).
+- Spóźnione odpowiedzi AI nie nadpisują podglądu po rozpoczęciu zapisywania; podgląd usuwany jest dopiero po zatwierdzeniu transakcji.
+- Poprawiono informowanie o błędzie odświeżenia historii: zakończony zapis nie jest błędnie zgłaszany jako nieudany.
+- Dodano testy regresyjne `node tests/parse-race.test.mjs` dla szybkich kliknięć, odrzucania, zapisu zbiorczego i ponowienia po błędzie.
+- Zmieniono wersję i cache PWA na 160, bez zmiany formatu danych.
+
+## Zmiany wersji 159
+
+- Przeprojektowano podgląd rozpoznanych wydatków/przychodów według pierwszego mockupu: kwota i opis na pierwszym planie, cztery kafelki danych, osobne szczegóły, tagi oraz tekst źródłowy.
+- Dotknięcie kafelka otwiera i przewija do właściwego pola edycji; rozwijany panel „Edytuj szczegóły” zachowuje wszystkie 10 istniejących pól.
+- Dane w podsumowaniu aktualizują się na bieżąco podczas korekt, bez tracenia fokusu w formularzu.
+- „Odrzuć” usuwa pozycję tylko z podglądu, „Zatwierdź” zapisuje wybraną pozycję; przy wielu pozycjach nadal dostępne jest „Zatwierdź wszystkie”.
+- Zmieniono numer wersji i pamięć podręczną PWA na 159, aby urządzenia pobierały nowe style i kod.
+- Zasady rozpoznawania, baza danych, import/eksport, Dropbox, raporty i pozostałe zakładki bez zmian.
+
+## Zmiany wersji 158
 
 - raport główny: na telefonie i tablecie kafelek zmienia kolejność po długim przytrzymaniu i przeciągnięciu; na komputerze (mysz) tylko po złapaniu uchwytu ⠿; kolejność jest zapamiętywana po restarcie; poprawiono opis nad raportem;
-- ikona programu: wszystkie ikony PWA (192, 512, maskable 192/512 z marginesem bezpiecznej strefy, apple-touch-icon 180, favicon.ico oraz 16/32/48) wygenerowano z `icons/logo-portfel-pro.png`; ikony mikrofonu bez zmian; nowa nazwa cache service workera (`portfel-pro-v1-2-v158`) usuwa stare ikony;
+- ikona programu: wszystkie ikony PWA (192, 512, maskable 192/512 z marginesem bezpiecznej strefy, apple-touch-icon 180, favicon.ico oraz 16/32/48) wygenerowano z `icons/logo-portfel-pro.png`; ikony mikrofonu bez zmian; nowa nazwa cache service workera (`portfel-pro-v1-2-v159`) usuwa stare ikony;
 - usunięto z zakładki Raporty „Wydatki cykliczne” oraz „Raport grup” (zapisane wpisy, kopie i baza tagów/grup bez zmian);
 - kolejność w menu „Więcej”: Magazyn → Kopie → Kategorie i raport → Ustawienia → Pomoc (Pomoc zawsze ostatnia);
 - nowa kategoria „Telefony” (słowa: telefon, smartfon, iPhone, Samsung Galaxy, Redmi, karta SIM…); pojawia się też u istniejących użytkowników, bez zmiany danych;
@@ -68,10 +86,10 @@ Lokalna aplikacja PWA do prowadzenia bilansu, historii, raportów, kalendarza i 
 Uruchom `URUCHOM.cmd` (opcjonalnie z numerem portu, np. `URUCHOM.cmd 8080`). Skrypt użyje Pythona z `D:\Users\Admin\Środowiska\Python311`, systemowego Pythona albo — tylko gdy go brak — pobierze wspólną wersję do tego katalogu. Następnie otworzy:
 
 ```text
-http://127.0.0.1:8000/?v=158
+http://127.0.0.1:8000/?v=160
 ```
 
-`BUILD.cmd` sprawdza/pobiera wspólny Node.js (`Środowiska\NodeJS`), uruchamia testy rozpoznawania, składa czystą paczkę strony w `Środowiska\Bilans\dist` i kopiuje gotowy `Bilans-1.2.158-www.zip` do katalogu projektu. Logi trafiają do `Środowiska\Bilans\logs`.
+`BUILD.cmd` sprawdza/pobiera wspólny Node.js (`Środowiska\NodeJS`), uruchamia testy rozpoznawania, składa czystą paczkę strony w `Środowiska\Bilans\dist` i kopiuje gotowy `Bilans-1.2.160-www.zip` do katalogu projektu. Logi trafiają do `Środowiska\Bilans\logs`.
 
 Nie otwieraj `index.html` bezpośrednio z dysku, jeśli chcesz testować PWA, cache, import lub instalację.
 
@@ -95,6 +113,8 @@ Po pierwszym uruchomieniu online aplikacja zapisuje swoje pliki na urządzeniu. 
 node --check src/app.js
 node --check service-worker.js
 node tests/parser.test.mjs
+node tests/preview.test.mjs
+node tests/parse-race.test.mjs
 ```
 
-Manifesty `manifest.webmanifest` i `manifest-voice.webmanifest` muszą pozostać poprawnym JSON-em, a wszystkie zasoby PWA powinny używać wersji `v=158`.
+Manifesty `manifest.webmanifest` i `manifest-voice.webmanifest` muszą pozostać poprawnym JSON-em, a wszystkie zasoby PWA powinny używać wersji `v=160`.

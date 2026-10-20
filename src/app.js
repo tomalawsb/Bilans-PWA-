@@ -1,6 +1,6 @@
 const DB_NAME = 'bilans-pwa-etap1';
 const DB_VERSION = 4;
-const APP_VERSION = '1.2-158';
+const APP_VERSION = '1.2-160';
 const RAW_DROPBOX_DEFAULT_APP_KEY = String(window.PORTFEL_PRO_CONFIG?.dropboxAppKey || '').trim();
 const DROPBOX_DEFAULT_APP_KEY = /^WSTAW_TUTAJ/i.test(RAW_DROPBOX_DEFAULT_APP_KEY) ? '' : RAW_DROPBOX_DEFAULT_APP_KEY; // Ustaw w src/config.js, wtedy użytkownik klika tylko Połącz z Dropbox.
 const MAIN_INSTALL_KEY = 'portfel-pro-main-installed';
@@ -669,6 +669,7 @@ let editingId = null;
 let deferredInstallPrompt = null;
 let parsedDrafts = [];
 let parseRequestId = 0;
+let parseSaveInProgress = false;
 let tagRules = [];
 let learningRules = [];
 let customCategories = loadCustomCategories();
@@ -2983,14 +2984,100 @@ function optionsHtml(values, selectedValue) {
   }).join('');
 }
 
+// Kafelki podsumowania aktualizują się bez przebudowy formularza i utraty fokusu.
+function renderParseSummaryHtml() {
+  const total = summarize(parsedDrafts);
+  const amountClass = total.balance >= 0 ? 'amount-income' : 'amount-expense';
+  return `<span class="parse-summary-count" aria-label="Liczba rozpoznanych pozycji">✦ Rozpoznane pozycje: <b>${parsedDrafts.length}</b></span>
+    <span class="parse-summary-balance">Bilans: <b class="${amountClass}">${formatMoney(total.balance)}</b></span>`;
+}
+
 function updateParseSummary() {
   const summary = document.querySelector('#parseSummaryText');
-  if (!summary) return;
-  const total = summarize(parsedDrafts);
-  summary.innerHTML = `Rozpoznane pozycje: <b>${parsedDrafts.length}</b> · Bilans: <b>${formatMoney(total.balance)}</b>`;
+  if (summary) summary.innerHTML = renderParseSummaryHtml();
+}
+
+function parseDisplayDate(value) {
+  return isValidDateISO(value) ? value.split('-').reverse().join('.') : String(value || '');
+}
+
+function parseUiIcon(name) {
+  const icons = {
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>',
+    wallet: '<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M16 15h5M5 6V4h13"/>',
+    list: '<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+    home: '<path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3V10Z"/>',
+    edit: '<path d="M12 20h9M16 4l4 4L9 19l-5 1 1-5L16 4Z"/>',
+    file: '<path d="M7 3h8l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M15 3v6h5M9 13h8M9 17h8"/>',
+    tag: '<path d="M12 3H4a1 1 0 0 0-1 1v8l9 9 9-9-9-9Z"/><circle cx="7.5" cy="7.5" r="1"/>',
+    check: '<path d="m4 12 5 5L20 6"/>',
+    close: '<path d="M5 5l14 14M19 5 5 19"/>'
+  };
+  return `<svg class="parse-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[name] || icons.file}</svg>`;
+}
+
+function parseExpenseIcon(entry) {
+  if (entry.entryType === 'przychód') return '↗';
+  const text = `${entry.description || ''} ${entry.category || ''}`.toLocaleLowerCase('pl');
+  if (/aptek|lek(?!ki)|farmac|medycz/.test(text)) return '💊';
+  if (/paliw|benzyn|diesel|tankowan/.test(text)) return '⛽';
+  if (/jedzen|żywno|zakup|spożyw|sklep/.test(text)) return '🛒';
+  if (/telefon|smartfon/.test(text)) return '📱';
+  if (/prąd|energi|elektrycz/.test(text)) return '⚡';
+  return '💸';
+}
+
+function renderParsedTagChips(tags) {
+  const values = Array.isArray(tags) ? tags : normalizeTags(String(tags || ''));
+  return values.length
+    ? values.map(tag => `<span class="parse-tag-chip">${escapeHtml(tag)}</span>`).join('')
+    : '<span class="parse-none">Brak tagów</span>';
+}
+
+function refreshParsedCardDisplay(card, entry) {
+  if (!card || !entry) return;
+  const display = (field, value) => {
+    const node = card.querySelector(`[data-parse-display="${field}"]`);
+    if (node) node.textContent = value;
+  };
+  const isIncome = entry.entryType === 'przychód';
+  const amount = `${isIncome ? '+' : '-'}${formatMoney(entry.amount || 0)}`;
+  const category = entry.category || 'Inne';
+  const scope = normalizeScope(entry.scope);
+  const heroIcon = card.querySelector('.parse-hero-badge');
+  if (heroIcon) heroIcon.textContent = parseExpenseIcon(entry);
+  display('title', entry.description || 'Bez opisu');
+  display('type', `${isIncome ? 'Przychód' : 'Wydatek'} ${scope}`);
+  display('amount', amount);
+  display('date', parseDisplayDate(entry.entryDate));
+  display('entryType', isIncome ? 'Przychód' : 'Wydatek');
+  display('scope', scope);
+  display('category', category);
+  display('categoryChip', category);
+  display('scopeChip', scope);
+  display('paymentMethod', entry.paymentMethod || 'gotówka');
+  display('quantity', String(entry.quantity || 1).replace('.', ','));
+  display('description', entry.description || 'Bez opisu');
+  display('originalText', entry.originalText || 'Brak tekstu źródłowego');
+  const amountNode = card.querySelector('[data-parse-display="amount"]');
+  if (amountNode) {
+    amountNode.classList.toggle('amount-income', isIncome);
+    amountNode.classList.toggle('amount-expense', !isIncome);
+  }
+  const tagNode = card.querySelector('[data-parse-chips]');
+  if (tagNode) tagNode.innerHTML = renderParsedTagChips(entry.tags);
+  const meta = card.querySelector('[data-parse-metadata]');
+  if (meta) {
+    const parts = [entry.weekday || '', `grupa: ${resolveReportGroup(entry)}`];
+    if (entry.quantity > 1) parts.push(`ilość ${entry.quantity} · cena ${formatMoney(entry.unitAmount)}`);
+    if (entry.learningAppliedRuleId) parts.push(`nauczona reguła: ${entry.learningSuggestionNote || ''} (${entry.learningConfidence || ''}%)`);
+    if (entry.aiConfidence) parts.push(`AI: ${formatInventoryConfidence(entry.aiConfidence)}${entry.aiNotes ? ' · ' + entry.aiNotes : ''}`);
+    meta.textContent = parts.filter(Boolean).join(' · ');
+  }
 }
 
 function updateParsedDraftFromElement(target) {
+  if (parseSaveInProgress) return;
   const card = target.closest('[data-parse-index]');
   if (!card) return;
 
@@ -3030,15 +3117,18 @@ function updateParsedDraftFromElement(target) {
   }
 
   entry.updatedAt = new Date().toISOString();
+  refreshParsedCardDisplay(card, entry);
   updateParseSummary();
 }
 
-function collectParsedDraftsFromPreview() {
+function collectParsedDraftsFromPreview(selectedIndex = null) {
   const cards = Array.from(el.parsePreview.querySelectorAll('[data-parse-index]'));
   if (!cards.length) return;
 
   parsedDrafts = cards.map((card, index) => {
     const current = parsedDrafts[index] || {};
+    // Zatwierdzenie jednej pozycji nie wymaga poprawiania pozostałych.
+    if (selectedIndex !== null && index !== selectedIndex) return current;
     const read = field => card.querySelector(`[data-field="${field}"]`)?.value ?? '';
     const entryDate = read('entryDate');
     const amount = parseLooseAmount(read('amount'));
@@ -3071,75 +3161,149 @@ function collectParsedDraftsFromPreview() {
 }
 
 function setParsedSaveButtonsState(enabled) {
-  if (el.addParsedButton) el.addParsedButton.disabled = !enabled;
-  if (el.addParsedBottomButton) el.addParsedBottomButton.disabled = !enabled;
-  if (el.parseBottomActions) el.parseBottomActions.classList.toggle('hidden', !enabled);
+  // Karty mają własne przyciski. Zapis zbiorczy pokazujemy przy kilku wpisach.
+  const canSave = enabled && !parseSaveInProgress;
+  const showBatch = enabled && parsedDrafts.length > 1;
+  if (el.addParsedButton) {
+    el.addParsedButton.disabled = !canSave;
+    el.addParsedButton.classList.toggle('hidden', !showBatch);
+    el.addParsedButton.textContent = 'Zatwierdź wszystkie';
+  }
+  if (el.addParsedBottomButton) {
+    el.addParsedBottomButton.disabled = !canSave;
+    el.addParsedBottomButton.textContent = 'Zatwierdź wszystkie';
+  }
+  if (el.parseBottomActions) el.parseBottomActions.classList.toggle('hidden', !showBatch);
+}
+
+function setParsedSaveInProgress(inProgress) {
+  parseSaveInProgress = inProgress;
+  // Blokujemy CAŁY podgląd, nie tylko przycisk klikniętego wpisu.
+  // W przeciwnym razie drugi indeks może po zapisie wskazywać inną pozycję.
+  if (el.parsePreview) {
+    el.parsePreview.setAttribute('aria-busy', String(inProgress));
+    for (const control of el.parsePreview.querySelectorAll('button, input, select, textarea')) {
+      control.disabled = inProgress;
+    }
+  }
+  if (el.quickText) el.quickText.disabled = inProgress;
+  if (el.parseButton) {
+    el.parseButton.disabled = inProgress;
+    if (!inProgress) el.parseButton.textContent = 'Rozpoznaj';
+  }
+  setParsedSaveButtonsState(parsedDrafts.length > 0);
+  setVoiceButtonsState(voiceIsRecording);
 }
 
 function renderParsePreview() {
   if (!parsedDrafts.length) {
     el.parsePreview.innerHTML = '<div class="empty-state">Brak rozpoznanych pozycji.</div>';
     setParsedSaveButtonsState(false);
+    if (parseSaveInProgress) setParsedSaveInProgress(true);
     return;
   }
 
-  const total = summarize(parsedDrafts);
   el.parsePreview.innerHTML = `
-    <div class="parse-summary" id="parseSummaryText">
-      Rozpoznane pozycje: <b>${parsedDrafts.length}</b> · Bilans: <b>${formatMoney(total.balance)}</b>
-    </div>
+    <div class="parse-summary parse-summary-modern" id="parseSummaryText">${renderParseSummaryHtml()}</div>
     ${parsedDrafts.map((entry, index) => {
-      const amountClass = entry.entryType === 'przychód' ? 'amount-income' : 'amount-expense';
-      const learningInfo = entry.learningAppliedRuleId
-        ? ` · nauczona reguła: ${escapeHtml(entry.learningSuggestionNote || '')} (${escapeHtml(entry.learningConfidence || '')}%)`
-        : '';
-      const aiInfo = entry.aiConfidence
-        ? ` · AI: ${escapeHtml(formatInventoryConfidence(entry.aiConfidence))}${entry.aiNotes ? ` · ${escapeHtml(entry.aiNotes)}` : ''}`
-        : '';
+      const isIncome = entry.entryType === 'przychód';
+      const category = entry.category || 'Inne';
+      const scope = normalizeScope(entry.scope);
       return `
-        <article class="parse-card parse-card-editable" data-parse-index="${index}">
-          <div class="parse-card-header">
-            <strong>${index + 1}. Pozycja do zatwierdzenia</strong>
-            <span class="${amountClass}">${entry.entryType === 'przychód' ? '+' : '-'}${formatMoney(entry.amount)}</span>
+        <article class="parse-card parse-card-modern" data-parse-index="${index}" aria-label="Pozycja ${index + 1} z ${parsedDrafts.length}">
+          <div class="parse-item-counter">Pozycja ${index + 1} z ${parsedDrafts.length} · do zatwierdzenia</div>
+          <div class="parse-hero">
+            <div class="parse-hero-badge" aria-hidden="true">${parseExpenseIcon(entry)}</div>
+            <div class="parse-hero-copy">
+              <strong class="parse-hero-title" data-parse-display="title">${escapeHtml(entry.description || 'Bez opisu')}</strong>
+              <span class="parse-hero-subtitle" data-parse-display="type">${isIncome ? 'Przychód' : 'Wydatek'} ${escapeHtml(scope)}</span>
+              <div class="parse-hero-chips">
+                <span class="parse-category-pill">${parseUiIcon('home')} <span data-parse-display="categoryChip">${escapeHtml(category)}</span></span>
+                <span class="parse-scope-pill">${parseUiIcon('tag')} <span data-parse-display="scopeChip">${escapeHtml(scope)}</span></span>
+              </div>
+            </div>
+            <strong class="parse-hero-amount ${isIncome ? 'amount-income' : 'amount-expense'}" data-parse-display="amount">${isIncome ? '+' : '-'}${formatMoney(entry.amount)}</strong>
           </div>
-          <div class="parse-edit-grid">
-            <label>Data
-              <input data-field="entryDate" type="date" value="${escapeHtml(entry.entryDate)}">
-            </label>
-            <label>Typ
-              <select data-field="entryType">${optionsHtml(['wydatek', 'przychód'], entry.entryType)}</select>
-            </label>
-            <label>Rodzaj
-              <select data-field="scope">${optionsHtml(SCOPES, normalizeScope(entry.scope))}</select>
-            </label>
-            <label>Kategoria
-              <select data-field="category">${optionsHtml(getAllCategories(), entry.category || 'Inne')}</select>
-            </label>
-            <label>Kwota łączna
-              <input data-field="amount" type="text" inputmode="decimal" value="${escapeHtml(String(entry.amount).replace('.', ','))}">
-            </label>
-            <label>Ilość
-              <input data-field="quantity" type="text" inputmode="decimal" value="${escapeHtml(String(entry.quantity || 1).replace('.', ','))}">
-            </label>
-            <label>Płatność
-              <select data-field="paymentMethod">${optionsHtml(['gotówka', 'karta', 'bank', 'blik', 'inne'], entry.paymentMethod || 'gotówka')}</select>
-            </label>
-            <label class="wide">Opis
-              <input data-field="description" type="text" value="${escapeHtml(entry.description)}">
-            </label>
-            <label class="wide">Tagi
-              <input data-field="tags" type="text" value="${escapeHtml((entry.tags ?? []).join(', '))}">
-            </label>
-            <label class="wide">Tekst źródłowy
-              <textarea data-field="originalText" rows="2">${escapeHtml(entry.originalText || '')}</textarea>
-            </label>
+
+          <div class="parse-info-grid" aria-label="Najważniejsze informacje">
+            <button class="parse-info-tile" data-parse-open="entryDate" type="button" aria-label="Edytuj datę">
+              <span class="parse-info-icon">${parseUiIcon('calendar')}</span>
+              <span class="parse-info-copy"><span>Data</span><strong data-parse-display="date">${escapeHtml(parseDisplayDate(entry.entryDate))}</strong></span>
+            </button>
+            <button class="parse-info-tile" data-parse-open="paymentMethod" type="button" aria-label="Edytuj sposób płatności">
+              <span class="parse-info-icon">${parseUiIcon('wallet')}</span>
+              <span class="parse-info-copy"><span>Płatność</span><strong data-parse-display="paymentMethod">${escapeHtml(entry.paymentMethod || 'gotówka')}</strong></span>
+            </button>
+            <button class="parse-info-tile" data-parse-open="scope" type="button" aria-label="Edytuj rodzaj">
+              <span class="parse-info-icon">${parseUiIcon('list')}</span>
+              <span class="parse-info-copy"><span>Rodzaj</span><strong data-parse-display="scope">${escapeHtml(scope)}</strong></span>
+            </button>
+            <button class="parse-info-tile" data-parse-open="category" type="button" aria-label="Edytuj kategorię">
+              <span class="parse-info-icon">${parseUiIcon('home')}</span>
+              <span class="parse-info-copy"><span>Kategoria</span><strong data-parse-display="category">${escapeHtml(category)}</strong></span>
+            </button>
           </div>
-          <small>${escapeHtml(entry.weekday || '')} · grupa: ${escapeHtml(resolveReportGroup(entry))}${entry.quantity > 1 ? ` · ilość ${escapeHtml(entry.quantity)} · cena ${escapeHtml(formatMoney(entry.unitAmount))}` : ''}${learningInfo}${aiInfo}</small>
-        </article>
-      `;
+
+          <section class="parse-extra-section" aria-label="Szczegóły pozycji">
+            <div class="parse-section-heading"><h3>Szczegóły</h3><span>Podgląd danych</span></div>
+            <div class="parse-extra-row"><span>Ilość</span><strong data-parse-display="quantity">${escapeHtml(String(entry.quantity || 1).replace('.', ','))}</strong></div>
+            <div class="parse-extra-row"><span>Opis</span><strong data-parse-display="description">${escapeHtml(entry.description || 'Bez opisu')}</strong></div>
+            <div class="parse-extra-row parse-tags-row"><span>Tagi</span><div class="parse-tag-chips" data-parse-chips>${renderParsedTagChips(entry.tags)}</div></div>
+          </section>
+
+          <div class="parse-source-section">
+            <div class="parse-source-heading">${parseUiIcon('file')} <strong>Tekst źródłowy</strong></div>
+            <div class="parse-source-text" data-parse-display="originalText">${escapeHtml(entry.originalText || 'Brak tekstu źródłowego')}</div>
+          </div>
+
+          <details class="parse-details">
+            <summary>${parseUiIcon('edit')} <span>Edytuj szczegóły</span> <span class="parse-details-arrow" aria-hidden="true">⌄</span></summary>
+            <div class="parse-edit-grid">
+              <label>Data
+                <input data-field="entryDate" type="date" value="${escapeHtml(entry.entryDate)}">
+              </label>
+              <label>Typ
+                <select data-field="entryType">${optionsHtml(['wydatek', 'przychód'], entry.entryType)}</select>
+              </label>
+              <label>Rodzaj
+                <select data-field="scope">${optionsHtml(SCOPES, scope)}</select>
+              </label>
+              <label>Kategoria
+                <select data-field="category">${optionsHtml(getAllCategories(), category)}</select>
+              </label>
+              <label>Kwota łączna
+                <input data-field="amount" type="text" inputmode="decimal" value="${escapeHtml(String(entry.amount).replace('.', ','))}">
+              </label>
+              <label>Ilość
+                <input data-field="quantity" type="text" inputmode="decimal" value="${escapeHtml(String(entry.quantity || 1).replace('.', ','))}">
+              </label>
+              <label>Płatność
+                <select data-field="paymentMethod">${optionsHtml(['gotówka', 'karta', 'bank', 'blik', 'inne'], entry.paymentMethod || 'gotówka')}</select>
+              </label>
+              <label class="wide">Opis
+                <input data-field="description" type="text" value="${escapeHtml(entry.description)}">
+              </label>
+              <label class="wide">Tagi
+                <input data-field="tags" type="text" value="${escapeHtml((entry.tags ?? []).join(', '))}">
+              </label>
+              <label class="wide">Tekst źródłowy
+                <textarea data-field="originalText" rows="2">${escapeHtml(entry.originalText || '')}</textarea>
+              </label>
+            </div>
+          </details>
+          <small class="parse-card-metadata" data-parse-metadata></small>
+          <div class="parse-card-actions">
+            <button class="parse-reject-btn" type="button" data-parse-action="discard">${parseUiIcon('close')} Odrzuć</button>
+            <button class="parse-approve-btn" type="button" data-parse-action="approve">${parseUiIcon('check')} Zatwierdź</button>
+          </div>
+        </article>`;
     }).join('')}
   `;
+  for (const card of el.parsePreview.querySelectorAll('[data-parse-index]')) {
+    refreshParsedCardDisplay(card, parsedDrafts[Number(card.dataset.parseIndex)]);
+  }
   setParsedSaveButtonsState(true);
+  if (parseSaveInProgress) setParsedSaveInProgress(true);
 }
 
 function getBilansAiResponseSchema() {
@@ -3286,6 +3450,10 @@ function scrollToParseResult() {
 }
 
 async function handleParseText() {
+  if (parseSaveInProgress) {
+    showMessage('Poczekaj na zakończenie zapisywania wpisu.', 'error');
+    return false;
+  }
   const requestId = ++parseRequestId;
   const originalButtonText = el.parseButton?.textContent || 'Rozpoznaj';
   try {
@@ -3328,37 +3496,65 @@ async function handleParseText() {
   if (requestId === parseRequestId && parsedDrafts.length) scrollToParseResult();
 }
 
-async function handleAddParsedEntries() {
+async function handleAddParsedEntries(selectedIndex = null) {
+  // Ustawiamy blokadę synchronicznie, zanim nastąpi pierwszy await.
+  // Kolejne szybkie kliknięcia nie mogą uruchomić równoległego zapisu.
+  if (parseSaveInProgress) return false;
   if (!parsedDrafts.length) {
     showMessage('Najpierw rozpoznaj tekst.', 'error');
-    return;
+    return false;
   }
 
-  collectParsedDraftsFromPreview();
-  await ensureDatabaseReady();
+  setParsedSaveInProgress(true);
+  ++parseRequestId; // Odrzuć spóźnioną odpowiedź AI dla starego podglądu.
+  try {
+    collectParsedDraftsFromPreview(selectedIndex);
+    const selected = selectedIndex === null ? [...parsedDrafts] : [parsedDrafts[selectedIndex]].filter(Boolean);
+    if (!selected.length) throw new Error('Nie znaleziono wybranej pozycji.');
+    await ensureDatabaseReady();
 
-  const now = new Date().toISOString();
-  const learnedCount = await learnFromParsedEntries(parsedDrafts);
-  const entries = parsedDrafts.map(entry => {
-    const cleanEntry = stripLocalId(entry);
-    return {
-      ...cleanEntry,
-      syncId: cleanEntry.syncId || makeSyncId('entry'),
-      sourceDeviceId: cleanEntry.sourceDeviceId || getDeviceId(),
-      walletRecordedAt: cleanEntry.walletRecordedAt || now,
-      createdAt: cleanEntry.createdAt || now,
-      updatedAt: now
-    };
-  });
+    const now = new Date().toISOString();
+    const learnedCount = await learnFromParsedEntries(selected);
+    const entries = selected.map(entry => {
+      const cleanEntry = stripLocalId(entry);
+      return {
+        ...cleanEntry,
+        syncId: cleanEntry.syncId || makeSyncId('entry'),
+        sourceDeviceId: cleanEntry.sourceDeviceId || getDeviceId(),
+        walletRecordedAt: cleanEntry.walletRecordedAt || now,
+        createdAt: cleanEntry.createdAt || now,
+        updatedAt: now
+      };
+    });
 
-  await addManyEntries(entries);
-  el.quickText.value = '';
-  parsedDrafts = [];
-  renderParsePreview();
-  await reloadEntries();
-  el.quickText.focus();
-  showMessage(`Dodano wpisy z parsera: ${entries.length}${learnedCount ? ` · nauka: ${learnedCount}` : ''}.`);
-  scheduleDropboxAutoSync();
+    await addManyEntries(entries);
+    // Usuwamy podgląd dopiero po zakończeniu transakcji w bazie.
+    if (selectedIndex === null) {
+      parsedDrafts = [];
+    } else {
+      parsedDrafts.splice(selectedIndex, 1);
+    }
+    if (!parsedDrafts.length) el.quickText.value = '';
+    renderParsePreview();
+    renderVoicePreview();
+    // Nie sygnalizuj awarii zapisu, gdy zapis już się powiódł, a błąd
+    // dotyczy wyłącznie odświeżenia historii.
+    try {
+      await reloadEntries();
+    } catch (refreshError) {
+      console.error('Zapisano, ale nie udało się odświeżyć historii:', refreshError);
+      showMessage('Wpis zapisano, lecz nie udało się odświeżyć historii. Odśwież widok.', 'error');
+      scheduleDropboxAutoSync();
+      return true;
+    }
+    if (!parsedDrafts.length) el.quickText.focus();
+    showMessage(`Dodano wpisy z parsera: ${entries.length}${learnedCount ? ` · nauka: ${learnedCount}` : ''}.`);
+    scheduleDropboxAutoSync();
+    return true;
+  } finally {
+    // Także nieudana walidacja albo błąd bazy musi odblokować formularz.
+    setParsedSaveInProgress(false);
+  }
 }
 
 function escapeHtml(value) {
@@ -7599,8 +7795,8 @@ function setVoiceButtonsState(recording = false) {
   }
   if (el.voiceStopButton) el.voiceStopButton.disabled = !recording;
   const hasText = Boolean((el.voiceText?.value || '').trim());
-  if (el.voiceParseButton) el.voiceParseButton.disabled = recording || !hasText;
-  if (el.voiceSaveButton) el.voiceSaveButton.disabled = recording || !parsedDrafts.length;
+  if (el.voiceParseButton) el.voiceParseButton.disabled = recording || parseSaveInProgress || !hasText;
+  if (el.voiceSaveButton) el.voiceSaveButton.disabled = recording || parseSaveInProgress || !parsedDrafts.length;
 }
 
 function setVoiceStatus(text, type = '') {
@@ -7647,6 +7843,7 @@ function renderVoicePreview() {
 }
 
 async function copyVoiceTextToParser() {
+  if (parseSaveInProgress) throw new Error('Trwa zapisywanie poprzedniego wpisu.');
   const text = (el.voiceText?.value || '').trim();
   if (!text) throw new Error('Brak tekstu z mikrofonu do rozpoznania.');
   el.quickText.value = text;
@@ -7656,6 +7853,8 @@ async function copyVoiceTextToParser() {
 }
 
 function startVoiceRecording() {
+  if (parseSaveInProgress) return;
+  ++parseRequestId;
   const SpeechRecognition = getSpeechRecognitionConstructor();
   if (!SpeechRecognition) {
     setVoiceStatus('Ta przeglądarka nie obsługuje rozpoznawania mowy. Użyj Chrome/Edge na Androidzie albo wpisz tekst ręcznie.', 'error');
@@ -7749,8 +7948,10 @@ function stopVoiceRecording() {
 }
 
 async function saveVoiceParsedEntries() {
+  if (parseSaveInProgress) return;
   if (!parsedDrafts.length) await copyVoiceTextToParser();
-  await handleAddParsedEntries();
+  const saved = await handleAddParsedEntries();
+  if (!saved) return;
   if (el.voiceText) el.voiceText.value = '';
   parsedDrafts = [];
   renderParsePreview();
@@ -9569,6 +9770,35 @@ function bindEvents() {
   }
   el.parsePreview.addEventListener('input', event => updateParsedDraftFromElement(event.target));
   el.parsePreview.addEventListener('change', event => updateParsedDraftFromElement(event.target));
+  el.parsePreview.addEventListener('click', event => {
+    if (parseSaveInProgress) return;
+    const openButton = event.target.closest('[data-parse-open]');
+    if (openButton) {
+      const card = openButton.closest('[data-parse-index]');
+      const details = card?.querySelector('.parse-details');
+      if (details) {
+        details.open = true;
+        const field = details.querySelector(`[data-field="${openButton.dataset.parseOpen}"]`);
+        field?.focus({ preventScroll: true });
+        field?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      return;
+    }
+    const actionButton = event.target.closest('[data-parse-action]');
+    if (!actionButton || actionButton.disabled) return;
+    const index = Number(actionButton.closest('[data-parse-index]')?.dataset.parseIndex);
+    if (!Number.isInteger(index) || !parsedDrafts[index]) return;
+    if (actionButton.dataset.parseAction === 'discard') {
+      // Odrzucanie nie wymaga walidacji innych pozycji.
+      parsedDrafts.splice(index, 1);
+      renderParsePreview();
+      showMessage('Odrzucono pozycję. Nie została zapisana.');
+    } else if (actionButton.dataset.parseAction === 'approve') {
+      handleAddParsedEntries(index).catch(error => {
+        showMessage(error.message || 'Nie udało się zapisać pozycji.', 'error');
+      });
+    }
+  });
   if (el.cacheResetButton) el.cacheResetButton.addEventListener('click', clearAppCacheAndReload);
   el.quickText.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
@@ -9768,7 +9998,7 @@ function bindEvents() {
 async function init() {
   const today = todayISO();
   document.title = 'Portfel PRO';
-  if (el.appVersionBadge) el.appVersionBadge.textContent = 'v. 1.2 / 158';
+  if (el.appVersionBadge) el.appVersionBadge.textContent = 'v. 1.2 / 160';
   applyCalendarYearRollover();
   reportMonth = today.slice(0, 7);
   if (el.reportMonth) el.reportMonth.value = reportMonth;

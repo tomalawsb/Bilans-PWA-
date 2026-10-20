@@ -1,4 +1,4 @@
-﻿# upload_to_github.ps1
+# upload_to_github.ps1
 # Portfel PRO / Bilans-PWA-
 # Skrypt bezpieczny: pobiera aktualne repo do katalogu tymczasowego, kopiuje paczke programu i wysyla zmiany.
 
@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 $RepoUrl = "https://github.com/tomalawsb/Bilans-PWA-.git"
 $GitUserName = "Tomasz Wolak"
 $GitUserEmail = "wolak82@gmail.com"
-$DefaultCommitMessage = "Portfel PRO v1.2 158 - raport glowny, ikona, kategoria Telefony"
+$DefaultCommitMessage = "Portfel PRO v1.2 160 - poprawki zatwierdzania wpisow"
 
 function Stop-WithMessage($Message) {
     Write-Host ""
@@ -101,5 +101,5 @@ Set-Location $ProjectPath
 
 Write-Host "========================================"
 Ok "Gotowe. Projekt zostal wyslany na GitHub."
-Write-Host "Adres strony: https://tomalawsb.github.io/Bilans-PWA-/?v=158"
+Write-Host "Adres strony: https://tomalawsb.github.io/Bilans-PWA-/?v=160"
 Write-Host "========================================"

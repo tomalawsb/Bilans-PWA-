@@ -11,13 +11,13 @@
     const __manifestFile = new URLSearchParams(location.search).get('action') === 'voice'
       ? 'manifest-voice.webmanifest'
       : 'manifest.webmanifest';
-    document.write(`<link id="appManifest" rel="manifest" href="./${__manifestFile}?v=158">`);
+    document.write(`<link id="appManifest" rel="manifest" href="./${__manifestFile}?v=160">`);
   </script>
-  <link rel="icon" href="./icons/favicon.ico?v=158" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=158">
-  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=158">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=158">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=158">
+  <link rel="icon" href="./icons/favicon.ico?v=160" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=160">
+  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=160">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=160">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=160">
   <script>
     // Wygląd (motyw + rozmiar czcionki) ustawiany PRZED pierwszym renderowaniem,
     // żeby strona nie przeskakiwała po wczytaniu skryptu aplikacji.
@@ -31,7 +31,7 @@
       root.style.setProperty('--font-scale', String(scales[size]));
     })();
   </script>
-  <link rel="stylesheet" href="./src/styles.css?v=158">
+  <link rel="stylesheet" href="./src/styles.css?v=160">
 </head>
 <body data-theme="classic">
   <script>
@@ -42,9 +42,9 @@
   <main class="app-shell">
     <header class="app-header">
       <div class="brand-block">
-        <img class="app-logo" src="./icons/logo-portfel-pro.png?v=158" alt="Portfel PRO" width="46" height="46">
+        <img class="app-logo" src="./icons/logo-portfel-pro.png?v=160" alt="Portfel PRO" width="46" height="46">
         <div>
-          <h1>Portfel PRO <span id="appVersionBadge" class="version-badge">v. 1.2 / 158</span></h1>
+          <h1>Portfel PRO <span id="appVersionBadge" class="version-badge">v. 1.2 / 160</span></h1>
           <p id="todayLabel">&nbsp;</p>
           <script>
             try {
@@ -613,7 +613,7 @@
         <div class="panel-title-row">
           <div>
             <h2>Pomoc i instrukcja obsługi</h2>
-            <p>Krótka instrukcja dla Portfel PRO v. 1.2 / 158.</p>
+            <p>Krótka instrukcja dla Portfel PRO v. 1.2 / 160.</p>
           </div>
         </div>
 
@@ -715,7 +715,7 @@
             <ol>
               <li>W sekcji <strong>Więcej → Ustawienia</strong> kliknij <strong>Odśwież program</strong>.</li>
               <li>Odśwież stronę w przeglądarce.</li>
-              <li>Jeżeli dalej widzisz starą wersję, otwórz adres z dopiskiem <code>?v=158</code>.</li>
+              <li>Jeżeli dalej widzisz starą wersję, otwórz adres z dopiskiem <code>?v=160</code>.</li>
             </ol>
           </article>
         </div>
@@ -907,7 +907,7 @@
     </section>
   </main>
 
-  <script src="./src/config.js?v=158"></script>
-  <script src="./src/app.js?v=158" type="module"></script>
+  <script src="./src/config.js?v=160"></script>
+  <script src="./src/app.js?v=160" type="module"></script>
 </body>
 </html>
