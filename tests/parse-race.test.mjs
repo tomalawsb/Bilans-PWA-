@@ -145,4 +145,28 @@ function makeTest(draftNames) {
   assert.equal(t.pending.length,0);
   console.log('OK: brak wpisów nie otwiera transakcji');
 }
-console.log('Wynik: 5/5 testów wyścigów OK');
+// 6. Failed financial save must not teach E5/learning rules.
+{
+  const t=makeTest(['Nowa korekta']); let learned=0;
+  t.ctx.learnFromParsedEntries=async()=>{ learned++; return 1; };
+  const result=t.ctx.handleAddParsedEntries();
+  await t.awaitPending(); assert.equal(learned,0);
+  t.pending[0].reject(new Error('Błąd bazy'));
+  await assert.rejects(result,/Błąd bazy/);
+  assert.equal(learned,0);
+  console.log('OK: nieudany zapis nie uczy programu');
+}
+// 7. A failed learning update after a successful save must not cause duplicates.
+{
+  const t=makeTest(['Zapis udany']);
+  t.ctx.learnFromParsedEntries=async()=>{ throw new Error('test: błąd nauki'); };
+  t.ctx.console={ ...console, error() {} };
+  const result=t.ctx.handleAddParsedEntries();
+  await t.awaitPending(); t.pending[0].resolve();
+  assert.equal(await result,true);
+  assert.equal(t.saved.length,1);
+  assert.equal(t.ctx.parsedDrafts.length,0);
+  assert.equal(await t.ctx.handleAddParsedEntries(),false);
+  console.log('OK: błąd nauki nie zmienia udanego zapisu w ponowny zapis');
+}
+console.log('Wynik: 7/7 testów wyścigów i nauki po zapisie OK');

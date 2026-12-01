@@ -11,13 +11,13 @@
     const __manifestFile = new URLSearchParams(location.search).get('action') === 'voice'
       ? 'manifest-voice.webmanifest'
       : 'manifest.webmanifest';
-    document.write(`<link id="appManifest" rel="manifest" href="./${__manifestFile}?v=160">`);
+    document.write(`<link id="appManifest" rel="manifest" href="./${__manifestFile}?v=161-0112261418">`);
   </script>
-  <link rel="icon" href="./icons/favicon.ico?v=160" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=160">
-  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=160">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=160">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=160">
+  <link rel="icon" href="./icons/favicon.ico?v=161-0112261418" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=161-0112261418">
+  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=161-0112261418">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=161-0112261418">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=161-0112261418">
   <script>
     // Wygląd (motyw + rozmiar czcionki) ustawiany PRZED pierwszym renderowaniem,
     // żeby strona nie przeskakiwała po wczytaniu skryptu aplikacji.
@@ -31,7 +31,7 @@
       root.style.setProperty('--font-scale', String(scales[size]));
     })();
   </script>
-  <link rel="stylesheet" href="./src/styles.css?v=160">
+  <link rel="stylesheet" href="./src/styles.css?v=161-0112261418">
 </head>
 <body data-theme="classic">
   <script>
@@ -42,9 +42,9 @@
   <main class="app-shell">
     <header class="app-header">
       <div class="brand-block">
-        <img class="app-logo" src="./icons/logo-portfel-pro.png?v=160" alt="Portfel PRO" width="46" height="46">
+        <img class="app-logo" src="./icons/logo-portfel-pro.png?v=161-0112261418" alt="Portfel PRO" width="46" height="46">
         <div>
-          <h1>Portfel PRO <span id="appVersionBadge" class="version-badge">v. 1.2 / 160</span></h1>
+          <h1>Portfel PRO <span id="appVersionBadge" class="version-badge">161 v01.12.26.1418</span></h1>
           <p id="todayLabel">&nbsp;</p>
           <script>
             try {
@@ -152,6 +152,8 @@
           Tekst do rozpoznania
           <textarea id="quickText" data-help="Wpisz albo podyktuj tekst, np. „Dino 13,50 zł karta” lub „zarobek 100 zł ustawienie anteny”." rows="3" placeholder="np. Dino 13,50 zł karta" aria-describedby="quickTextHelp"></textarea>
         </label>
+        <p id="e5QuickStatus" class="field-help" role="status"></p>
+        <button id="e5RetryButton" type="button" class="ghost">Ponów podpowiedzi E5</button>
         <small id="quickTextHelp" class="field-help">Inne przykłady: „zarobek 100 zł ustawienie anteny gotówka”, „firmowe 2 routery po 150 zł przelew”, „prywatnie paliwo 200 zł blik”. Słowa <b>karta / gotówka / BLIK / przelew / z konta</b> oraz <b>firmowe / domowe / prywatnie</b> zawsze mają pierwszeństwo.</small>
         <div class="form-actions parser-actions">
           <button id="parseButton" type="button" data-help="Analizuje wpisany tekst i przygotowuje pozycje do zapisania. Niczego jeszcze nie zapisuje.">Rozpoznaj</button>
@@ -215,6 +217,7 @@
         <label>
           Płatność
           <select id="paymentMethod" name="paymentMethod" required>
+            <option value="nieokreślona">Nieokreślona</option>
             <option value="gotówka">Gotówka</option>
             <option value="karta">Karta</option>
             <option value="bank">Bank</option>
@@ -290,7 +293,8 @@
             Płatność
             <select id="filterPayment">
               <option value="">Wszystko</option>
-              <option value="gotówka">Gotówka</option>
+              <option value="nieokreślona">Nieokreślona</option>
+            <option value="gotówka">Gotówka</option>
               <option value="karta">Karta</option>
               <option value="bank">Bank</option>
               <option value="blik">BLIK</option>
@@ -613,7 +617,7 @@
         <div class="panel-title-row">
           <div>
             <h2>Pomoc i instrukcja obsługi</h2>
-            <p>Krótka instrukcja dla Portfel PRO v. 1.2 / 160.</p>
+            <p>Krótka instrukcja dla Portfel PRO 161 v01.12.26.1418.</p>
           </div>
         </div>
 
@@ -715,7 +719,7 @@
             <ol>
               <li>W sekcji <strong>Więcej → Ustawienia</strong> kliknij <strong>Odśwież program</strong>.</li>
               <li>Odśwież stronę w przeglądarce.</li>
-              <li>Jeżeli dalej widzisz starą wersję, otwórz adres z dopiskiem <code>?v=160</code>.</li>
+              <li>Jeżeli dalej widzisz starą wersję, otwórz adres z dopiskiem <code>?v=161-0112261418</code>.</li>
             </ol>
           </article>
         </div>
@@ -859,6 +863,14 @@
         </div>
       </section>
 
+      <section class="panel e5-settings-panel">
+        <h2>Lokalne podpowiedzi E5</h2>
+        <label><input id="e5Enabled" type="checkbox"> Podpowiadaj kategorię i rodzaj na podstawie zatwierdzonych wpisów</label>
+        <p>Podpowiedzi stosujesz samodzielnie w podglądzie. Model nie ustala płatności, kwot ani dat. Korzysta z maksymalnie 200 przykładów z korekt i wczytanych lat historii.</p>
+        <p id="e5Status" class="settings-status" role="status"></p>
+        <p>Na komputerze uruchom program przez URUCHOM.cmd. Telefon i wersja internetowa zachowują dotychczasowe rozpoznawanie. Dane podpowiedzi E5 pozostają na komputerze; ustawienia zewnętrznego AI są niezależne.</p>
+      </section>
+
       <section class="panel appearance-panel">
         <div class="panel-title-row">
           <div>
@@ -907,7 +919,8 @@
     </section>
   </main>
 
-  <script src="./src/config.js?v=160"></script>
-  <script src="./src/app.js?v=160" type="module"></script>
+  <script src="./src/config.js?v=161-0112261418"></script>
+  <script src="./src/e5.js?v=161-0112261418"></script>
+  <script src="./src/app.js?v=161-0112261418" type="module"></script>
 </body>
 </html>

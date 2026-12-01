@@ -2861,3 +2861,10 @@ body[data-theme="dark"] .parse-card-metadata { color: var(--muted) !important; }
   .parse-info-grid { grid-template-columns: 1fr; }
   .parse-hero-chips { gap: 4px; }
 }
+
+/* Optional local suggestions and explicit payment selection. */
+.e5-suggestion { margin: 12px 0; padding: 14px; border: 1px solid #67a6ba; border-radius: 12px; background: color-mix(in srgb, #0e7490 8%, transparent); overflow-wrap: anywhere; }
+.e5-suggestion p { margin: 8px 0; }
+.payment-choice { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 0; }
+.payment-choice span { flex-basis: 100%; }
+.payment-choice button { min-height: 42px; }

@@ -38,7 +38,7 @@ const cases = [
   ['prywatnie paliwo 200 karta', { entryType: 'wydatek', amount: 200, paymentMethod: 'karta', scope: 'domowe', category: 'Paliwo' }],
   ['zarobek 150 ustawienie anteny gotówka', { entryType: 'przychód', amount: 150, paymentMethod: 'gotówka', scope: 'firmowe', category: 'Montaże' }],
   ['firmowe router 300 przelew', { entryType: 'wydatek', amount: 300, paymentMethod: 'bank', scope: 'firmowe', category: 'Komputerowe' }],
-  ['hot dog 12,50', { entryType: 'wydatek', amount: 12.5, paymentMethod: 'gotówka', scope: 'domowe', category: 'Jedzenie' }],
+  ['hot dog 12,50', { entryType: 'wydatek', amount: 12.5, paymentMethod: 'nieokreślona', scope: 'domowe', category: 'Jedzenie' }],
   ['zakup dwóch routerów po 150 karta', { entryType: 'wydatek', amount: 300, paymentMethod: 'karta', scope: 'firmowe', category: 'Komputerowe' }],
   // Jawne słowa muszą wygrać z AI:
   ['Dino 13,50 kartą', { paymentMethod: 'karta' }, { platnosc: 'gotówka', rodzaj: 'firmowe' }],
@@ -78,7 +78,7 @@ api.learningRulesSet([{
   confirmations: 20, misses: 0, source: 'legacy'
 }]);
 for (const [text, expectedPayment] of [
-  ['2,25 sklep Węgrzyn', 'gotówka'],
+  ['2,25 sklep Węgrzyn', 'nieokreślona'],
   ['2,25 sklep Węgrzyn karta', 'karta'],
   ['2,25 sklep Węgrzyn blik', 'blik'],
   ['2,25 sklep Węgrzyn gotówką', 'gotówka']

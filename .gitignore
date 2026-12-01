@@ -7,3 +7,8 @@ __pycache__/
 ffcache*
 build/
 dist/
+
+# Gotowe foldery aplikacji (BUILD), bez źródeł i bez modeli
+Bilans * v*/
+.venv/
+venv/

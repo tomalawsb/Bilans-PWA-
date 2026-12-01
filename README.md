@@ -1,6 +1,61 @@
-# Portfel PRO v. 1.2 / 160
+# Bilans / Portfel PRO — 161 v01.12.26.1418
 
-Lokalna aplikacja PWA do prowadzenia bilansu, historii, raportów, kalendarza i magazynu. Dane są zapisywane w IndexedDB, opcjonalnie mogą być synchronizowane przez Dropbox.
+PWA do bilansu i historii wydatków. Dane pozostają w IndexedDB; Dropbox jest opcjonalny. Kod jest rozwijany na miejscu, bez paczek ZIP.
+
+## Zmiany tej wersji
+
+- Lokalne E5 podpowiada kategorię i rodzaj firmowy/domowy na podstawie zatwierdzonych wpisów oraz korekt. W podglądzie pokazuje podobny przykład i przyciski **Zastosuj podpowiedź / Pomiń**. Nie zmienia nic automatycznie.
+- Jawny rodzaj ma pierwszeństwo. E5 nie zmienia kwot, dat, typu przychód/wydatek ani płatności.
+- Brak podanej płatności oznacza **nieokreślona**. W podglądzie są szybkie przyciski Karta, BLIK, Gotówka, Przelew. Nieokreślona płatność nie wpływa na portfel gotówkowy. Historyczne wpisy pozostają bez zmian.
+- Rozpoznawanie nie uznaje samego słowa „online” za przelew.
+- Ręcznie wybrana kategoria, np. Monitoring, nie jest już zamieniana na Elektronika przy zapisie.
+- Nauka następuje dopiero po udanym zapisie; jej błąd nie powoduje powtórnego zapisu transakcji.
+- Spóźnione sugestie nie nadpisują edycji ani zapisanego/odrzuconego podglądu.
+
+## Uruchomienie
+
+Uruchom **URUCHOM.cmd**. Domyślny adres: `http://127.0.0.1:8000/`. Własny port: `URUCHOM.cmd -Port 8080` (także `URUCHOM.cmd 8080`). CMD ustala projekt przez `%~dp0`; PowerShell używa własnego położenia. Można uruchamiać z dowolnego folderu.
+
+Skrypt najpierw sprawdza istniejące narzędzia w `D:\Users\Admin\Środowiska`. Własne środowisko i zależności Bilansu znajdują się w `Środowiska\Bilans\venv`, a logi w `Środowiska\Bilans\logs`. Pierwsza instalacja brakujących zależności wymaga internetu. Kolejne uruchomienia działają bez niego. Nie używamy winget ani Pythona z dysku C:.
+
+Model jest czytany z `Środowiska\Modele\multilingual-e5-base-d1287505`. Nie jest kopiowany, modyfikowany ani pobierany automatycznie. Można ustawić `SRODOWISKA_ROOT` (rzeczywisty katalog poza C:) oraz `BILANS_E5_MODEL` (pełny katalog modelu).
+
+E5 jest domyślnie włączone przy lokalnym adresie. Wyłącznik: **Więcej → Ustawienia → Lokalne podpowiedzi E5**. Analiza odbywa się w tle. „Ponów podpowiedzi E5” pozwala ponowić próbę bez ponownego parsowania. Brak modelu, timeout lub awaria usługi pozostawiają działający parser. Zewnętrzne Gemini/OpenAI nadal działa według istniejących ustawień; E5 nie wyłącza wysyłania tekstu do wybranego dostawcy AI.
+
+**Historia zależy od adresu przeglądarki.** Dane z GitHub Pages lub innego portu nie pojawiają się automatycznie pod localhost. Użyj istniejącego importu kopii lub skonfigurowanej synchronizacji Dropbox. E5 nie odczytuje danych z innych aplikacji ani profili przeglądarki.
+
+Telefon i publiczna wersja PWA korzystają z parsera oraz ustawionego zewnętrznego AI. Ten etap nie uruchamia modelu na telefonie ani nie udostępnia komputera w sieci lokalnej.
+
+## Budowanie
+
+**BUILD.cmd** wykonuje sprawdzenie składni oraz testy JS/Python. Roboczy wynik powstaje w `Środowiska\Bilans\build`, a gotowy folder **Bilans 161 v01.12.26.1418** obok BUILD.cmd. Zawiera uruchamialną aplikację, bez modelu, venv i cache. Nie tworzy ZIP-ów. Ponowne budowanie istniejącej wersji wymaga nadania nowej wersji, aby nie nadpisać poprzedniego wyniku.
+
+Pip i npm mają wspólne cache w Środowiska. Zmienne Gradle/Maven także wskazują cache poza C:. JDK, Android SDK, Gradle, Maven i FFmpeg nie są potrzebne do tej aplikacji i nie są instalowane.
+
+## Dla programisty
+
+Bieżący stan i wyniki: [RAPORT_PROGRAMISTY.md](RAPORT_PROGRAMISTY.md).
+
+- `runtime/e5_service.py`: ONNX Runtime CPU + tokenizer, mean pooling z maską, normalizacja L2, 768 wymiarów, prefiks `query:` po obu stronach porównania podobnych opisów.
+- `runtime/server.py`: pliki PWA i API na 127.0.0.1; kontrola Host/Origin/tokena; brak CORS; API nie trafia do cache PWA. Wspólny model wyłącznie do odczytu.
+- `src/e5.js`: opcjonalny klient, limit 60 s, przełącznik i status. `src/app.js`: wybór przykładów, sprawdzanie aktualności podglądu i ręczne zastosowanie sugestii.
+- Maksymalnie 200 przykładów: najpierw aktualne korekty, potem najnowsza wczytana historia. Wyłączone reguły są pomijane. Sprzeczne przykłady historyczne zostają zachowane; korekta identycznej frazy ma pierwszeństwo. Archiwalne lata trzeba wcześniej wczytać w Historii.
+- Progi podobieństwa 0,82 i przewagi 0,03 są heurystykami, nie procentową pewnością. Sprzeczne bliskie wyniki wstrzymują sugestię danego pola. Wymagana ocena na rzeczywistych przykładach użytkownika przed ewentualną automatyzacją.
+- Wektory są przechowywane tylko w RAM procesu (limit 4096). Po restarcie są obliczane ponownie. Nie są synchronizowane przez Dropbox.
+- `version.json` zawiera wersję `<numer> vDD.MM.RR.GGMM` w czasie Europe/Warsaw. Przy wydaniu trzeba zaktualizować też APP_VERSION w JS, etykiety HTML, manifesty i identyfikator/cache URL PWA.
+
+Testy bez modelu uruchamia BUILD. Dodatkowe kontrole (korzystają z narzędzi już zainstalowanych w Środowiska):
+
+```text
+Środowiska\Bilans\venv\Scripts\python.exe -B tests/e5-smoke.py
+node tests/browser-e5.cjs
+```
+
+Test przeglądarkowy wymaga działającego serwera testowego na porcie 8766, Playwright przez NODE_PATH, istniejącej przeglądarki przez BILANS_TEST_CHROME oraz BILANS_TEST_DIR poza projektem. TEMP/TMP i PLAYWRIGHT_BROWSERS_PATH ustaw na Środowiska. Używa izolowanych danych syntetycznych, bez profilu i historii użytkownika.
+
+Źródła implementacji: https://huggingface.co/intfloat/multilingual-e5-base oraz https://onnxruntime.ai/docs/get-started/with-python.html.
+
+## Historia wcześniejszych wersji
 
 ## Najważniejsze zmiany wersji 160
 
@@ -81,40 +136,3 @@ Lokalna aplikacja PWA do prowadzenia bilansu, historii, raportów, kalendarza i 
 - edycja istniejącego wpisu odbywa się w osobnym oknie otwieranym z Historii.
 - rutynowa synchronizacja Dropbox nie wyświetla globalnego banera i nie przesuwa zawartości ekranu; jej stan jest widoczny tylko w zakładce Kopie, natomiast błędy nadal są pokazywane globalnie.
 
-## Uruchomienie lokalne
-
-Uruchom `URUCHOM.cmd` (opcjonalnie z numerem portu, np. `URUCHOM.cmd 8080`). Skrypt użyje Pythona z `D:\Users\Admin\Środowiska\Python311`, systemowego Pythona albo — tylko gdy go brak — pobierze wspólną wersję do tego katalogu. Następnie otworzy:
-
-```text
-http://127.0.0.1:8000/?v=160
-```
-
-`BUILD.cmd` sprawdza/pobiera wspólny Node.js (`Środowiska\NodeJS`), uruchamia testy rozpoznawania, składa czystą paczkę strony w `Środowiska\Bilans\dist` i kopiuje gotowy `Bilans-1.2.160-www.zip` do katalogu projektu. Logi trafiają do `Środowiska\Bilans\logs`.
-
-Nie otwieraj `index.html` bezpośrednio z dysku, jeśli chcesz testować PWA, cache, import lub instalację.
-
-## Instalacja
-
-- Portfel PRO: Więcej → Ustawienia → Aplikacja i skróty → Zainstaluj aplikację. Przycisk jest widoczny wyłącznie, kiedy instalacja jest dostępna.
-- Mikrofon: Więcej → Ustawienia → Aplikacja i skróty → Zainstaluj mikrofon. Otwiera osobną aplikację z własną ikoną i manifestem.
-- Kopie danych i import znajdują się w zakładce Kopie.
-
-## Inteligentne rozpoznawanie
-
-Bez klucza API działa parser lokalny i samouczenie. Po zapisaniu klucza w Ustawieniach tekst z sekcji „Paragon / szybkie AI” jest klasyfikowany przez wybranego dostawcę AI. Jawne określenia typu, np. „dochód” lub „wydatek”, zawsze mają pierwszeństwo przed sugestią modelu.
-
-## Praca bez internetu
-
-Po pierwszym uruchomieniu online aplikacja zapisuje swoje pliki na urządzeniu. Następne uruchomienia oraz wszystkie operacje na lokalnych danych działają offline. Jeśli włączono Dropbox, zmiany oczekują lokalnie i synchronizują się po powrocie internetu. Zewnętrzne AI oraz przeglądarkowe rozpoznawanie mowy mogą wymagać sieci, ale wpisywanie tekstu i parser lokalny działają bez niej.
-
-## Kontrole techniczne
-
-```text
-node --check src/app.js
-node --check service-worker.js
-node tests/parser.test.mjs
-node tests/preview.test.mjs
-node tests/parse-race.test.mjs
-```
-
-Manifesty `manifest.webmanifest` i `manifest-voice.webmanifest` muszą pozostać poprawnym JSON-em, a wszystkie zasoby PWA powinny używać wersji `v=160`.

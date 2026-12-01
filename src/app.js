@@ -1,6 +1,6 @@
 const DB_NAME = 'bilans-pwa-etap1';
 const DB_VERSION = 4;
-const APP_VERSION = '1.2-160';
+const APP_VERSION = '161 v01.12.26.1418';
 const RAW_DROPBOX_DEFAULT_APP_KEY = String(window.PORTFEL_PRO_CONFIG?.dropboxAppKey || '').trim();
 const DROPBOX_DEFAULT_APP_KEY = /^WSTAW_TUTAJ/i.test(RAW_DROPBOX_DEFAULT_APP_KEY) ? '' : RAW_DROPBOX_DEFAULT_APP_KEY; // Ustaw w src/config.js, wtedy użytkownik klika tylko Połącz z Dropbox.
 const MAIN_INSTALL_KEY = 'portfel-pro-main-installed';
@@ -1168,6 +1168,8 @@ function isValidLocalEntryId(value) {
 function prepareEntryForStorage(entry, options = {}) {
   const { forceNewId = false } = options;
   const cleaned = { ...entry };
+  delete cleaned.e5Suggestion;
+  delete cleaned.e5Applied;
   delete cleaned.learningOriginalCategory;
   delete cleaned.learningSourceText;
   delete cleaned.learningConfidence;
@@ -1468,12 +1470,10 @@ function inferStandardBilansCategoryFromText(text = '') {
 }
 
 function normalizeStandardBilansCategory(value = '', sourceText = '', fallback = 'Inne') {
+  // Deliberate category wins over aliases, e.g. Monitoring must not become Elektronika.
+  if (isKnownCategory(value)) return normalizeKnownCategory(value, fallback);
   const direct = STANDARD_BILANS_CATEGORY_DIRECT.get(categoryKey(value));
   if (direct) return normalizeKnownCategory(direct, direct);
-
-  // Wartość wybrana przez użytkownika, także kategoria własna, ma pierwszeństwo
-  // przed ponownym wnioskowaniem z opisu podczas zapisu podglądu.
-  if (isKnownCategory(value)) return normalizeKnownCategory(value, fallback);
 
   const inferred = inferStandardBilansCategoryFromText(`${value} ${sourceText}`);
   if (inferred) return normalizeKnownCategory(inferred, inferred);
@@ -2640,13 +2640,13 @@ function detectPaymentMethod(text) {
     return 'karta';
   }
 
-  if (/\bbank\b|\bbankiem\b|\bprzelew\b|\bprzelewem\b|\bkonto\b|\bz konta\b|\bna konto\b|\bonline\b|\binternetowo\b|\belektronicznie\b|\bplatnosc elektroniczna\b|\bplatnosc online\b|\bpaypal\b|\bpayu\b|\bgoogle pay\b|\bapple pay\b/.test(normalized)) {
+  if (/\bbank\b|\bbankiem\b|\bprzelew\b|\bprzelewem\b|\bkonto\b|\bz konta\b|\bna konto\b/.test(normalized)) {
     return 'bank';
   }
 
   if (/\bgotowka\b|\bgotowkowo\b|\bcash\b|\bdo reki\b|\bw gotowce\b/.test(normalized)) return 'gotówka';
 
-  return 'gotówka';
+  return 'nieokreślona';
 }
 
 const QUANTITY_WORDS = { dwa: 2, dwie: 2, dwoch: 2, dwu: 2, trzy: 3, trzech: 3, cztery: 4, czterech: 4, piec: 5, pieciu: 5, szesc: 6, szesciu: 6 };
@@ -2878,7 +2878,7 @@ function validateParsedEntry(entry = {}) {
   next.amount = Number.isFinite(amount) && amount > 0 ? Math.round(amount * 100) / 100 : 0;
   if (!['wydatek', 'przychód'].includes(next.entryType)) next.entryType = 'wydatek';
   next.scope = normalizeScope(next.scope);
-  if (!['gotówka', 'karta', 'bank', 'blik', 'inne'].includes(next.paymentMethod)) next.paymentMethod = 'gotówka';
+  if (!['nieokreślona', 'gotówka', 'karta', 'bank', 'blik', 'inne'].includes(next.paymentMethod)) next.paymentMethod = 'nieokreślona';
   if (!isKnownCategory(next.category)) next.category = normalizeKnownCategory(next.category, 'Inne');
   if (!isValidDateISO(next.entryDate)) next.entryDate = todayISO();
   next.weekday = getWeekday(next.entryDate);
@@ -3055,7 +3055,7 @@ function refreshParsedCardDisplay(card, entry) {
   display('category', category);
   display('categoryChip', category);
   display('scopeChip', scope);
-  display('paymentMethod', entry.paymentMethod || 'gotówka');
+  display('paymentMethod', entry.paymentMethod || 'nieokreślona');
   display('quantity', String(entry.quantity || 1).replace('.', ','));
   display('description', entry.description || 'Bez opisu');
   display('originalText', entry.originalText || 'Brak tekstu źródłowego');
@@ -3086,6 +3086,10 @@ function updateParsedDraftFromElement(target) {
   if (!entry) return;
 
   const field = target.dataset.field;
+  if (!field) return;
+  invalidatePendingRecognition();
+  delete entry.e5Suggestion;
+  card.querySelector('.e5-suggestion')?.remove();
   const value = target.value;
 
   if (field === 'entryDate') {
@@ -3107,7 +3111,7 @@ function updateParsedDraftFromElement(target) {
     const quantity = parseLooseAmount(value) || 1;
     entry.quantity = quantity;
   } else if (field === 'paymentMethod') {
-    entry.paymentMethod = value || 'gotówka';
+    entry.paymentMethod = value || 'nieokreślona';
   } else if (field === 'description') {
     entry.description = value.trim();
   } else if (field === 'tags') {
@@ -3149,7 +3153,7 @@ function collectParsedDraftsFromPreview(selectedIndex = null) {
       amount,
       unitAmount: current.unitAmount || amount,
       quantity,
-      paymentMethod: read('paymentMethod') || 'gotówka',
+      paymentMethod: read('paymentMethod') || 'nieokreślona',
       description,
       originalText: read('originalText'),
       tags: normalizeTags(read('tags')),
@@ -3195,6 +3199,15 @@ function setParsedSaveInProgress(inProgress) {
   setVoiceButtonsState(voiceIsRecording);
 }
 
+function invalidatePendingRecognition() {
+  ++parseRequestId;
+  globalThis.BilansE5?.cancel();
+  if (!parseSaveInProgress && el.parseButton) {
+    el.parseButton.disabled = false;
+    el.parseButton.textContent = 'Rozpoznaj';
+  }
+}
+
 function renderParsePreview() {
   if (!parsedDrafts.length) {
     el.parsePreview.innerHTML = '<div class="empty-state">Brak rozpoznanych pozycji.</div>';
@@ -3212,6 +3225,8 @@ function renderParsePreview() {
       return `
         <article class="parse-card parse-card-modern" data-parse-index="${index}" aria-label="Pozycja ${index + 1} z ${parsedDrafts.length}">
           <div class="parse-item-counter">Pozycja ${index + 1} z ${parsedDrafts.length} · do zatwierdzenia</div>
+          ${entry.e5Suggestion ? renderE5SuggestionHtml(entry.e5Suggestion) : ''}
+          ${entry.paymentMethod === 'nieokreślona' ? `<div class="payment-choice"><span>Nie podano płatności. Wybierz lub pozostaw nieokreśloną:</span>${[['karta','Karta'],['blik','BLIK'],['gotówka','Gotówka'],['bank','Przelew']].map(([value,label]) => `<button type="button" data-payment-choice="${value}">${label}</button>`).join('')}</div>` : ''}
           <div class="parse-hero">
             <div class="parse-hero-badge" aria-hidden="true">${parseExpenseIcon(entry)}</div>
             <div class="parse-hero-copy">
@@ -3232,7 +3247,7 @@ function renderParsePreview() {
             </button>
             <button class="parse-info-tile" data-parse-open="paymentMethod" type="button" aria-label="Edytuj sposób płatności">
               <span class="parse-info-icon">${parseUiIcon('wallet')}</span>
-              <span class="parse-info-copy"><span>Płatność</span><strong data-parse-display="paymentMethod">${escapeHtml(entry.paymentMethod || 'gotówka')}</strong></span>
+              <span class="parse-info-copy"><span>Płatność</span><strong data-parse-display="paymentMethod">${escapeHtml(entry.paymentMethod || 'nieokreślona')}</strong></span>
             </button>
             <button class="parse-info-tile" data-parse-open="scope" type="button" aria-label="Edytuj rodzaj">
               <span class="parse-info-icon">${parseUiIcon('list')}</span>
@@ -3278,7 +3293,7 @@ function renderParsePreview() {
                 <input data-field="quantity" type="text" inputmode="decimal" value="${escapeHtml(String(entry.quantity || 1).replace('.', ','))}">
               </label>
               <label>Płatność
-                <select data-field="paymentMethod">${optionsHtml(['gotówka', 'karta', 'bank', 'blik', 'inne'], entry.paymentMethod || 'gotówka')}</select>
+                <select data-field="paymentMethod">${optionsHtml(['nieokreślona', 'gotówka', 'karta', 'bank', 'blik', 'inne'], entry.paymentMethod || 'nieokreślona')}</select>
               </label>
               <label class="wide">Opis
                 <input data-field="description" type="text" value="${escapeHtml(entry.description)}">
@@ -3321,7 +3336,7 @@ function getBilansAiResponseSchema() {
             typ: { type: 'string', enum: ['wydatek', 'przychód'] },
             rodzaj: { type: 'string', enum: ['domowe', 'firmowe', 'nieokreślone'] },
             kategoria: { type: 'string' },
-            platnosc: { type: 'string', enum: ['gotówka', 'karta', 'bank', 'blik', 'inne'] },
+            platnosc: { type: 'string', enum: ['nieokreślona', 'gotówka', 'karta', 'bank', 'blik', 'inne'] },
             opis: { type: 'string' },
             pewnosc: { type: 'number' },
             uwagi: { type: 'string' }
@@ -3388,7 +3403,7 @@ function applyBilansAiAnalysis(drafts, payload) {
       scope: explicitScope || normalizeScope(raw.rodzaj || entry.scope),
       category: aiCategory || entry.category || 'Inne',
       // AI nie zgaduje płatności. Jawne słowo z bieżącego tekstu wygrywa,
-      // a bez niego zachowujemy wynik lokalnego parsera (domyślnie gotówka).
+      // a bez niego zachowujemy wynik lokalnego parsera (bez informacji: nieokreślona).
       paymentMethod: explicitPayment || entry.paymentMethod,
       description: String(raw.opis || entry.description || '').trim() || entry.description,
       aiConfidence: confidence,
@@ -3426,6 +3441,83 @@ async function callBilansAi(sourceText, drafts) {
     schema: getBilansAiResponseSchema(),
     schemaName: 'bilans_analysis'
   });
+}
+
+function e5Examples() {
+  const seen = new Set();
+  const examples = [];
+  const corrected = new Set(learningRules.map(rule => normalizeLearningPhrase(rule.phrase)));
+  const sources = [
+    ...learningRules.filter(rule => !rule.disabled).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+      .map(rule => ({ ...rule, text: rule.phrase, correction: true })),
+    ...[...allEntries].sort((a, b) => String(b.updatedAt || b.entryDate).localeCompare(String(a.updatedAt || a.entryDate)))
+      .map(entry => ({ ...entry, text: entry.description || entry.originalText }))
+  ];
+  for (const source of sources) {
+    const text = String(source.text || '').trim().slice(0, 512);
+    const key = normalizeLearningPhrase(text);
+    const identity = source.correction ? key : JSON.stringify([key, source.category, source.scope, source.entryType]);
+    if (!text || !key || seen.has(identity) || !isKnownCategory(source.category)) continue;
+    if (!source.correction && corrected.has(key)) continue;
+    if (learningRules.some(rule => rule.disabled && normalizeLearningPhrase(rule.phrase) === key)) continue;
+    seen.add(identity);
+    examples.push({ text, category: source.category, scope: source.scope || '', entryType: source.entryType || '' });
+    if (examples.length === 200) break;
+  }
+  return examples;
+}
+
+async function requestE5Suggestions(requestId = parseRequestId) {
+  if (!window.BilansE5?.enabled() || parseSaveInProgress || !parsedDrafts.length) return;
+  const fingerprint = JSON.stringify(parsedDrafts);
+  const queries = parsedDrafts.map(entry => {
+    const text = String(entry.originalText || entry.description || '').trim().slice(0, 512);
+    const commands = entry.explicitCommands || detectExplicitCommands(text);
+    return { text, entryType: commands.entryType || entry.entryType || '', scope: commands.scope || '' };
+  });
+  const suggestions = await window.BilansE5.suggest(queries, e5Examples());
+  if (requestId !== parseRequestId || parseSaveInProgress || !window.BilansE5.enabled()) return;
+  // An edit, discard, save, or new recognition makes the whole snapshot obsolete.
+  if (JSON.stringify(parsedDrafts) !== fingerprint) {
+    window.BilansE5.status('E5: podgląd zmienił się podczas analizy. Możesz ponowić podpowiedzi.');
+    return;
+  }
+  if (!suggestions.length) return;
+  let changed = false;
+  parsedDrafts.forEach((entry, index) => {
+    const raw = suggestions[index] || {};
+    const commands = entry.explicitCommands || detectExplicitCommands(entry.originalText || entry.description);
+    const suggestion = {};
+    if (isKnownCategory(raw.category?.value) && raw.category.value !== 'Inne' && raw.category.value !== entry.category) suggestion.category = raw.category;
+    if (!commands.scope && ['firmowe', 'domowe'].includes(raw.scope?.value) && raw.scope.value !== entry.scope) suggestion.scope = raw.scope;
+    if (Object.keys(suggestion).length || entry.e5Suggestion) changed = true;
+    if (Object.keys(suggestion).length) entry.e5Suggestion = suggestion;
+    else delete entry.e5Suggestion;
+  });
+  if (changed) renderParsePreview();
+}
+
+function renderE5SuggestionHtml(suggestion) {
+  const rows = [['category', 'Kategoria'], ['scope', 'Rodzaj']].filter(([key]) => suggestion[key]);
+  return `<aside class="e5-suggestion"><strong>Podpowiedź z podobnych wpisów</strong>
+    ${rows.map(([key, label]) => `<p>${label}: <b>${escapeHtml(suggestion[key].value)}</b><br><small>Podobny przykład: „${escapeHtml(suggestion[key].example)}”</small></p>`).join('')}
+    <small>To podobieństwo opisów, nie pewność poprawnego przypisania.</small>
+    <div class="form-actions"><button type="button" data-parse-action="e5-apply">Zastosuj podpowiedź</button>
+    <button type="button" class="ghost" data-parse-action="e5-dismiss">Pomiń</button></div></aside>`;
+}
+
+function applyE5Suggestion(entry) {
+  const suggestion = entry.e5Suggestion;
+  if (!suggestion) return entry;
+  const commands = entry.explicitCommands || detectExplicitCommands(entry.originalText || entry.description);
+  const next = { ...entry };
+  if (isKnownCategory(suggestion.category?.value)) next.category = suggestion.category.value;
+  if (!commands.scope && ['firmowe', 'domowe'].includes(suggestion.scope?.value)) next.scope = suggestion.scope.value;
+  if (commands.scope) next.scope = commands.scope;
+  // Do not change amount, date, type, description or payment method.
+  delete next.e5Suggestion;
+  next.e5Applied = true;
+  return next;
 }
 
 function getStickyTopOffset() {
@@ -3492,6 +3584,9 @@ async function handleParseText() {
       el.parseButton.textContent = originalButtonText;
     }
   }
+  if (requestId === parseRequestId) requestE5Suggestions(requestId).catch(() => {
+    window.BilansE5?.status('E5 jest niedostępne. Możesz zapisać wynik parsera.');
+  });
   // Jedno przewinięcie dopiero po wyniku końcowym (także po odpowiedzi AI).
   if (requestId === parseRequestId && parsedDrafts.length) scrollToParseResult();
 }
@@ -3514,7 +3609,7 @@ async function handleAddParsedEntries(selectedIndex = null) {
     await ensureDatabaseReady();
 
     const now = new Date().toISOString();
-    const learnedCount = await learnFromParsedEntries(selected);
+    let learnedCount = 0;
     const entries = selected.map(entry => {
       const cleanEntry = stripLocalId(entry);
       return {
@@ -3528,6 +3623,10 @@ async function handleAddParsedEntries(selectedIndex = null) {
     });
 
     await addManyEntries(entries);
+    // Learn only after the actual transaction succeeds. Learning failure cannot
+    // turn a completed financial save into a retry (and a duplicate transaction).
+    try { learnedCount = await learnFromParsedEntries(selected); }
+    catch (error) { console.error('Zapisano wpisy, ale nie zaktualizowano nauki:', error); }
     // Usuwamy podgląd dopiero po zakończeniu transakcji w bazie.
     if (selectedIndex === null) {
       parsedDrafts = [];
@@ -4230,7 +4329,7 @@ function resetForm() {
   el.entryType.value = 'wydatek';
   el.entryScope.value = 'domowe';
   el.category.value = 'Inne';
-  el.paymentMethod.value = 'gotówka';
+  el.paymentMethod.value = 'nieokreślona';
   if (el.entryEditDialog?.open) el.entryEditDialog.close();
 }
 
@@ -5797,11 +5896,15 @@ async function handleFormSubmit(event) {
       learningOriginalPaymentMethod: previousEntry.paymentMethod || '',
       learningSourceText: previousEntry.originalText || previousEntry.description || entry.originalText || entry.description || ''
     } : entry;
-    const learned = previousEntry ? await learnFromParsedEntries([correctionCandidate]) : 0;
+    let learned = 0;
     if (previousEntry && String(previousEntry.entryDate || '').slice(0, 4) !== String(entry.entryDate || '').slice(0, 4)) {
       rememberDeletedEntry(previousEntry);
     }
     await saveEntry(entry);
+    if (previousEntry) {
+      try { learned = await learnFromParsedEntries([correctionCandidate]); }
+      catch (error) { console.error('Zapisano zmianę, ale nie zaktualizowano nauki:', error); }
+    }
     renderHistoryYearFilters();
     showMessage(`Zmiany zapisane${learned ? ' i zaktualizowano naukę' : ''}.`);
     resetForm();
@@ -6008,7 +6111,7 @@ function normalizeImportedEntry(item, now = new Date().toISOString()) {
     scope,
     category,
     amount,
-    paymentMethod: item.paymentMethod || item.payment_method || item.platnosc || item.płatność || 'gotówka',
+    paymentMethod: item.paymentMethod || item.payment_method || item.platnosc || item.płatność || 'nieokreślona',
     description,
     originalText,
     tags: Array.isArray(item.tags) ? item.tags : normalizeTags(item.tags || item.tagi || ''),
@@ -9763,6 +9866,9 @@ function bindEvents() {
   if (el.customCategoriesList) el.customCategoriesList.addEventListener('click', handleCustomCategoryClick);
   if (el.mainReportResetButton) el.mainReportResetButton.addEventListener('click', resetMainReportSettings);
   if (el.walletSaveButton) el.walletSaveButton.addEventListener('click', saveWalletFormValues);
+  document.getElementById('e5RetryButton')?.addEventListener('click', () => {
+    requestE5Suggestions().catch(() => window.BilansE5?.status('E5 jest niedostępne.'));
+  });
   el.parseButton.addEventListener('click', handleParseText);
   el.addParsedButton.addEventListener('click', () => handleAddParsedEntries().catch(error => showMessage(error.message, 'error')));
   if (el.addParsedBottomButton) {
@@ -9772,6 +9878,16 @@ function bindEvents() {
   el.parsePreview.addEventListener('change', event => updateParsedDraftFromElement(event.target));
   el.parsePreview.addEventListener('click', event => {
     if (parseSaveInProgress) return;
+    const paymentButton = event.target.closest('[data-payment-choice]');
+    if (paymentButton) {
+      const index = Number(paymentButton.closest('[data-parse-index]')?.dataset.parseIndex);
+      if (Number.isInteger(index) && parsedDrafts[index] && ['karta', 'blik', 'gotówka', 'bank'].includes(paymentButton.dataset.paymentChoice)) {
+        parsedDrafts[index].paymentMethod = paymentButton.dataset.paymentChoice;
+        invalidatePendingRecognition();
+        renderParsePreview();
+      }
+      return;
+    }
     const openButton = event.target.closest('[data-parse-open]');
     if (openButton) {
       const card = openButton.closest('[data-parse-index]');
@@ -9788,7 +9904,17 @@ function bindEvents() {
     if (!actionButton || actionButton.disabled) return;
     const index = Number(actionButton.closest('[data-parse-index]')?.dataset.parseIndex);
     if (!Number.isInteger(index) || !parsedDrafts[index]) return;
-    if (actionButton.dataset.parseAction === 'discard') {
+    if (actionButton.dataset.parseAction === 'e5-apply') {
+      parsedDrafts[index] = applyE5Suggestion(parsedDrafts[index]);
+      invalidatePendingRecognition();
+      renderParsePreview();
+      renderVoicePreview();
+    } else if (actionButton.dataset.parseAction === 'e5-dismiss') {
+      delete parsedDrafts[index].e5Suggestion;
+      invalidatePendingRecognition();
+      renderParsePreview();
+    } else if (actionButton.dataset.parseAction === 'discard') {
+      invalidatePendingRecognition();
       // Odrzucanie nie wymaga walidacji innych pozycji.
       parsedDrafts.splice(index, 1);
       renderParsePreview();
@@ -9998,7 +10124,7 @@ function bindEvents() {
 async function init() {
   const today = todayISO();
   document.title = 'Portfel PRO';
-  if (el.appVersionBadge) el.appVersionBadge.textContent = 'v. 1.2 / 160';
+  if (el.appVersionBadge) el.appVersionBadge.textContent = '161 v01.12.26.1418';
   applyCalendarYearRollover();
   reportMonth = today.slice(0, 7);
   if (el.reportMonth) el.reportMonth.value = reportMonth;
