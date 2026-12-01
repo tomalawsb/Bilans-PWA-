@@ -108,10 +108,17 @@ try {
     $node = Find-Node
     $testLog = Join-Path $appRoot 'logs\testy.log'
     [IO.File]::WriteAllText($testLog, '', $utf8)
-    foreach ($file in @('src\app.js', 'src\e5.js', 'service-worker.js')) {
+    foreach ($file in @('src\app.js', 'src\e5.js', 'src\e5-core.js', 'service-worker.js')) {
         & $node --check (Join-Path $projectRoot $file) *>> $testLog
         if ($LASTEXITCODE -ne 0) { Get-Content $testLog; throw "Błąd składni: $file" }
     }
+    # Web Worker E5 jest modułem ES: kontrola składni na kopii .mjs w Środowiska\Bilans\temp (projekt bez zmian).
+    $workerCheck = Join-Path $env:TEMP 'e5-worker-check.mjs'
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'src\e5-worker.js') -Destination $workerCheck -Force
+    & $node --check $workerCheck *>> $testLog
+    $workerCode = $LASTEXITCODE
+    Remove-Item -LiteralPath $workerCheck -Force -ErrorAction SilentlyContinue
+    if ($workerCode -ne 0) { Get-Content $testLog; throw 'Błąd składni: src\e5-worker.js' }
     foreach ($file in (Get-ChildItem -LiteralPath (Join-Path $projectRoot 'tests') -Filter '*.test.mjs')) {
         & $node $file.FullName *>> $testLog
         if ($LASTEXITCODE -ne 0) { Get-Content $testLog; throw "Błąd testów: $($file.Name)" }

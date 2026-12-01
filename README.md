@@ -1,16 +1,16 @@
-# Bilans / Portfel PRO — 161 v01.12.26.1418
+# Bilans / Portfel PRO — 162 v01.12.26.1627
 
 PWA do bilansu i historii wydatków. Dane pozostają w IndexedDB; Dropbox jest opcjonalny. Kod jest rozwijany na miejscu, bez paczek ZIP.
 
-## Zmiany tej wersji
+## Zmiany tej wersji (162)
 
-- Lokalne E5 podpowiada kategorię i rodzaj firmowy/domowy na podstawie zatwierdzonych wpisów oraz korekt. W podglądzie pokazuje podobny przykład i przyciski **Zastosuj podpowiedź / Pomiń**. Nie zmienia nic automatycznie.
-- Jawny rodzaj ma pierwszeństwo. E5 nie zmienia kwot, dat, typu przychód/wydatek ani płatności.
-- Brak podanej płatności oznacza **nieokreślona**. W podglądzie są szybkie przyciski Karta, BLIK, Gotówka, Przelew. Nieokreślona płatność nie wpływa na portfel gotówkowy. Historyczne wpisy pozostają bez zmian.
-- Rozpoznawanie nie uznaje samego słowa „online” za przelew.
-- Ręcznie wybrana kategoria, np. Monitoring, nie jest już zamieniana na Elektronika przy zapisie.
-- Nauka następuje dopiero po udanym zapisie; jej błąd nie powoduje powtórnego zapisu transakcji.
-- Spóźnione sugestie nie nadpisują edycji ani zapisanego/odrzuconego podglądu.
+- **Pełny E5 na telefonie i w wersji internetowej (GitHub Pages).** W **Więcej → Ustawienia → Lokalne podpowiedzi E5** można pobrać ten sam pełny model `intfloat/multilingual-e5-base` FP32 (bez kwantyzacji, bez automatycznej zamiany na mniejszy). Dotyczy każdego nowoczesnego telefonu (Android: Chrome/Edge/Firefox/Samsung Internet; iPhone/iPad: Safari 16.4+), tabletu i komputera.
+- Pobieranie wyłącznie po kliknięciu: rozmiar (ok. 1,16 GB), pasek postępu, **Anuluj pobieranie**, **Wznów pobieranie** (gotowe części 32 MiB zostają), kontrola SHA-256 każdej części, **Sprawdź kompletność plików**, **Usuń model z urządzenia** (usuwa tylko model i jego wektory).
+- Przed pobraniem sprawdzane jest wolne miejsce (`navigator.storage.estimate`) i prośba o trwałe przechowywanie (`navigator.storage.persist`). Brak miejsca, przerwane połączenie lub zamknięcie aplikacji kończą się konkretnym komunikatem i możliwością wznowienia.
+- Model działa w Web Workerze (`src/e5-worker.js`, onnxruntime-web 1.31.1, WebGPU gdy GPU przyjmie pełny model, inaczej WebAssembly na procesorze). Po pobraniu działa offline, także pod podścieżką repozytorium GitHub Pages. Opisy wpisów nie są nigdzie wysyłane.
+- Za mało RAM (urządzenie zgłasza < 4 GB, błąd alokacji, zatrzymanie workera lub przeładowanie karty przez system — np. Safari na iPhonie) → komunikat i zwykły parser, bez cichej zmiany modelu. Ponowną próbę uruchamia przycisk **Wczytaj i sprawdź model**.
+- Podpowiedzi trafiają do tego samego podglądu co na komputerze: jawne polecenia mają pierwszeństwo, płatność nie jest zgadywana, stare odpowiedzi są pomijane. Na komputerze przez URUCHOM.cmd nadal działa lokalna usługa E5 (bez zmian); model w przeglądarce jest dla niej rezerwą.
+- Poprawiono README: historyczna nazwa cache wersji 158 i obecny schemat nazwy cache.
 
 ## Uruchomienie
 
@@ -24,11 +24,20 @@ E5 jest domyślnie włączone przy lokalnym adresie. Wyłącznik: **Więcej → 
 
 **Historia zależy od adresu przeglądarki.** Dane z GitHub Pages lub innego portu nie pojawiają się automatycznie pod localhost. Użyj istniejącego importu kopii lub skonfigurowanej synchronizacji Dropbox. E5 nie odczytuje danych z innych aplikacji ani profili przeglądarki.
 
-Telefon i publiczna wersja PWA korzystają z parsera oraz ustawionego zewnętrznego AI. Ten etap nie uruchamia modelu na telefonie ani nie udostępnia komputera w sieci lokalnej.
+Telefon i publiczna wersja PWA (GitHub Pages) mogą pobrać pełny model do pamięci przeglądarki — patrz niżej „E5 na telefonie”. Bez pobranego modelu korzystają z parsera oraz ustawionego zewnętrznego AI. Komputer nie jest udostępniany w sieci lokalnej.
+
+### E5 na telefonie / w przeglądarce
+
+1. Otwórz program z HTTPS (np. GitHub Pages) i najlepiej zainstaluj go jako aplikację. Połącz telefon z Wi-Fi.
+2. **Więcej → Ustawienia → Lokalne podpowiedzi E5 → Pobierz model (1,16 GB)**. Można anulować i później wznowić.
+3. **Wczytaj i sprawdź model** — pierwsze wczytanie trwa od kilkunastu sekund do kilku minut; status pokaże GPU (WebGPU) albo procesor (WebAssembly).
+4. Rozpoznaj tekst; podpowiedź kategorii/rodzaju pojawi się pod podglądem i wymaga kliknięcia **Zastosuj podpowiedź**.
+
+Wymagania: ok. 1,2 GB wolnego miejsca, ok. 3 GB wolnego RAM podczas wczytywania (zalecane 6 GB RAM i więcej), przeglądarka z WebAssembly SIMD i modułowymi Web Workerami. Na iPhonie Safari ogranicza pamięć karty — wczytanie może się nie udać; aplikacja to wykrywa i zostaje przy parserze. Pliki: model, słownik i `ort-wasm-simd-threaded.asyncify.wasm` są w osobnym Cache Storage `bilans-e5-model-d1287505` (nie w cache wersji programu, więc przeżywają aktualizacje i „Odśwież program”); wektory przykładów w IndexedDB `bilans-e5-vectors-d1287505`. Reset fabryczny pyta osobno, czy usunąć model.
 
 ## Budowanie
 
-**BUILD.cmd** wykonuje sprawdzenie składni oraz testy JS/Python. Roboczy wynik powstaje w `Środowiska\Bilans\build`, a gotowy folder **Bilans 161 v01.12.26.1418** obok BUILD.cmd. Zawiera uruchamialną aplikację, bez modelu, venv i cache. Nie tworzy ZIP-ów. Ponowne budowanie istniejącej wersji wymaga nadania nowej wersji, aby nie nadpisać poprzedniego wyniku.
+**BUILD.cmd** wykonuje sprawdzenie składni oraz testy JS/Python. Roboczy wynik powstaje w `Środowiska\Bilans\build`, a gotowy folder **Bilans 162 v01.12.26.1627** obok BUILD.cmd. Zawiera uruchamialną aplikację, bez modelu, venv i cache. Nie tworzy ZIP-ów. Ponowne budowanie istniejącej wersji wymaga nadania nowej wersji, aby nie nadpisać poprzedniego wyniku.
 
 Pip i npm mają wspólne cache w Środowiska. Zmienne Gradle/Maven także wskazują cache poza C:. JDK, Android SDK, Gradle, Maven i FFmpeg nie są potrzebne do tej aplikacji i nie są instalowane.
 
@@ -38,10 +47,12 @@ Bieżący stan i wyniki: [RAPORT_PROGRAMISTY.md](RAPORT_PROGRAMISTY.md).
 
 - `runtime/e5_service.py`: ONNX Runtime CPU + tokenizer, mean pooling z maską, normalizacja L2, 768 wymiarów, prefiks `query:` po obu stronach porównania podobnych opisów.
 - `runtime/server.py`: pliki PWA i API na 127.0.0.1; kontrola Host/Origin/tokena; brak CORS; API nie trafia do cache PWA. Wspólny model wyłącznie do odczytu.
-- `src/e5.js`: opcjonalny klient, limit 60 s, przełącznik i status. `src/app.js`: wybór przykładów, sprawdzanie aktualności podglądu i ręczne zastosowanie sugestii.
+- `src/e5.js`: opcjonalny klient (usługa komputera z limitem 60 s albo Web Worker), przełącznik, status, pobieranie/usuwanie modelu w przeglądarce. `src/app.js`: wybór przykładów, sprawdzanie aktualności podglądu i ręczne zastosowanie sugestii.
+- `src/e5-core.js`: przypięty manifest (rewizja HF `d128750597153bb5987e10b1c3493a34e5a4502a`, rozmiary, SHA-256 całych plików i części 32 MiB), pobieranie z Range i wznowieniem, kontrola kompletności, ranking 1:1 z `e5_service.py`. `src/e5-worker.js`: tokenizacja (`@huggingface/tokenizers` 0.2.0), ONNX (onnxruntime-web 1.31.1), mean pooling, wektory w IndexedDB.
+- `src/vendor/`: niezmienione małe pliki JS runtime (ok. 160 kB, licencje MIT/Apache-2.0). Duży plik `.wasm` (28,7 MB) nie jest w projekcie — pobiera go aplikacja z jsDelivr (wersja przypięta, SHA-256 sprawdzane). CSP w `index.html` dopuszcza tylko `huggingface.co`, `*.hf.co` (CDN przekierowań HF) i `cdn.jsdelivr.net`.
 - Maksymalnie 200 przykładów: najpierw aktualne korekty, potem najnowsza wczytana historia. Wyłączone reguły są pomijane. Sprzeczne przykłady historyczne zostają zachowane; korekta identycznej frazy ma pierwszeństwo. Archiwalne lata trzeba wcześniej wczytać w Historii.
 - Progi podobieństwa 0,82 i przewagi 0,03 są heurystykami, nie procentową pewnością. Sprzeczne bliskie wyniki wstrzymują sugestię danego pola. Wymagana ocena na rzeczywistych przykładach użytkownika przed ewentualną automatyzacją.
-- Wektory są przechowywane tylko w RAM procesu (limit 4096). Po restarcie są obliczane ponownie. Nie są synchronizowane przez Dropbox.
+- Komputer: wektory są przechowywane tylko w RAM procesu (limit 4096), po restarcie liczone ponownie. Przeglądarka: RAM workera (limit 4096) + IndexedDB urządzenia (limit 20 000, potem czyszczone). Nie są synchronizowane przez Dropbox.
 - `version.json` zawiera wersję `<numer> vDD.MM.RR.GGMM` w czasie Europe/Warsaw. Przy wydaniu trzeba zaktualizować też APP_VERSION w JS, etykiety HTML, manifesty i identyfikator/cache URL PWA.
 
 Testy bez modelu uruchamia BUILD. Dodatkowe kontrole (korzystają z narzędzi już zainstalowanych w Środowiska):
@@ -49,13 +60,27 @@ Testy bez modelu uruchamia BUILD. Dodatkowe kontrole (korzystają z narzędzi ju
 ```text
 Środowiska\Bilans\venv\Scripts\python.exe -B tests/e5-smoke.py
 node tests/browser-e5.cjs
+node tests/e5-browser-parity.mjs      (BILANS_E5_MODEL, BILANS_E5_WASM, BILANS_PYTHON)
+node tests/browser-e5-phone.cjs       (BILANS_TEST_DIR, BILANS_E5_MODEL_DIR, BILANS_E5_WASM, BILANS_TEST_KEY/CERT)
 ```
+
+`tests/e5-browser-parity.mjs` porównuje wektory ścieżki przeglądarkowej z usługą komputera na prawdziwym modelu. `tests/browser-e5-phone.cjs` uruchamia aplikację w Chromium w widoku telefonu 390 px pod podścieżką jak GitHub Pages, z lokalnym lustrem HTTPS pod adresami HF/jsDelivr (wymaga testowego certyfikatu poza projektem): przerwanie/anulowanie/wznowienie pobierania, wczytanie w workerze, podpowiedź, offline po restarcie, mało RAM, przerwane wczytywanie, kontrola SHA-256 i usunięcie modelu.
 
 Test przeglądarkowy wymaga działającego serwera testowego na porcie 8766, Playwright przez NODE_PATH, istniejącej przeglądarki przez BILANS_TEST_CHROME oraz BILANS_TEST_DIR poza projektem. TEMP/TMP i PLAYWRIGHT_BROWSERS_PATH ustaw na Środowiska. Używa izolowanych danych syntetycznych, bez profilu i historii użytkownika.
 
-Źródła implementacji: https://huggingface.co/intfloat/multilingual-e5-base oraz https://onnxruntime.ai/docs/get-started/with-python.html.
+Źródła implementacji: https://huggingface.co/intfloat/multilingual-e5-base, https://onnxruntime.ai/docs/get-started/with-python.html, https://onnxruntime.ai/docs/get-started/with-javascript/web.html oraz https://github.com/huggingface/tokenizers.js.
 
 ## Historia wcześniejszych wersji
+
+## Zmiany wersji 161
+
+- Lokalne E5 podpowiada kategorię i rodzaj firmowy/domowy na podstawie zatwierdzonych wpisów oraz korekt. W podglądzie pokazuje podobny przykład i przyciski **Zastosuj podpowiedź / Pomiń**. Nie zmienia nic automatycznie.
+- Jawny rodzaj ma pierwszeństwo. E5 nie zmienia kwot, dat, typu przychód/wydatek ani płatności.
+- Brak podanej płatności oznacza **nieokreślona**. W podglądzie są szybkie przyciski Karta, BLIK, Gotówka, Przelew. Nieokreślona płatność nie wpływa na portfel gotówkowy. Historyczne wpisy pozostają bez zmian.
+- Rozpoznawanie nie uznaje samego słowa „online” za przelew.
+- Ręcznie wybrana kategoria, np. Monitoring, nie jest już zamieniana na Elektronika przy zapisie.
+- Nauka następuje dopiero po udanym zapisie; jej błąd nie powoduje powtórnego zapisu transakcji.
+- Spóźnione sugestie nie nadpisują edycji ani zapisanego/odrzuconego podglądu.
 
 ## Najważniejsze zmiany wersji 160
 
@@ -78,7 +103,7 @@ Test przeglądarkowy wymaga działającego serwera testowego na porcie 8766, Pla
 ## Zmiany wersji 158
 
 - raport główny: na telefonie i tablecie kafelek zmienia kolejność po długim przytrzymaniu i przeciągnięciu; na komputerze (mysz) tylko po złapaniu uchwytu ⠿; kolejność jest zapamiętywana po restarcie; poprawiono opis nad raportem;
-- ikona programu: wszystkie ikony PWA (192, 512, maskable 192/512 z marginesem bezpiecznej strefy, apple-touch-icon 180, favicon.ico oraz 16/32/48) wygenerowano z `icons/logo-portfel-pro.png`; ikony mikrofonu bez zmian; nowa nazwa cache service workera (`portfel-pro-v1-2-v159`) usuwa stare ikony;
+- ikona programu: wszystkie ikony PWA (192, 512, maskable 192/512 z marginesem bezpiecznej strefy, apple-touch-icon 180, favicon.ico oraz 16/32/48) wygenerowano z `icons/logo-portfel-pro.png`; ikony mikrofonu bez zmian; nowa nazwa cache service workera (`portfel-pro-v1-2-v158`) usuwa stare ikony (od wersji 161 nazwa cache ma postać `portfel-pro-<numer>-<DDMMRRGGMM>`, zgodnie z `version.json`);
 - usunięto z zakładki Raporty „Wydatki cykliczne” oraz „Raport grup” (zapisane wpisy, kopie i baza tagów/grup bez zmian);
 - kolejność w menu „Więcej”: Magazyn → Kopie → Kategorie i raport → Ustawienia → Pomoc (Pomoc zawsze ostatnia);
 - nowa kategoria „Telefony” (słowa: telefon, smartfon, iPhone, Samsung Galaxy, Redmi, karta SIM…); pojawia się też u istniejących użytkowników, bez zmiany danych;

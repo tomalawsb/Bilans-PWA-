@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f3ea">
   <meta name="description" content="Portfel PRO — lokalny rejestr przychodów, wydatków, raportów i kalendarza.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.dropboxapi.com https://content.dropboxapi.com https://nameday.abalin.net https://api.openai.com https://generativelanguage.googleapis.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.dropboxapi.com https://content.dropboxapi.com https://nameday.abalin.net https://api.openai.com https://generativelanguage.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none';">
   <title>Portfel PRO</title>
   <script>
     const __manifestFile = new URLSearchParams(location.search).get('action') === 'voice'
       ? 'manifest-voice.webmanifest'
       : 'manifest.webmanifest';
-    document.write(`<link id="appManifest" rel="manifest" href="./${__manifestFile}?v=161-0112261418">`);
+    document.write(`<link id="appManifest" rel="manifest" href="./${__manifestFile}?v=162-0112261627">`);
   </script>
-  <link rel="icon" href="./icons/favicon.ico?v=161-0112261418" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=161-0112261418">
-  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=161-0112261418">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=161-0112261418">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=161-0112261418">
+  <link rel="icon" href="./icons/favicon.ico?v=162-0112261627" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=162-0112261627">
+  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=162-0112261627">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=162-0112261627">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=162-0112261627">
   <script>
     // Wygląd (motyw + rozmiar czcionki) ustawiany PRZED pierwszym renderowaniem,
     // żeby strona nie przeskakiwała po wczytaniu skryptu aplikacji.
@@ -31,7 +31,7 @@
       root.style.setProperty('--font-scale', String(scales[size]));
     })();
   </script>
-  <link rel="stylesheet" href="./src/styles.css?v=161-0112261418">
+  <link rel="stylesheet" href="./src/styles.css?v=162-0112261627">
 </head>
 <body data-theme="classic">
   <script>
@@ -42,9 +42,9 @@
   <main class="app-shell">
     <header class="app-header">
       <div class="brand-block">
-        <img class="app-logo" src="./icons/logo-portfel-pro.png?v=161-0112261418" alt="Portfel PRO" width="46" height="46">
+        <img class="app-logo" src="./icons/logo-portfel-pro.png?v=162-0112261627" alt="Portfel PRO" width="46" height="46">
         <div>
-          <h1>Portfel PRO <span id="appVersionBadge" class="version-badge">161 v01.12.26.1418</span></h1>
+          <h1>Portfel PRO <span id="appVersionBadge" class="version-badge">162 v01.12.26.1627</span></h1>
           <p id="todayLabel">&nbsp;</p>
           <script>
             try {
@@ -617,7 +617,7 @@
         <div class="panel-title-row">
           <div>
             <h2>Pomoc i instrukcja obsługi</h2>
-            <p>Krótka instrukcja dla Portfel PRO 161 v01.12.26.1418.</p>
+            <p>Krótka instrukcja dla Portfel PRO 162 v01.12.26.1627.</p>
           </div>
         </div>
 
@@ -654,6 +654,19 @@
               <li><strong>Kategoria</strong>: wpływa na raporty.</li>
               <li><strong>Data</strong>: decyduje, gdzie wpis pojawi się w kalendarzu.</li>
             </ul>
+          </article>
+
+          <article class="help-card">
+            <h3>3a. Podpowiedzi E5 na telefonie</h3>
+            <p>Pełny model E5 może działać także na telefonie, bez internetu i bez wysyłania opisów.</p>
+            <ol>
+              <li>Połącz telefon z Wi-Fi i otwórz <strong>Więcej → Ustawienia → Lokalne podpowiedzi E5</strong>.</li>
+              <li>Kliknij <strong>Pobierz model (1,16 GB)</strong>. Pasek pokazuje postęp; <strong>Anuluj pobieranie</strong> zatrzymuje je, a <strong>Wznów pobieranie</strong> dokańcza bez pobierania gotowych części.</li>
+              <li>Po pobraniu kliknij <strong>Wczytaj i sprawdź model</strong>. Pierwsze wczytanie trwa od kilkunastu sekund do kilku minut.</li>
+              <li>Rozpoznaj tekst — pod podglądem pojawi się podpowiedź kategorii lub rodzaju. Zastosujesz ją przyciskiem, płatności model nie zmienia.</li>
+              <li>Gdy telefonowi zabraknie pamięci RAM, zobaczysz komunikat, a program zostanie przy zwykłym parserze.</li>
+              <li><strong>Usuń model z urządzenia</strong> zwalnia ok. 1,16 GB i nie dotyka wpisów.</li>
+            </ol>
           </article>
 
           <article class="help-card">
@@ -719,7 +732,7 @@
             <ol>
               <li>W sekcji <strong>Więcej → Ustawienia</strong> kliknij <strong>Odśwież program</strong>.</li>
               <li>Odśwież stronę w przeglądarce.</li>
-              <li>Jeżeli dalej widzisz starą wersję, otwórz adres z dopiskiem <code>?v=161-0112261418</code>.</li>
+              <li>Jeżeli dalej widzisz starą wersję, otwórz adres z dopiskiem <code>?v=162-0112261627</code>.</li>
             </ol>
           </article>
         </div>
@@ -866,9 +879,31 @@
       <section class="panel e5-settings-panel">
         <h2>Lokalne podpowiedzi E5</h2>
         <label><input id="e5Enabled" type="checkbox"> Podpowiadaj kategorię i rodzaj na podstawie zatwierdzonych wpisów</label>
-        <p>Podpowiedzi stosujesz samodzielnie w podglądzie. Model nie ustala płatności, kwot ani dat. Korzysta z maksymalnie 200 przykładów z korekt i wczytanych lat historii.</p>
+        <p>Podpowiedzi stosujesz samodzielnie w podglądzie. Model nie ustala płatności, kwot ani dat, a jawne słowa (firmowe / domowe / prywatnie, karta / gotówka / BLIK) zawsze mają pierwszeństwo. Korzysta z maksymalnie 200 przykładów z korekt i wczytanych lat historii.</p>
         <p id="e5Status" class="settings-status" role="status"></p>
-        <p>Na komputerze uruchom program przez URUCHOM.cmd. Telefon i wersja internetowa zachowują dotychczasowe rozpoznawanie. Dane podpowiedzi E5 pozostają na komputerze; ustawienia zewnętrznego AI są niezależne.</p>
+        <p>Na komputerze uruchom program przez URUCHOM.cmd — działa wtedy lokalna usługa E5. Na telefonie i w wersji internetowej (GitHub Pages) możesz pobrać ten sam pełny model do pamięci przeglądarki. W obu przypadkach opisy wpisów nie są nigdzie wysyłane; ustawienia zewnętrznego AI są niezależne.</p>
+        <div id="e5BrowserModel" class="e5-browser-model">
+          <h3>Pełny model E5 na tym urządzeniu (telefon, tablet, przeglądarka)</h3>
+          <p><strong>multilingual-e5-base FP32</strong> — pełny model, bez kwantyzacji i bez automatycznej zamiany na mniejszy. Do pobrania ok. <strong>1,16 GB</strong> (model 1,11 GB, słownik 17 MB, środowisko ONNX 29 MB). Pobieranie zaczyna się dopiero po kliknięciu; zalecane Wi-Fi. Po pobraniu działa bez internetu.</p>
+          <p>Wymagania: ok. 1,2 GB wolnego miejsca oraz ok. 3 GB wolnej pamięci RAM podczas wczytywania (zalecany telefon z 6 GB RAM lub więcej). Gdy pamięci zabraknie, aplikacja pokaże komunikat i zostanie przy zwykłym parserze.</p>
+          <p id="e5IosNote" class="field-help" hidden>iPhone/iPad: Safari ogranicza pamięć jednej karty, więc wczytanie pełnego modelu może się nie udać lub przeładować stronę — aplikacja to wykryje i wróci do parsera. Zainstaluj aplikację na ekranie początkowym, aby iOS nie usuwał pobranych plików po kilku dniach nieużywania.</p>
+          <progress id="e5ModelProgress" max="100" value="0" hidden></progress>
+          <p id="e5ModelStatus" class="settings-status" role="status" aria-live="polite"></p>
+          <label>Obliczenia
+            <select id="e5BackendSelect" data-help="Automatycznie: GPU (WebGPU), jeżeli telefon przyjmie pełny model; w przeciwnym razie procesor. Model jest zawsze ten sam.">
+              <option value="auto">Automatycznie (GPU, jeśli obsłuży pełny model; inaczej procesor)</option>
+              <option value="wasm">Tylko procesor (WebAssembly)</option>
+            </select>
+          </label>
+          <div class="form-actions">
+            <button id="e5ModelDownload" type="button">Pobierz model (1,16 GB)</button>
+            <button id="e5ModelCancel" type="button" class="ghost" hidden>Anuluj pobieranie</button>
+            <button id="e5ModelLoad" type="button" class="secondary" hidden>Wczytaj i sprawdź model</button>
+            <button id="e5ModelVerify" type="button" class="ghost" hidden>Sprawdź kompletność plików</button>
+            <button id="e5ModelDelete" type="button" class="danger-outline" hidden>Usuń model z urządzenia</button>
+          </div>
+          <small class="field-help">Źródło: Hugging Face intfloat/multilingual-e5-base, rewizja d1287505 (przypięta), runtime onnxruntime-web 1.31.1 z jsDelivr. Każda część pliku jest sprawdzana sumą SHA-256. „Usuń model” kasuje tylko model i jego wektory — nie wpisy ani ustawienia.</small>
+        </div>
       </section>
 
       <section class="panel appearance-panel">
@@ -919,8 +954,9 @@
     </section>
   </main>
 
-  <script src="./src/config.js?v=161-0112261418"></script>
-  <script src="./src/e5.js?v=161-0112261418"></script>
-  <script src="./src/app.js?v=161-0112261418" type="module"></script>
+  <script src="./src/config.js?v=162-0112261627"></script>
+  <script src="./src/e5-core.js?v=162-0112261627"></script>
+  <script src="./src/e5.js?v=162-0112261627"></script>
+  <script src="./src/app.js?v=162-0112261627" type="module"></script>
 </body>
 </html>

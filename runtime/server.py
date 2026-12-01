@@ -23,6 +23,9 @@ class BilansServer(ThreadingHTTPServer):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    # Explicit types: Windows registry may map .mjs/.wasm to wrong MIME types (module workers need JS MIME).
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".mjs": "text/javascript", ".js": "text/javascript", ".wasm": "application/wasm", ".webmanifest": "application/manifest+json"}
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(args[2].project), **kwargs)
 

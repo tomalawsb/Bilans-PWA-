@@ -91,6 +91,14 @@ class HttpTests(unittest.TestCase):
             with self.request(path) as response:
                 self.assertEqual(response.status, code)
 
+    def test_browser_e5_modules_served_with_js_mime(self):
+        # Moduł Web Workera i runtime muszą mieć typ JavaScript niezależnie od rejestru Windows.
+        for path in ['/src/e5-worker.js', '/src/e5-core.js', '/src/vendor/onnxruntime-web-1.31.1/ort.webgpu.min.mjs',
+                     '/src/vendor/onnxruntime-web-1.31.1/ort-wasm-simd-threaded.asyncify.mjs', '/src/vendor/tokenizers-0.2.0/tokenizers.min.mjs']:
+            with self.request(path) as response:
+                self.assertEqual(response.status, 200, path)
+                self.assertTrue(response.headers['Content-Type'].startswith('text/javascript'), path)
+
     def test_cross_origin_and_host_rejected(self):
         for headers in [{'Origin': 'https://other.example'}, {'Host': 'other.example'}, {'Sec-Fetch-Site': 'cross-site'}]:
             with self.request('/api/e5/status', headers) as response:

@@ -4,13 +4,13 @@
   "description": "Szybkie dodawanie wpisów głosem do Portfel PRO.",
   "lang": "pl",
   "id": "./?app=portfel-pro-voice",
-  "start_url": "./index.html?action=voice&v=161-0112261418",
+  "start_url": "./index.html?action=voice&v=162-0112261627",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5fbff",
   "theme_color": "#0e7490",
   "orientation": "portrait-primary",
-  "version": "161 v01.12.26.1418",
+  "version": "162 v01.12.26.1627",
   "icons": [
     {
       "src": "./icons/mic-192.png",

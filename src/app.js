@@ -1,6 +1,6 @@
 const DB_NAME = 'bilans-pwa-etap1';
 const DB_VERSION = 4;
-const APP_VERSION = '161 v01.12.26.1418';
+const APP_VERSION = '162 v01.12.26.1627';
 const RAW_DROPBOX_DEFAULT_APP_KEY = String(window.PORTFEL_PRO_CONFIG?.dropboxAppKey || '').trim();
 const DROPBOX_DEFAULT_APP_KEY = /^WSTAW_TUTAJ/i.test(RAW_DROPBOX_DEFAULT_APP_KEY) ? '' : RAW_DROPBOX_DEFAULT_APP_KEY; // Ustaw w src/config.js, wtedy użytkownik klika tylko Połącz z Dropbox.
 const MAIN_INSTALL_KEY = 'portfel-pro-main-installed';
@@ -7851,6 +7851,13 @@ async function factoryResetApp() {
     if (!continueReset) return;
   }
 
+  // Pełny model E5 (ok. 1,16 GB) jest przechowywany osobno; usuwamy go tylko po wyraźnej zgodzie.
+  try {
+    if (await window.BilansE5?.browserModelPresent?.() && window.confirm('Usunąć także pobrany model E5 (ok. 1,16 GB) z tego urządzenia? Jeśli wybierzesz NIE, model zostanie i nie trzeba go pobierać ponownie.')) {
+      await window.BilansE5.deleteBrowserModel({ confirmFirst: false });
+    }
+  } catch (_) {}
+
   await deleteIndexedDatabase();
   clearAppLocalStorage();
   await clearAppCachesAndWorkers();
@@ -10124,7 +10131,7 @@ function bindEvents() {
 async function init() {
   const today = todayISO();
   document.title = 'Portfel PRO';
-  if (el.appVersionBadge) el.appVersionBadge.textContent = '161 v01.12.26.1418';
+  if (el.appVersionBadge) el.appVersionBadge.textContent = '162 v01.12.26.1627';
   applyCalendarYearRollover();
   reportMonth = today.slice(0, 7);
   if (el.reportMonth) el.reportMonth.value = reportMonth;
