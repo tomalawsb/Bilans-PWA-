@@ -1,12 +1,12 @@
-import { getAllCategories, normalizeKnownCategory } from './categories.js?v=3.0-2212261546';
-import { MAIN_REPORT_SETTINGS_KEY } from './config.js?v=3.0-2212261546';
-import { el } from './dom.js?v=3.0-2212261546';
-import { formatMoney, fromCents, sumMoney, toCents } from './money.js?v=3.0-2212261546';
-import { state } from './state.js?v=3.0-2212261546';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261546';
-import { isFirmEntry, isHomeExpense } from './report-calc.js?v=3.0-2212261546';
-import { escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2212261546';
-import { monthKey, todayISO } from './years.js?v=3.0-2212261546';
+import { getAllCategories, normalizeKnownCategory } from './categories.js?v=3.0-2212261725';
+import { MAIN_REPORT_SETTINGS_KEY } from './config.js?v=3.0-2212261725';
+import { el } from './dom.js?v=3.0-2212261725';
+import { formatMoney, fromCents, sumMoney, toCents } from './money.js?v=3.0-2212261725';
+import { state } from './state.js?v=3.0-2212261725';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261725';
+import { isFirmEntry, isHomeExpense } from './report-calc.js?v=3.0-2212261725';
+import { escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2212261725';
+import { monthKey, todayISO } from './years.js?v=3.0-2212261725';
 
 export function summarize(entries) {
   let incomeCents = 0;
@@ -399,7 +399,7 @@ export function renderRecentEntries() {
     ? recent.map(entry => {
       const income = entry.entryType === 'przychód';
       const date = String(entry.entryDate || '').slice(8, 10) + '.' + String(entry.entryDate || '').slice(5, 7);
-      return '<div class="recent-row"><span class="recent-icon" aria-hidden="true">' + (entry.paymentMethod === 'karta' || entry.paymentMethod === 'blik' ? '💳' : entry.paymentMethod === 'bank' ? '🏦' : '💵') + '</span>'
+      return '<div class="recent-row"><span class="recent-icon" aria-hidden="true">' + '<svg class="icon" aria-hidden="true"><use href="#i-' + (entry.paymentMethod === 'karta' || entry.paymentMethod === 'blik' ? 'card' : entry.paymentMethod === 'bank' ? 'bank' : 'cash') + '"/></svg>' + '</span>'
         + '<div class="recent-copy"><b>' + escapeHtml(entry.description || entry.category || 'Wpis') + '</b><small>' + escapeHtml(date + ' · ' + (entry.category || 'Inne') + ' · ' + (entry.paymentMethod || 'gotówka')) + '</small></div>'
         + '<strong class="' + (income ? 'amount-income' : 'amount-expense') + '">' + (income ? '+' : '−') + escapeHtml(formatMoney(entry.amount)) + '</strong></div>';
     }).join('')

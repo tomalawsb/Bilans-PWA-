@@ -1,4 +1,4 @@
-import { parseLooseAmount } from './parser.js?v=3.0-2212261546';
+import { parseLooseAmount } from './parser.js?v=3.0-2212261725';
 
 // F4: kwoty liczymy w groszach (liczby całkowite), żeby uniknąć błędów typu 0,1 + 0,2.
 export function toCents(value) {

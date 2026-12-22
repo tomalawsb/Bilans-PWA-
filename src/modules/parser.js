@@ -1,11 +1,11 @@
-import { applyBilansAiRules, inferStandardBilansCategoryFromText, isKnownCategory, normalizeKnownCategory, normalizeStandardBilansCategory } from './categories.js?v=3.0-2212261546';
-import { normalizeScope } from './config.js?v=3.0-2212261546';
-import { getDeviceId, makeSyncId } from './entry-meta.js?v=3.0-2212261546';
-import { isValidDateISO } from './entry-move.js?v=3.0-2212261546';
-import { applyLearningToEntry, levenshteinDistance, normalizeText } from './learning.js?v=3.0-2212261546';
-import { cleanEntryTags, normalizeTags } from './money.js?v=3.0-2212261546';
-import { enrichEntryWithTagRules } from './tag-rules.js?v=3.0-2212261546';
-import { getWeekday, todayISO } from './years.js?v=3.0-2212261546';
+import { applyBilansAiRules, inferStandardBilansCategoryFromText, isKnownCategory, normalizeKnownCategory, normalizeStandardBilansCategory } from './categories.js?v=3.0-2212261725';
+import { normalizeScope } from './config.js?v=3.0-2212261725';
+import { getDeviceId, makeSyncId } from './entry-meta.js?v=3.0-2212261725';
+import { isValidDateISO } from './entry-move.js?v=3.0-2212261725';
+import { applyLearningToEntry, levenshteinDistance, normalizeText } from './learning.js?v=3.0-2212261725';
+import { cleanEntryTags, normalizeTags } from './money.js?v=3.0-2212261725';
+import { enrichEntryWithTagRules } from './tag-rules.js?v=3.0-2212261725';
+import { getWeekday, todayISO } from './years.js?v=3.0-2212261725';
 
 export const ZLOTY_WORDS = 'złotych|zlotych|złoty|zloty|złote|zlote|zł|zl|pln';
 export const GROSZ_WORDS = 'groszy|grosze|grosz|gr';

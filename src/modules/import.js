@@ -1,20 +1,20 @@
-import { kvSet } from './kv-store.js?v=3.0-2212261546';
-import { makeExportPayload } from './dropbox.js?v=3.0-2212261546';
-import { importAiSettingsFromPayload } from './ai-settings.js?v=3.0-2212261546';
-import { DROPBOX_YEARLY_SCHEMA } from './config.js?v=3.0-2212261546';
-import { applyEntryChanges, getAllEntries, getEntriesForYear, importTagRulesFromPayload } from './db.js?v=3.0-2212261546';
-import { el } from './dom.js?v=3.0-2212261546';
-import { applyImportedDeletions, collectDeletedEntries, deletedEntriesMap, forgetDeletedEntriesForImportedEntries, getDeletedEntries, isEntryBlockedByDeletion, rememberDeletedEntries, rememberDeletedEntry, saveDeletedEntries, stripLocalId } from './entry-meta.js?v=3.0-2212261546';
-import { reloadEntries } from './form.js?v=3.0-2212261546';
-import { renderHistoryYearFilters } from './history.js?v=3.0-2212261546';
-import { collectImportedEntries, entrySignature, isImportableEntry, isIncomingEntryNewer, normalizeImportedEntry } from './import-normalize.js?v=3.0-2212261546';
-import { getInventoryItems, getInventoryMovements, getInventoryPending, importInventoryFromPayload, normalizeInventoryPayload } from './inventory-store.js?v=3.0-2212261546';
-import { importLearningRulesFromPayload } from './learning.js?v=3.0-2212261546';
-import { state } from './state.js?v=3.0-2212261546';
-import { importThemeFromPayload } from './theme.js?v=3.0-2212261546';
-import { confirmDialog, downloadJsonFile, showMessage } from './ui-common.js?v=3.0-2212261546';
-import { importCustomCategoriesFromPayload, importWalletStateFromPayload, importWalletYearSummaries } from './wallet.js?v=3.0-2212261546';
-import { markDataYearDirty, markDataYearsCached, normalizeDataYear, registerKnownDataYears } from './years.js?v=3.0-2212261546';
+import { kvSet } from './kv-store.js?v=3.0-2212261725';
+import { makeExportPayload } from './dropbox.js?v=3.0-2212261725';
+import { importAiSettingsFromPayload } from './ai-settings.js?v=3.0-2212261725';
+import { DROPBOX_YEARLY_SCHEMA } from './config.js?v=3.0-2212261725';
+import { applyEntryChanges, getAllEntries, getEntriesForYear, importTagRulesFromPayload } from './db.js?v=3.0-2212261725';
+import { el } from './dom.js?v=3.0-2212261725';
+import { applyImportedDeletions, collectDeletedEntries, deletedEntriesMap, forgetDeletedEntriesForImportedEntries, getDeletedEntries, isEntryBlockedByDeletion, rememberDeletedEntries, rememberDeletedEntry, saveDeletedEntries, stripLocalId } from './entry-meta.js?v=3.0-2212261725';
+import { reloadEntries } from './form.js?v=3.0-2212261725';
+import { renderHistoryYearFilters } from './history.js?v=3.0-2212261725';
+import { collectImportedEntries, entrySignature, isImportableEntry, isIncomingEntryNewer, normalizeImportedEntry } from './import-normalize.js?v=3.0-2212261725';
+import { getInventoryItems, getInventoryMovements, getInventoryPending, importInventoryFromPayload, normalizeInventoryPayload } from './inventory-store.js?v=3.0-2212261725';
+import { importLearningRulesFromPayload } from './learning.js?v=3.0-2212261725';
+import { state } from './state.js?v=3.0-2212261725';
+import { importThemeFromPayload } from './theme.js?v=3.0-2212261725';
+import { confirmDialog, downloadJsonFile, reportError, showMessage } from './ui-common.js?v=3.0-2212261725';
+import { importCustomCategoriesFromPayload, importWalletStateFromPayload, importWalletYearSummaries } from './wallet.js?v=3.0-2212261725';
+import { markDataYearDirty, markDataYearsCached, normalizeDataYear, registerKnownDataYears } from './years.js?v=3.0-2212261725';
 
 function hasImportableSettingsPayload(payload) {
   if (!payload || typeof payload !== 'object') return false;
@@ -280,7 +280,11 @@ export async function backupBeforeReplace({ download = true } = {}) {
   await kvSet(REPLACE_BACKUP_KEY, { createdAt, payload });
   if (download && entries.length) {
     const name = `portfel-pro-kopia-przed-importem-${createdAt.slice(0, 19).replace(/[:T]/g, '-')}.json`;
-    downloadJsonFile(payload, name);
+    // Samo pobranie, bez arkusza udostępniania w środku importu; w tle,
+    // żeby ewentualny błąd pobrania nie blokował ani nie przerywał importu
+    // (kopia i tak jest zapisana w kv powyżej).
+    downloadJsonFile(payload, name, { preferDownload: true })
+      .catch(error => reportError('kopia-przed-importem', error));
   }
   return { createdAt, entries: entries.length };
 }

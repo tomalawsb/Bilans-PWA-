@@ -1,11 +1,11 @@
-import { kvFlush } from './kv-store.js?v=3.0-2212261546';
-import { DROPBOX_OAUTH_KEY, DROPBOX_SYNC_STATE_KEY, DROPBOX_TOKEN_KEY } from './config.js?v=3.0-2212261546';
-import { getStorageMode, hasDropboxConnection, markDropboxSyncPending, setStorageMode, syncDropboxStructuredData, updateCloudUi, uploadLocalStateToDropbox } from './dropbox.js?v=3.0-2212261546';
-import { clearDropboxForceLocalUpload, hasDropboxForceLocalUpload } from './entry-meta.js?v=3.0-2212261546';
-import { reloadEntries } from './form.js?v=3.0-2212261546';
-import { refreshAvailableDataYears } from './history.js?v=3.0-2212261546';
-import { state } from './state.js?v=3.0-2212261546';
-import { confirmDialog, isNetworkAvailable, showMessage } from './ui-common.js?v=3.0-2212261546';
+import { kvFlush } from './kv-store.js?v=3.0-2212261725';
+import { DROPBOX_OAUTH_KEY, DROPBOX_SYNC_STATE_KEY, DROPBOX_TOKEN_KEY } from './config.js?v=3.0-2212261725';
+import { getStorageMode, hasDropboxConnection, markDropboxSyncPending, setStorageMode, syncDropboxStructuredData, updateCloudUi, uploadLocalStateToDropbox } from './dropbox.js?v=3.0-2212261725';
+import { clearDropboxForceLocalUpload, hasDropboxForceLocalUpload } from './entry-meta.js?v=3.0-2212261725';
+import { reloadEntries } from './form.js?v=3.0-2212261725';
+import { refreshAvailableDataYears } from './history.js?v=3.0-2212261725';
+import { state } from './state.js?v=3.0-2212261725';
+import { confirmDialog, isNetworkAvailable, showMessage } from './ui-common.js?v=3.0-2212261725';
 
 export function reportDropboxSyncError(error, options = {}) {
   const manual = Boolean(options.manual);

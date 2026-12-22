@@ -1,9 +1,9 @@
-import { ERROR_LOG_KEY, safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2212261546';
-import { el } from './dom.js?v=3.0-2212261546';
-import { getStorageMode, hasDropboxConnection, updateCloudUi } from './dropbox.js?v=3.0-2212261546';
-import { state } from './state.js?v=3.0-2212261546';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261546';
-import { handlePossibleYearRollover } from './years.js?v=3.0-2212261546';
+import { ERROR_LOG_KEY, safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2212261725';
+import { el } from './dom.js?v=3.0-2212261725';
+import { getStorageMode, hasDropboxConnection, updateCloudUi } from './dropbox.js?v=3.0-2212261725';
+import { state } from './state.js?v=3.0-2212261725';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261725';
+import { handlePossibleYearRollover } from './years.js?v=3.0-2212261725';
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -445,17 +445,70 @@ export async function promptTextDialog(text, currentValue = '', options = {}) {
   return document.querySelector('#appDialogText2')?.value ?? null;
 }
 
-export function downloadBlob(blob, filename) {
+// ===== Zapis pliku na urządzeniu (kopia JSON, PNG kalendarza) =====
+// Na telefonie samo <a download> z adresem Blob bywa ignorowane (PWA/Android)
+// i plik nie powstaje w folderze Pobrane, mimo komunikatu o eksporcie.
+// Dlatego najpierw próbujemy systemowego arkusza udostępniania pliku
+// (Zapisz w Pobrane / Dropbox / menedżer plików), a pobranie przez link
+// zostaje zapasem: gdy share jest niedostępne, odrzucone przez przeglądarkę
+// albo anulowane przez użytkownika, plik i tak trafia do pobrania.
+const OBJECT_URL_REVOKE_DELAY_MS = 60000;
+
+function canShareFile(file) {
+  try {
+    return typeof navigator !== 'undefined'
+      && typeof navigator.share === 'function'
+      && typeof navigator.canShare === 'function'
+      && navigator.canShare({ files: [file] });
+  } catch {
+    return false;
+  }
+}
+
+function downloadViaLink(blob, filename) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;
+  link.rel = 'noopener';
+  link.style.display = 'none';
   document.body.appendChild(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  // 60 s: telefon/przeglądarka zdąży rozpocząć pobieranie, zanim adres Blob zniknie.
+  setTimeout(() => URL.revokeObjectURL(url), OBJECT_URL_REVOKE_DELAY_MS);
 }
 
-export function downloadJsonFile(payload, filename) {
-  downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), filename);
+// Zwraca Promise z wynikiem { method, filename }, gdzie method to:
+// 'share' – plik przekazany do systemowego arkusza udostępniania,
+// 'download' – plik przekazany do pobrania przez <a download>,
+// 'download-after-cancel' – użytkownik anulował arkusz, więc pobrano zapasowo.
+// Opcja preferDownload pomija arkusz (np. kopia w tle przed importem).
+export async function saveBlobFile(blob, filename, options = {}) {
+  const { preferDownload = false, title = filename } = options;
+  if (!preferDownload && typeof File === 'function') {
+    const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
+    if (canShareFile(file)) {
+      try {
+        await navigator.share({ files: [file], title });
+        return { method: 'share', filename };
+      } catch (error) {
+        // Anulowanie arkusza (AbortError) ani inny błąd share (np. brak
+        // aktywacji użytkownika po długiej synchronizacji) nie może zostawić
+        // użytkownika bez pliku – pobieramy zapasowo.
+        downloadViaLink(blob, filename);
+        return { method: error?.name === 'AbortError' ? 'download-after-cancel' : 'download', filename };
+      }
+    }
+  }
+  downloadViaLink(blob, filename);
+  return { method: 'download', filename };
+}
+
+export function downloadBlob(blob, filename, options = {}) {
+  return saveBlobFile(blob, filename, options);
+}
+
+export function downloadJsonFile(payload, filename, options = {}) {
+  return saveBlobFile(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), filename, options);
 }

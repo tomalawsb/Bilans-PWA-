@@ -1,15 +1,15 @@
-import { CATEGORIES, CUSTOM_CATEGORIES_KEY, CUSTOM_CATEGORIES_UPDATED_AT_KEY } from './config.js?v=3.0-2212261546';
-import { getAllEntries } from './db.js?v=3.0-2212261546';
-import { el } from './dom.js?v=3.0-2212261546';
-import { isValidDateISO } from './entry-move.js?v=3.0-2212261546';
-import { fillSelect } from './form.js?v=3.0-2212261546';
-import { normalizeText } from './learning.js?v=3.0-2212261546';
-import { cleanEntryTags } from './money.js?v=3.0-2212261546';
-import { detectExplicitEntryType } from './parser.js?v=3.0-2212261546';
-import { getMainReportSettings, renderMainReport, renderMainReportSettings, saveMainReportSettings } from './reports.js?v=3.0-2212261546';
-import { state } from './state.js?v=3.0-2212261546';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261546';
-import { confirmDialog, escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2212261546';
+import { CATEGORIES, CUSTOM_CATEGORIES_KEY, CUSTOM_CATEGORIES_UPDATED_AT_KEY } from './config.js?v=3.0-2212261725';
+import { getAllEntries } from './db.js?v=3.0-2212261725';
+import { el } from './dom.js?v=3.0-2212261725';
+import { isValidDateISO } from './entry-move.js?v=3.0-2212261725';
+import { fillSelect } from './form.js?v=3.0-2212261725';
+import { normalizeText } from './learning.js?v=3.0-2212261725';
+import { cleanEntryTags } from './money.js?v=3.0-2212261725';
+import { detectExplicitEntryType } from './parser.js?v=3.0-2212261725';
+import { getMainReportSettings, renderMainReport, renderMainReportSettings, saveMainReportSettings } from './reports.js?v=3.0-2212261725';
+import { state } from './state.js?v=3.0-2212261725';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261725';
+import { confirmDialog, escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2212261725';
 
 export function categoryKey(value) {
   return normalizeText(value).replace(/[^a-z0-9]+/g, ' ').trim();

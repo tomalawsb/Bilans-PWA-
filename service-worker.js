@@ -1,7 +1,7 @@
 // Service worker Portfel PRO.
 // Numer wersji i lista plików są aktualizowane przez tools/bump_version.mjs – nie zmieniaj ich ręcznie.
-const APP_VERSION = '3.0 v22.12.26.1546';
-const CACHE_VERSION = '3.0-2212261546';
+const APP_VERSION = '3.0 v22.12.26.1725';
+const CACHE_VERSION = '3.0-2212261725';
 const CACHE_NAME = `portfel-pro-${CACHE_VERSION}`;
 const NAVIGATION_TIMEOUT_MS = 3500;
 const V = `?v=${CACHE_VERSION}`;

@@ -2,7 +2,7 @@
 // Kolejność: 1) zapamiętane wybory użytkownika (nauka), 2) dopasowanie tekstowe z tolerancją literówek
 // i odmiany, 3) gdy model znaczeniowy jest dostępny – wynik łączony 0,5·tekst + 0,5·model.
 // Funkcje są czyste (bez DOM i bazy); zapis nauki robi parse-preview.js przez kv-store.
-import { fold, nameInTextScore, tokens, wordSimilarity } from './text-match.js?v=3.0-2212261546';
+import { fold, nameInTextScore, tokens, wordSimilarity } from './text-match.js?v=3.0-2212261725';
 
 // Najpopularniejsze sieci w Polsce; aliasy to potoczne nazwy i dawne marki, których nie da się wyprowadzić z pisowni.
 export const KNOWN_STORES = Object.freeze([

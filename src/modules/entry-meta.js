@@ -1,9 +1,9 @@
-import { reportError } from './ui-common.js?v=3.0-2212261546';
-import { safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2212261546';
-import { DELETED_ENTRIES_KEY, DEVICE_ID_KEY, DROPBOX_FORCE_LOCAL_UPLOAD_KEY } from './config.js?v=3.0-2212261546';
-import { deleteEntry, getAllEntries } from './db.js?v=3.0-2212261546';
-import { state } from './state.js?v=3.0-2212261546';
-import { markDataYearDirty, normalizeDataYear } from './years.js?v=3.0-2212261546';
+import { reportError } from './ui-common.js?v=3.0-2212261725';
+import { safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2212261725';
+import { DELETED_ENTRIES_KEY, DEVICE_ID_KEY, DROPBOX_FORCE_LOCAL_UPLOAD_KEY } from './config.js?v=3.0-2212261725';
+import { deleteEntry, getAllEntries } from './db.js?v=3.0-2212261725';
+import { state } from './state.js?v=3.0-2212261725';
+import { markDataYearDirty, normalizeDataYear } from './years.js?v=3.0-2212261725';
 
 function randomToken() {
   if (window.crypto?.getRandomValues) {

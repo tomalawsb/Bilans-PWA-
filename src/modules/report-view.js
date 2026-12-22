@@ -1,22 +1,22 @@
 // 3.0: zakładka Raporty – jeden wspólny okres (miesiąc/rok) dla wszystkich sekcji:
 // podsumowanie 2×2 z porównaniem, portfel gotówkowy, kategorie, grupy (tematy i usługi) oraz wnioski.
-import { ensureDataYearAvailable } from './calendar.js?v=3.0-2212261546';
-import { el } from './dom.js?v=3.0-2212261546';
-import { reloadEntries } from './form.js?v=3.0-2212261546';
-import { showHistoryFiltered } from './history.js?v=3.0-2212261546';
-import { formatMoney } from './money.js?v=3.0-2212261546';
+import { ensureDataYearAvailable } from './calendar.js?v=3.0-2212261725';
+import { el } from './dom.js?v=3.0-2212261725';
+import { reloadEntries } from './form.js?v=3.0-2212261725';
+import { showHistoryFiltered } from './history.js?v=3.0-2212261725';
+import { formatMoney } from './money.js?v=3.0-2212261725';
 import {
   biggestEntry, buildWordIndex, categoryBreakdown, descriptionOf, entriesInRange, filterByScope, findCategoryMismatches, findUnusualAmounts,
   groupBreakdown, isOtherCategory, makeSimilarity, percentChange, periodRange, previousPeriod, shiftPeriod, summarizePeriod
-} from './report-calc.js?v=3.0-2212261546';
-import { state } from './state.js?v=3.0-2212261546';
-import { descriptionVectors, modelEnabled } from './semantic.js?v=3.0-2212261546';
-import { hasRuleGroup, resolveReportGroup } from './tag-rules.js?v=3.0-2212261546';
-import { openTidyOther } from './tidy-other.js?v=3.0-2212261546';
-import { escapeHtml, showMessage } from './ui-common.js?v=3.0-2212261546';
-import { cosine } from './vector-store.js?v=3.0-2212261546';
-import { renderWalletReport } from './wallet.js?v=3.0-2212261546';
-import { normalizeDataYear, todayISO } from './years.js?v=3.0-2212261546';
+} from './report-calc.js?v=3.0-2212261725';
+import { state } from './state.js?v=3.0-2212261725';
+import { descriptionVectors, modelEnabled } from './semantic.js?v=3.0-2212261725';
+import { hasRuleGroup, resolveReportGroup } from './tag-rules.js?v=3.0-2212261725';
+import { openTidyOther } from './tidy-other.js?v=3.0-2212261725';
+import { escapeHtml, showMessage } from './ui-common.js?v=3.0-2212261725';
+import { cosine } from './vector-store.js?v=3.0-2212261725';
+import { renderWalletReport } from './wallet.js?v=3.0-2212261725';
+import { normalizeDataYear, todayISO } from './years.js?v=3.0-2212261725';
 
 const byId = id => document.getElementById(id);
 const SCOPE_LABELS = { all: 'Wszystko', firm: 'Firmowe', home: 'Domowe' };
@@ -110,6 +110,7 @@ function renderGroups(range, entries, similarity) {
     + '<strong class="' + (row.net >= 0 ? 'amount-income' : 'amount-expense') + '">' + escapeHtml(signed(row.net)) + '</strong></div>').join('');
 }
 
+const insightIcon = name => '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
 function insightRow(icon, label, html, action = '') {
   return '<div class="report-insight"><span class="report-insight-icon" aria-hidden="true">' + icon + '</span><div class="report-insight-body"><span class="report-insight-label">' + label + '</span><div>' + html + '</div></div>' + action + '</div>';
 }
@@ -125,17 +126,17 @@ function renderInsights(range, entries, similarity) {
   const rows = [];
   const income = biggestEntry(entries, 'przychód');
   const expense = biggestEntry(entries, 'wydatek');
-  if (income) rows.push(insightRow('📈', 'Największy przychód', escapeHtml(shortDate(income.entryDate) + ' · ' + (income.description || income.category)) + ' · <b class="amount-income">+' + escapeHtml(formatMoney(income.amount)) + '</b>'));
-  if (expense) rows.push(insightRow('📉', 'Największy wydatek', escapeHtml(shortDate(expense.entryDate) + ' · ' + (expense.description || expense.category)) + ' · <b class="amount-expense">−' + escapeHtml(formatMoney(expense.amount)) + '</b>'));
+  if (income) rows.push(insightRow(insightIcon('trend-up'), 'Największy przychód', escapeHtml(shortDate(income.entryDate) + ' · ' + (income.description || income.category)) + ' · <b class="amount-income">+' + escapeHtml(formatMoney(income.amount)) + '</b>'));
+  if (expense) rows.push(insightRow(insightIcon('trend-down'), 'Największy wydatek', escapeHtml(shortDate(expense.entryDate) + ' · ' + (expense.description || expense.category)) + ' · <b class="amount-expense">−' + escapeHtml(formatMoney(expense.amount)) + '</b>'));
   const history = state.allEntries || [];
   const index = buildWordIndex(history);
   const unusual = findUnusualAmounts(entries, history, { similarity, groupOf: resolveReportGroup, hasRule: hasRuleGroup, index, limit: 2 });
-  unusual.forEach(item => rows.push(insightRow('⚠️', 'Nietypowa kwota', '<b>' + escapeHtml(item.entry.description || item.entry.category) + ' ' + escapeHtml(formatMoney(item.entry.amount)) + '</b> (zwykle ok. ' + escapeHtml(formatMoney(item.typical)) + ', podobnych wpisów: ' + item.peers + ')')));
+  unusual.forEach(item => rows.push(insightRow(insightIcon('alert'), 'Nietypowa kwota', '<b>' + escapeHtml(item.entry.description || item.entry.category) + ' ' + escapeHtml(formatMoney(item.entry.amount)) + '</b> (zwykle ok. ' + escapeHtml(formatMoney(item.typical)) + ', podobnych wpisów: ' + item.peers + ')')));
   const mismatches = findCategoryMismatches(entries, history, { similarity, index, limit: 2 });
-  mismatches.forEach(item => rows.push(insightRow('🔎', 'Opis nie pasuje do kategorii', '<b>' + escapeHtml(item.entry.description || '') + '</b> w „' + escapeHtml(item.entry.category) + '” – podobne wpisy są zwykle w „' + escapeHtml(item.suggested) + '”')));
-  if (!unusual.length && !mismatches.length) rows.push(insightRow('✅', 'Nietypowe kwoty i opisy', 'Brak – kwoty i kategorie wyglądają typowo.'));
+  mismatches.forEach(item => rows.push(insightRow(insightIcon('search'), 'Opis nie pasuje do kategorii', '<b>' + escapeHtml(item.entry.description || '') + '</b> w „' + escapeHtml(item.entry.category) + '” – podobne wpisy są zwykle w „' + escapeHtml(item.suggested) + '”')));
+  if (!unusual.length && !mismatches.length) rows.push(insightRow(insightIcon('check'), 'Nietypowe kwoty i opisy', 'Brak – kwoty i kategorie wyglądają typowo.'));
   const others = entries.filter(isOtherCategory);
-  rows.push(insightRow('🗂️', 'Do uporządkowania', others.length
+  rows.push(insightRow(insightIcon('folder'), 'Do uporządkowania', others.length
     ? '<b>' + others.length + '</b> ' + (others.length === 1 ? 'wpis' : [2, 3, 4].includes(others.length % 10) && ![12, 13, 14].includes(others.length % 100) ? 'wpisy' : 'wpisów') + ' w kategorii „Inne” (' + escapeHtml(formatMoney(others.reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0))) + ')'
     : 'Brak wpisów w kategorii „Inne”.',
   others.length ? '<button type="button" class="secondary small-button" id="tidyOtherButton" data-report-action="tidy">Uporządkuj</button>' : ''));

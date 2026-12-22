@@ -1,16 +1,16 @@
-import { normalizeStandardBilansCategory } from './categories.js?v=3.0-2212261546';
-import { INVENTORY_ANALYSIS_KEY, INVENTORY_ITEMS_KEY, INVENTORY_LEGACY_ITEMS_KEYS, INVENTORY_MOVEMENTS_KEY, INVENTORY_MOVEMENT_TOMBSTONES_KEY, INVENTORY_PENDING_KEY, INVENTORY_SOURCE_DEVICE_KEY, INVENTORY_UPDATED_AT_KEY, normalizeScope } from './config.js?v=3.0-2212261546';
-import { el } from './dom.js?v=3.0-2212261546';
-import { getDeviceId, parseDateTimeMs } from './entry-meta.js?v=3.0-2212261546';
-import { getInventoryImportCounts } from './import.js?v=3.0-2212261546';
-import { rebuildInventoryItemsFromMovements } from './inventory-actions.js?v=3.0-2212261546';
-import { decisionToMovementType } from './inventory-ai.js?v=3.0-2212261546';
-import { normalizeText } from './learning.js?v=3.0-2212261546';
-import { state } from './state.js?v=3.0-2212261546';
-import { readStoredText, safeJsonParseLocalStorage, setJsonLocalStorage, writeStoredText } from './storage.js?v=3.0-2212261546';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261546';
-import { escapeHtml, normalizeInventoryConfidence } from './ui-common.js?v=3.0-2212261546';
-import { todayISO } from './years.js?v=3.0-2212261546';
+import { normalizeStandardBilansCategory } from './categories.js?v=3.0-2212261725';
+import { INVENTORY_ANALYSIS_KEY, INVENTORY_ITEMS_KEY, INVENTORY_LEGACY_ITEMS_KEYS, INVENTORY_MOVEMENTS_KEY, INVENTORY_MOVEMENT_TOMBSTONES_KEY, INVENTORY_PENDING_KEY, INVENTORY_SOURCE_DEVICE_KEY, INVENTORY_UPDATED_AT_KEY, normalizeScope } from './config.js?v=3.0-2212261725';
+import { el } from './dom.js?v=3.0-2212261725';
+import { getDeviceId, parseDateTimeMs } from './entry-meta.js?v=3.0-2212261725';
+import { getInventoryImportCounts } from './import.js?v=3.0-2212261725';
+import { rebuildInventoryItemsFromMovements } from './inventory-actions.js?v=3.0-2212261725';
+import { decisionToMovementType } from './inventory-ai.js?v=3.0-2212261725';
+import { normalizeText } from './learning.js?v=3.0-2212261725';
+import { state } from './state.js?v=3.0-2212261725';
+import { readStoredText, safeJsonParseLocalStorage, setJsonLocalStorage, writeStoredText } from './storage.js?v=3.0-2212261725';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261725';
+import { escapeHtml, normalizeInventoryConfidence } from './ui-common.js?v=3.0-2212261725';
+import { todayISO } from './years.js?v=3.0-2212261725';
 
 export function setInventoryBusy(isBusy, message = '') {
   if (el.inventoryRecognizeButton) {

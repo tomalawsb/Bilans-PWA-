@@ -7,8 +7,8 @@ import {
   DELETED_ENTRIES_KEY, INVENTORY_ANALYSIS_KEY, INVENTORY_ITEMS_KEY, INVENTORY_LEGACY_ITEMS_KEYS, INVENTORY_MOVEMENTS_KEY,
   INVENTORY_MOVEMENT_TOMBSTONES_KEY, INVENTORY_PENDING_KEY, INVENTORY_SOURCE_DEVICE_KEY, INVENTORY_UPDATED_AT_KEY,
   LEGACY_WALLET_MONTHS_KEY, WALLET_STATE_KEY, WALLET_YEAR_SUMMARIES_KEY
-} from './config.js?v=3.0-2212261546';
-import { isKvLoaded, kvGet, kvHas, kvRemove, kvSet } from './kv-store.js?v=3.0-2212261546';
+} from './config.js?v=3.0-2212261725';
+import { isKvLoaded, kvGet, kvHas, kvRemove, kvSet } from './kv-store.js?v=3.0-2212261725';
 
 export const ERROR_LOG_KEY = 'portfelPro.errorLog.v1';
 

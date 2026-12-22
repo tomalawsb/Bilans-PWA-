@@ -1,8 +1,8 @@
 // 3.0: obliczenia zakładki Raporty bez dostępu do ekranu (łatwe do testowania):
 // okres (miesiąc/rok), porównanie z poprzednim okresem, kategorie, grupy, nietypowe kwoty i opisy.
-import { normalizeScope } from './config.js?v=3.0-2212261546';
-import { fromCents, toCents } from './money.js?v=3.0-2212261546';
-import { fold, textSimilarity, tokens } from './text-match.js?v=3.0-2212261546';
+import { normalizeScope } from './config.js?v=3.0-2212261725';
+import { fromCents, toCents } from './money.js?v=3.0-2212261725';
+import { fold, textSimilarity, tokens } from './text-match.js?v=3.0-2212261725';
 
 export const MONTH_NAMES = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
 export const MONTH_NAMES_LOCATIVE = ['styczniu', 'lutym', 'marcu', 'kwietniu', 'maju', 'czerwcu', 'lipcu', 'sierpniu', 'wrześniu', 'październiku', 'listopadzie', 'grudniu'];

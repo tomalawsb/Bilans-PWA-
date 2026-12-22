@@ -1,13 +1,13 @@
-import { getEntryById, saveEntry } from './db.js?v=3.0-2212261546';
-import { el } from './dom.js?v=3.0-2212261546';
-import { rememberDeletedEntry } from './entry-meta.js?v=3.0-2212261546';
-import { reloadEntries } from './form.js?v=3.0-2212261546';
-import { renderHistoryYearFilters } from './history.js?v=3.0-2212261546';
-import { state } from './state.js?v=3.0-2212261546';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261546';
-import { enrichEntryWithTagRules } from './tag-rules.js?v=3.0-2212261546';
-import { promptDateDialog, showMessage } from './ui-common.js?v=3.0-2212261546';
-import { getWeekday } from './years.js?v=3.0-2212261546';
+import { getEntryById, saveEntry } from './db.js?v=3.0-2212261725';
+import { el } from './dom.js?v=3.0-2212261725';
+import { rememberDeletedEntry } from './entry-meta.js?v=3.0-2212261725';
+import { reloadEntries } from './form.js?v=3.0-2212261725';
+import { renderHistoryYearFilters } from './history.js?v=3.0-2212261725';
+import { state } from './state.js?v=3.0-2212261725';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261725';
+import { enrichEntryWithTagRules } from './tag-rules.js?v=3.0-2212261725';
+import { promptDateDialog, showMessage } from './ui-common.js?v=3.0-2212261725';
+import { getWeekday } from './years.js?v=3.0-2212261725';
 
 export function isValidDateISO(dateISO) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateISO ?? ''))) return false;

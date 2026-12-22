@@ -1,23 +1,23 @@
-import { applyBilansAiAnalysis, callBilansAi, renderModelSuggestionHtml, requestModelSuggestions, scrollToParseResult } from './ai-parse.js?v=3.0-2212261546';
-import { getAiSettings, isExternalAiEnabled } from './ai-settings.js?v=3.0-2212261546';
-import { estimateBilansAiConfidence, getAllCategories, normalizeStandardBilansCategory } from './categories.js?v=3.0-2212261546';
-import { SCOPES, normalizeScope } from './config.js?v=3.0-2212261546';
-import { addManyEntries, deleteManyEntries, ensureDatabaseReady } from './db.js?v=3.0-2212261546';
-import { el } from './dom.js?v=3.0-2212261546';
-import { getDeviceId, makeSyncId, stripLocalId } from './entry-meta.js?v=3.0-2212261546';
-import { isValidDateISO } from './entry-move.js?v=3.0-2212261546';
-import { reloadEntries } from './form.js?v=3.0-2212261546';
-import { learnFromParsedEntries } from './learning.js?v=3.0-2212261546';
-import { formatMoney, normalizeTags } from './money.js?v=3.0-2212261546';
-import { parseLooseAmount, parseNaturalText } from './parser.js?v=3.0-2212261546';
-import { summarize } from './reports.js?v=3.0-2212261546';
-import { state } from './state.js?v=3.0-2212261546';
-import { confirmDuplicatesBeforeSave, hasInventory, inventoryOptions, learnFromSavedDrafts, refineDraftSuggestions, storeOptionsHtml, suggestForDraft } from './semantic.js?v=3.0-2212261546';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261546';
-import { resolveReportGroup } from './tag-rules.js?v=3.0-2212261546';
-import { escapeHtml, formatInventoryConfidence, isNetworkAvailable, reportError, showMessage, showUndoToast } from './ui-common.js?v=3.0-2212261546';
-import { renderVoicePreview, setVoiceButtonsState } from './voice.js?v=3.0-2212261546';
-import { getWeekday } from './years.js?v=3.0-2212261546';
+import { applyBilansAiAnalysis, callBilansAi, renderModelSuggestionHtml, requestModelSuggestions, scrollToParseResult } from './ai-parse.js?v=3.0-2212261725';
+import { getAiSettings, isExternalAiEnabled } from './ai-settings.js?v=3.0-2212261725';
+import { estimateBilansAiConfidence, getAllCategories, normalizeStandardBilansCategory } from './categories.js?v=3.0-2212261725';
+import { SCOPES, normalizeScope } from './config.js?v=3.0-2212261725';
+import { addManyEntries, deleteManyEntries, ensureDatabaseReady } from './db.js?v=3.0-2212261725';
+import { el } from './dom.js?v=3.0-2212261725';
+import { getDeviceId, makeSyncId, stripLocalId } from './entry-meta.js?v=3.0-2212261725';
+import { isValidDateISO } from './entry-move.js?v=3.0-2212261725';
+import { reloadEntries } from './form.js?v=3.0-2212261725';
+import { learnFromParsedEntries } from './learning.js?v=3.0-2212261725';
+import { formatMoney, normalizeTags } from './money.js?v=3.0-2212261725';
+import { parseLooseAmount, parseNaturalText } from './parser.js?v=3.0-2212261725';
+import { summarize } from './reports.js?v=3.0-2212261725';
+import { state } from './state.js?v=3.0-2212261725';
+import { confirmDuplicatesBeforeSave, hasInventory, inventoryOptions, learnFromSavedDrafts, refineDraftSuggestions, storeOptionsHtml, suggestForDraft } from './semantic.js?v=3.0-2212261725';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261725';
+import { resolveReportGroup } from './tag-rules.js?v=3.0-2212261725';
+import { escapeHtml, formatInventoryConfidence, isNetworkAvailable, reportError, showMessage, showUndoToast } from './ui-common.js?v=3.0-2212261725';
+import { renderVoicePreview, setVoiceButtonsState } from './voice.js?v=3.0-2212261725';
+import { getWeekday } from './years.js?v=3.0-2212261725';
 
 function optionsHtml(values, selectedValue) {
   const selected = String(selectedValue ?? '');
@@ -32,7 +32,7 @@ function optionsHtml(values, selectedValue) {
 function renderParseSummaryHtml() {
   const total = summarize(state.parsedDrafts);
   const amountClass = total.balance >= 0 ? 'amount-income' : 'amount-expense';
-  return `<span class="parse-summary-count" aria-label="Liczba rozpoznanych pozycji">✦ Rozpoznane pozycje: <b>${state.parsedDrafts.length}</b></span>
+  return `<span class="parse-summary-count" aria-label="Liczba rozpoznanych pozycji">Rozpoznane pozycje: <b>${state.parsedDrafts.length}</b></span>
     <span class="parse-summary-balance">Bilans: <b class="${amountClass}">${formatMoney(total.balance)}</b></span>`;
 }
 
@@ -55,20 +55,27 @@ function parseUiIcon(name) {
     file: '<path d="M7 3h8l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M15 3v6h5M9 13h8M9 17h8"/>',
     tag: '<path d="M12 3H4a1 1 0 0 0-1 1v8l9 9 9-9-9-9Z"/><circle cx="7.5" cy="7.5" r="1"/>',
     check: '<path d="m4 12 5 5L20 6"/>',
+    pill: '<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m8.5 8.5 7 7"/>',
+    fuel: '<path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3.5 21h13M15 10l3.5 3.5V18a1.8 1.8 0 0 0 3.5 0V9.5L19 6.5"/><path d="M8 8h4v4H8z"/>',
+    cart: '<path d="M3 4h2.5l2.2 11h10.6l2-8H7"/><circle cx="9.5" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/>',
+    phone: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+    bolt: '<path d="M13 2.5 4.5 13.5H11L9.5 21.5 19 10h-6.5L13 2.5Z"/>',
+    trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',
     close: '<path d="M5 5l14 14M19 5 5 19"/>'
   };
   return `<svg class="parse-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[name] || icons.file}</svg>`;
 }
 
 function parseExpenseIcon(entry) {
-  if (entry.entryType === 'przychód') return '↗';
+  if (entry.entryType === 'przychód') return parseUiIcon('trend');
   const text = `${entry.description || ''} ${entry.category || ''}`.toLocaleLowerCase('pl');
-  if (/aptek|lek(?!ki)|farmac|medycz/.test(text)) return '💊';
-  if (/paliw|benzyn|diesel|tankowan/.test(text)) return '⛽';
-  if (/jedzen|żywno|zakup|spożyw|sklep/.test(text)) return '🛒';
-  if (/telefon|smartfon/.test(text)) return '📱';
-  if (/prąd|energi|elektrycz/.test(text)) return '⚡';
-  return '💸';
+  if (/aptek|lek(?!ki)|farmac|medycz/.test(text)) return parseUiIcon('pill');
+  if (/paliw|benzyn|diesel|tankowan/.test(text)) return parseUiIcon('fuel');
+  if (/jedzen|żywno|zakup|spożyw|sklep/.test(text)) return parseUiIcon('cart');
+  if (/telefon|smartfon/.test(text)) return parseUiIcon('phone');
+  if (/prąd|energi|elektrycz/.test(text)) return parseUiIcon('bolt');
+  return parseUiIcon('cash');
 }
 
 function renderParsedTagChips(tags) {
@@ -94,7 +101,7 @@ function refreshParsedCardDisplay(card, entry) {
   const category = entry.category || 'Inne';
   const scope = normalizeScope(entry.scope);
   const heroIcon = card.querySelector('.parse-hero-badge');
-  if (heroIcon) heroIcon.textContent = parseExpenseIcon(entry);
+  if (heroIcon) heroIcon.innerHTML = parseExpenseIcon(entry);
   display('title', entry.description || 'Bez opisu');
   display('type', `${isIncome ? 'Przychód' : 'Wydatek'} ${scope} · ${paymentLabel(entry)} · ${parseDisplayDate(entry.entryDate)}`);
   display('amount', formatMoney(entry.amount || 0));

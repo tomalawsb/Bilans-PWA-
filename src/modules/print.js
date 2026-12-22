@@ -1,11 +1,11 @@
-import { CALENDAR_MONTHS_PL, buildMonthKey, entriesForDate, entriesForYear, getHeatLevel, getHeatTone, getHeatValueForTone, splitMonthKey, summarizeDayActivity } from './calendar.js?v=3.0-2212261546';
-import { formatScope } from './config.js?v=3.0-2212261546';
-import { el } from './dom.js?v=3.0-2212261546';
-import { formatMoney } from './money.js?v=3.0-2212261546';
-import { summarize, summarizePayout } from './reports.js?v=3.0-2212261546';
-import { state } from './state.js?v=3.0-2212261546';
-import { downloadBlob, escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2212261546';
-import { getWeekday, todayISO } from './years.js?v=3.0-2212261546';
+import { CALENDAR_MONTHS_PL, buildMonthKey, entriesForDate, entriesForYear, getHeatLevel, getHeatTone, getHeatValueForTone, splitMonthKey, summarizeDayActivity } from './calendar.js?v=3.0-2212261725';
+import { formatScope } from './config.js?v=3.0-2212261725';
+import { el } from './dom.js?v=3.0-2212261725';
+import { formatMoney } from './money.js?v=3.0-2212261725';
+import { summarize, summarizePayout } from './reports.js?v=3.0-2212261725';
+import { state } from './state.js?v=3.0-2212261725';
+import { downloadBlob, escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2212261725';
+import { getWeekday, todayISO } from './years.js?v=3.0-2212261725';
 
 function canvasToBlob(canvas) {
   return new Promise(resolve => canvas.toBlob(blob => resolve(blob), 'image/png'));
@@ -207,8 +207,11 @@ export async function exportCalendarPng(mode) {
   const blob = await canvasToBlob(canvas);
   if (!blob) throw new Error('Nie udało się utworzyć pliku PNG.');
   const namePart = mode === 'year' ? `rok-${state.calendarYear}` : `miesiac-${state.calendarMonth}`;
-  downloadBlob(blob, `bilans-kalendarz-${namePart}.png`);
-  showMessage(`Wyeksportowano kalendarz do PNG: ${namePart}.`);
+  const fileName = `bilans-kalendarz-${namePart}.png`;
+  const saved = await downloadBlob(blob, fileName);
+  showMessage(saved.method === 'share'
+    ? `Kalendarz zapisany/udostępniony: ${fileName}.`
+    : `Przygotowano kalendarz ${fileName} — sprawdź powiadomienie o pobraniu, plik w folderze Pobrane.`);
 }
 
 function getCalendarPrintEntries(mode = 'month') {

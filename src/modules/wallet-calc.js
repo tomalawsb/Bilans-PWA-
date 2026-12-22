@@ -1,7 +1,7 @@
 // 3.0: portfel gotówkowy – obliczenia bez dostępu do ekranu i pamięci (łatwe do testowania).
 // Stan = ostatnie „Ustaw stan” (punkt odniesienia) + późniejsze wpisy gotówkowe + wypłaty z bankomatu − wpłaty do banku.
 // Wpisy liczymy według DATY WPISU (entryDate), więc dopisanie zaległego paragonu sprzed ustawienia stanu go nie zmienia.
-import { fromCents, toCents } from './money.js?v=3.0-2212261546';
+import { fromCents, toCents } from './money.js?v=3.0-2212261725';
 
 export const WALLET_STATE_VERSION = 3;
 const CASH_METHODS = new Set(['gotówka', 'gotowka', 'nieokreślona', 'nieokreslona', '']);
