@@ -1,10 +1,10 @@
-import { getPrivacySettings, getSessionAiKey, setSessionAiKey } from './privacy.js?v=3.0-2212261725';
-import { AI_SETTINGS_KEY } from './config.js?v=3.0-2212261725';
-import { el } from './dom.js?v=3.0-2212261725';
-import { parseDateTimeMs } from './entry-meta.js?v=3.0-2212261725';
-import { safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2212261725';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261725';
-import { escapeHtml, isNetworkAvailable, showMessage } from './ui-common.js?v=3.0-2212261725';
+import { getPrivacySettings, getSessionAiKey, setSessionAiKey } from './privacy.js?v=3.0-2212261747';
+import { AI_SETTINGS_KEY } from './config.js?v=3.0-2212261747';
+import { el } from './dom.js?v=3.0-2212261747';
+import { parseDateTimeMs } from './entry-meta.js?v=3.0-2212261747';
+import { safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2212261747';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
+import { escapeHtml, isNetworkAvailable, showMessage } from './ui-common.js?v=3.0-2212261747';
 
 export const AI_MODEL_OPTIONS = {
   gemini: ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash', 'gemini-2.5-flash'],

@@ -1,12 +1,12 @@
 // 3.0: podpowiedzi z NAJBLIŻSZYCH SĄSIADÓW w historii (najbardziej podobne zapisane wpisy):
 // tagi, grupa raportowa, domowe/firmowe i kategoria. Z modelem – podobieństwo znaczenia (wektory „Kategoria: opis”),
 // bez modelu – podobieństwo tekstu (z tolerancją literówek). Nic nie zmienia się samo: to tylko propozycje do kliknięcia.
-import { normalizeScope } from './config.js?v=3.0-2212261725';
-import { TECHNICAL_TAGS } from './money.js?v=3.0-2212261725';
-import { buildWordIndex, candidatePeers } from './report-calc.js?v=3.0-2212261725';
-import { entryMeaningText, entrySearchText } from './semantic-search.js?v=3.0-2212261725';
-import { fold, textSimilarity } from './text-match.js?v=3.0-2212261725';
-import { cosine } from './vector-store.js?v=3.0-2212261725';
+import { normalizeScope } from './config.js?v=3.0-2212261747';
+import { TECHNICAL_TAGS } from './money.js?v=3.0-2212261747';
+import { buildWordIndex, candidatePeers } from './report-calc.js?v=3.0-2212261747';
+import { entryMeaningText, entrySearchText } from './semantic-search.js?v=3.0-2212261747';
+import { fold, textSimilarity } from './text-match.js?v=3.0-2212261747';
+import { cosine } from './vector-store.js?v=3.0-2212261747';
 
 export const NEIGHBOR_TEXT_THRESHOLD = 0.62;
 export const NEIGHBOR_MODEL_THRESHOLD = 0.82;

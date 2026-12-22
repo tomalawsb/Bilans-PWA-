@@ -107,7 +107,7 @@ test('canShare odrzuca plik: pobranie, share nie jest wołane', async t => {
   const record = installMocks(t, { share: async () => {}, canShare: () => false });
   const result = await saveBlobFile(jsonBlob(), 'kopia.json');
   assert.deepEqual(result, { method: 'download', filename: 'kopia.json' });
-  assert.equal(record.canShareCalls.length, 1);
+  assert.equal(record.canShareCalls.length, 3); // JSON + dwa typy zastępcze
   assert.equal(record.shareCalls.length, 0);
   assert.equal(record.links[0].clicked, true);
 });
@@ -148,4 +148,16 @@ test('downloadBlob: wrapper zgodny wstecznie, bez share pobiera PNG', async t =>
   assert.deepEqual(result, { method: 'download', filename: 'bilans-kalendarz-rok-2026.png' });
   assert.equal(record.links[0].download, 'bilans-kalendarz-rok-2026.png');
   assert.equal(record.createdUrls[0].blob.type, 'image/png');
+});
+
+test('canShare odrzuca JSON, przyjmuje typ zastępczy: arkusz z tą samą nazwą pliku', async t => {
+  const record = installMocks(t, {
+    share: async () => {},
+    canShare: data => data.files[0].type === 'text/plain'
+  });
+  const result = await saveBlobFile(jsonBlob(), 'kopia.json');
+  assert.equal(result.method, 'share');
+  assert.equal(record.shareCalls[0].files[0].name, 'kopia.json');
+  assert.equal(record.shareCalls[0].files[0].type, 'text/plain');
+  assert.equal(record.links.length, 0);
 });

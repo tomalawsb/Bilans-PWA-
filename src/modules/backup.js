@@ -1,16 +1,16 @@
-import { clearEntries, getAllEntries } from './db.js?v=3.0-2212261725';
-import { el } from './dom.js?v=3.0-2212261725';
-import { downloadDropboxYear, getStorageMode, hasDropboxConnection, makeExportPayload, syncDropboxStructuredData, updateCloudUi, uploadLocalStateToDropbox } from './dropbox.js?v=3.0-2212261725';
-import { markDropboxForceLocalUpload, rememberDeletedEntries } from './entry-meta.js?v=3.0-2212261725';
-import { reloadEntries, resetForm } from './form.js?v=3.0-2212261725';
-import { buildImportPreview, confirmImportPreview, formatImportResultMessage, importableEntries, importPayload, renderImportPreview } from './import.js?v=3.0-2212261725';
-import { duplicateChoiceDialog, duplicateEntryLine, findImportDuplicates } from './semantic.js?v=3.0-2212261725';
-import { migrateInventoryLocalStorage } from './inventory-store.js?v=3.0-2212261725';
-import { state } from './state.js?v=3.0-2212261725';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261725';
-import { confirmDialog, downloadJsonFile, isNetworkAvailable, showMessage } from './ui-common.js?v=3.0-2212261725';
-import { refreshWalletYearSummariesFromDatabase } from './wallet.js?v=3.0-2212261725';
-import { getCachedDataYears, getKnownDataYears, todayISO } from './years.js?v=3.0-2212261725';
+import { clearEntries, getAllEntries } from './db.js?v=3.0-2212261747';
+import { el } from './dom.js?v=3.0-2212261747';
+import { downloadDropboxYear, getStorageMode, hasDropboxConnection, makeExportPayload, syncDropboxStructuredData, updateCloudUi, uploadLocalStateToDropbox } from './dropbox.js?v=3.0-2212261747';
+import { markDropboxForceLocalUpload, rememberDeletedEntries } from './entry-meta.js?v=3.0-2212261747';
+import { reloadEntries, resetForm } from './form.js?v=3.0-2212261747';
+import { buildImportPreview, confirmImportPreview, formatImportResultMessage, importableEntries, importPayload, renderImportPreview } from './import.js?v=3.0-2212261747';
+import { duplicateChoiceDialog, duplicateEntryLine, findImportDuplicates } from './semantic.js?v=3.0-2212261747';
+import { migrateInventoryLocalStorage } from './inventory-store.js?v=3.0-2212261747';
+import { state } from './state.js?v=3.0-2212261747';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
+import { confirmDialog, isNetworkAvailable, savePreparedFileDialog, showMessage } from './ui-common.js?v=3.0-2212261747';
+import { refreshWalletYearSummariesFromDatabase } from './wallet.js?v=3.0-2212261747';
+import { getCachedDataYears, getKnownDataYears, todayISO } from './years.js?v=3.0-2212261747';
 
 export function setupFirstRunMode() {
   const mode = getStorageMode();
@@ -47,7 +47,18 @@ export async function exportJson() {
   const payload = makeExportPayload(completeEntries);
 
   const fileName = `portfel-pro-backup-${todayISO()}.json`;
-  const saved = await downloadJsonFile(payload, fileName);
+  // Przygotowanie kopii (synchronizacja, odczyt bazy) trwa dluzej niz gest
+  // uzytkownika, wiec zapis robimy z osobnego przycisku w oknie dialogowym.
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const saved = await savePreparedFileDialog(blob, fileName, {
+    title: 'Kopia danych gotowa',
+    text: `Dotknij „Zapisz kopię”, aby zapisać plik ${fileName} na urządzeniu (folder Pobrane, Dropbox albo menedżer plików).`,
+    okLabel: 'Zapisz kopię'
+  });
+  if (!saved) {
+    showMessage('Zapis kopii anulowany. Dane w programie są bez zmian.', 'error');
+    return;
+  }
   const preview = buildImportPreview(payload, { replace: false, applyDeletions: false });
   renderImportPreview(preview, fileName);
   const freshnessNote = canRefreshDropbox ? 'Sprawdzono wszystkie roczne pliki Dropbox.' : 'Kopia przedstawia pełny lokalny stan dostępny offline.';

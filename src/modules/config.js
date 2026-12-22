@@ -1,7 +1,7 @@
-import { normalizeText } from './learning.js?v=3.0-2212261725';
+import { normalizeText } from './learning.js?v=3.0-2212261747';
 export const DB_NAME = 'bilans-pwa-etap1';
 export const DB_VERSION = 5;
-export const APP_VERSION = '3.0 v22.12.26.1725';
+export const APP_VERSION = '3.0 v22.12.26.1747';
 const RAW_DROPBOX_DEFAULT_APP_KEY = String(globalThis.PORTFEL_PRO_CONFIG?.dropboxAppKey || '').trim();
 export const DROPBOX_DEFAULT_APP_KEY = /^WSTAW_TUTAJ/i.test(RAW_DROPBOX_DEFAULT_APP_KEY) ? '' : RAW_DROPBOX_DEFAULT_APP_KEY; // Ustaw w src/config.js, wtedy użytkownik klika tylko Połącz z Dropbox.
 export const MAIN_INSTALL_KEY = 'portfel-pro-main-installed';

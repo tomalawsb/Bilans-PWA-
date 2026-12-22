@@ -1,8 +1,8 @@
-import { APP_VERSION, MAIN_INSTALL_KEY, VOICE_INSTALL_KEY } from './config.js?v=3.0-2212261725';
-import { el } from './dom.js?v=3.0-2212261725';
-import { state } from './state.js?v=3.0-2212261725';
-import { reportError, showMessage } from './ui-common.js?v=3.0-2212261725';
-import { isVoiceActionRequested } from './voice.js?v=3.0-2212261725';
+import { APP_VERSION, MAIN_INSTALL_KEY, VOICE_INSTALL_KEY } from './config.js?v=3.0-2212261747';
+import { el } from './dom.js?v=3.0-2212261747';
+import { state } from './state.js?v=3.0-2212261747';
+import { reportError, showMessage } from './ui-common.js?v=3.0-2212261747';
+import { isVoiceActionRequested } from './voice.js?v=3.0-2212261747';
 
 export function isFileProtocol() {
   return window.location.protocol === 'file:';
@@ -21,8 +21,14 @@ export function registerServiceWorker() {
   navigator.serviceWorker.register('./service-worker.js', { scope: './', updateViaCache: 'none' })
     .then(registration => {
       watchForUpdates(registration);
+      const checkForUpdate = () => registration.update().catch(error => reportError('pwa:update', error, { silent: true }));
+      // Telefon potrafi trzymac stara wersje z pamieci service workera:
+      // sprawdzamy aktualizacje przy starcie, powrocie do aplikacji i co minute.
+      checkForUpdate();
+      window.setInterval(checkForUpdate, 60000);
+      window.addEventListener('focus', checkForUpdate);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') registration.update().catch(error => reportError('pwa:update', error, { silent: true }));
+        if (document.visibilityState === 'visible') checkForUpdate();
       });
     })
     .catch(error => {

@@ -1,15 +1,15 @@
-import { setSessionAiKey } from './privacy.js?v=3.0-2212261725';
-import { AI_MODEL_OPTIONS, getAiSettings, renderAiSettings, saveAiSettingsFromForm, testAiKey } from './ai-settings.js?v=3.0-2212261725';
-import { AI_SETTINGS_KEY, formatScope } from './config.js?v=3.0-2212261725';
-import { el } from './dom.js?v=3.0-2212261725';
-import { addManualInventoryItem, applyPendingInventoryItem, deleteInventoryItem, inventoryItemMatchesSearch, markPendingInventoryNoMove, rebuildInventoryItemsFromMovements, removePendingInventoryItem, setInventoryItemState } from './inventory-actions.js?v=3.0-2212261725';
-import { runInventoryRecognition } from './inventory-ai.js?v=3.0-2212261725';
-import { getInventoryItems, getInventoryMovements, getInventoryPending, inferInventoryCategory, normalizeInventoryCategory, normalizeInventoryProductName, renderInventoryCategoryOptions, saveInventoryItems, setInventoryStatus, updateInventoryPeriodInputs } from './inventory-store.js?v=3.0-2212261725';
-import { formatMoney } from './money.js?v=3.0-2212261725';
-import { semanticNameMatches } from './semantic.js?v=3.0-2212261725';
-import { setJsonLocalStorage } from './storage.js?v=3.0-2212261725';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261725';
-import { confirmDialog, escapeHtml, formatDateTime, formatInventoryAction, formatInventoryConfidence, reportError, showMessage } from './ui-common.js?v=3.0-2212261725';
+import { setSessionAiKey } from './privacy.js?v=3.0-2212261747';
+import { AI_MODEL_OPTIONS, getAiSettings, renderAiSettings, saveAiSettingsFromForm, testAiKey } from './ai-settings.js?v=3.0-2212261747';
+import { AI_SETTINGS_KEY, formatScope } from './config.js?v=3.0-2212261747';
+import { el } from './dom.js?v=3.0-2212261747';
+import { addManualInventoryItem, applyPendingInventoryItem, deleteInventoryItem, inventoryItemMatchesSearch, markPendingInventoryNoMove, rebuildInventoryItemsFromMovements, removePendingInventoryItem, setInventoryItemState } from './inventory-actions.js?v=3.0-2212261747';
+import { runInventoryRecognition } from './inventory-ai.js?v=3.0-2212261747';
+import { getInventoryItems, getInventoryMovements, getInventoryPending, inferInventoryCategory, normalizeInventoryCategory, normalizeInventoryProductName, renderInventoryCategoryOptions, saveInventoryItems, setInventoryStatus, updateInventoryPeriodInputs } from './inventory-store.js?v=3.0-2212261747';
+import { formatMoney } from './money.js?v=3.0-2212261747';
+import { semanticNameMatches } from './semantic.js?v=3.0-2212261747';
+import { setJsonLocalStorage } from './storage.js?v=3.0-2212261747';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
+import { confirmDialog, escapeHtml, formatDateTime, formatInventoryAction, formatInventoryConfidence, reportError, showMessage } from './ui-common.js?v=3.0-2212261747';
 
 export function renderInventory() {
   const sortedItems = getInventoryItems().map(item => ({ ...item, category: normalizeInventoryCategory(item.category || inferInventoryCategory(item.name)) }))

@@ -1,24 +1,24 @@
-import { decryptJson, encryptJson, isEncryptedEnvelope } from './crypto-box.js?v=3.0-2212261725';
-import { getPrivacySettings } from './privacy.js?v=3.0-2212261725';
-import { getAiSettingsForExport } from './ai-settings.js?v=3.0-2212261725';
-import { getCustomCategoriesUpdatedAt } from './categories.js?v=3.0-2212261725';
-import { APP_VERSION, DROPBOX_CONFIG_KEY, DROPBOX_DEFAULT_APP_KEY, DROPBOX_INVENTORY_FILE, DROPBOX_OAUTH_KEY, DROPBOX_SETTINGS_FILE, DROPBOX_SYNC_STATE_KEY, DROPBOX_TOKEN_KEY, DROPBOX_YEARLY_MIGRATION_KEY, DROPBOX_YEARLY_SCHEMA, DROPBOX_YEAR_FILE_PREFIX, STORAGE_MODE_KEY } from './config.js?v=3.0-2212261725';
-import { getAvailableEntryYears, getEntriesForYear } from './db.js?v=3.0-2212261725';
-import { el } from './dom.js?v=3.0-2212261725';
-import { clearDropboxForceLocalUpload, collectDeletedEntries, getDeletedEntries, getDeviceId, getDropboxForceLocalUpload, makeSyncId, parseDateTimeMs } from './entry-meta.js?v=3.0-2212261725';
-import { reloadEntries } from './form.js?v=3.0-2212261725';
-import { refreshAvailableDataYears, renderHistoryYearFilters } from './history.js?v=3.0-2212261725';
-import { importPayload } from './import.js?v=3.0-2212261725';
-import { getInventoryAnalysis, getInventoryItems, getInventoryMovementTombstones, getInventoryMovements, getInventoryPending, getInventorySourceDeviceId, getInventoryUpdatedAt, importInventoryFromPayload, touchInventoryState } from './inventory-store.js?v=3.0-2212261725';
-import { getMainReportSettings, summarize } from './reports.js?v=3.0-2212261725';
-import { dataYearDirtyGenerations, state } from './state.js?v=3.0-2212261725';
-import { safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2212261725';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261725';
-import { getRuleSectionUpdatedAt } from './tag-rules.js?v=3.0-2212261725';
-import { getSavedTheme, getThemeUpdatedAt, importThemeFromPayload } from './theme.js?v=3.0-2212261725';
-import { isNetworkAvailable, promptTextDialog, reportError, showMessage } from './ui-common.js?v=3.0-2212261725';
-import { getWalletState, getWalletYearSummaries, refreshWalletYearSummariesFromDatabase } from './wallet.js?v=3.0-2212261725';
-import { clearDirtyDataYears, getCachedDataYears, getDirtyDataYears, getKnownDataYears, getRequiredLoadedYears, markDataYearsCached, normalizeDataYear, registerKnownDataYears, todayISO } from './years.js?v=3.0-2212261725';
+import { decryptJson, encryptJson, isEncryptedEnvelope } from './crypto-box.js?v=3.0-2212261747';
+import { getPrivacySettings } from './privacy.js?v=3.0-2212261747';
+import { getAiSettingsForExport } from './ai-settings.js?v=3.0-2212261747';
+import { getCustomCategoriesUpdatedAt } from './categories.js?v=3.0-2212261747';
+import { APP_VERSION, DROPBOX_CONFIG_KEY, DROPBOX_DEFAULT_APP_KEY, DROPBOX_INVENTORY_FILE, DROPBOX_OAUTH_KEY, DROPBOX_SETTINGS_FILE, DROPBOX_SYNC_STATE_KEY, DROPBOX_TOKEN_KEY, DROPBOX_YEARLY_MIGRATION_KEY, DROPBOX_YEARLY_SCHEMA, DROPBOX_YEAR_FILE_PREFIX, STORAGE_MODE_KEY } from './config.js?v=3.0-2212261747';
+import { getAvailableEntryYears, getEntriesForYear } from './db.js?v=3.0-2212261747';
+import { el } from './dom.js?v=3.0-2212261747';
+import { clearDropboxForceLocalUpload, collectDeletedEntries, getDeletedEntries, getDeviceId, getDropboxForceLocalUpload, makeSyncId, parseDateTimeMs } from './entry-meta.js?v=3.0-2212261747';
+import { reloadEntries } from './form.js?v=3.0-2212261747';
+import { refreshAvailableDataYears, renderHistoryYearFilters } from './history.js?v=3.0-2212261747';
+import { importPayload } from './import.js?v=3.0-2212261747';
+import { getInventoryAnalysis, getInventoryItems, getInventoryMovementTombstones, getInventoryMovements, getInventoryPending, getInventorySourceDeviceId, getInventoryUpdatedAt, importInventoryFromPayload, touchInventoryState } from './inventory-store.js?v=3.0-2212261747';
+import { getMainReportSettings, summarize } from './reports.js?v=3.0-2212261747';
+import { dataYearDirtyGenerations, state } from './state.js?v=3.0-2212261747';
+import { safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2212261747';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
+import { getRuleSectionUpdatedAt } from './tag-rules.js?v=3.0-2212261747';
+import { getSavedTheme, getThemeUpdatedAt, importThemeFromPayload } from './theme.js?v=3.0-2212261747';
+import { isNetworkAvailable, promptTextDialog, reportError, showMessage } from './ui-common.js?v=3.0-2212261747';
+import { getWalletState, getWalletYearSummaries, refreshWalletYearSummariesFromDatabase } from './wallet.js?v=3.0-2212261747';
+import { clearDirtyDataYears, getCachedDataYears, getDirtyDataYears, getKnownDataYears, getRequiredLoadedYears, markDataYearsCached, normalizeDataYear, registerKnownDataYears, todayISO } from './years.js?v=3.0-2212261747';
 
 export function getStorageMode() {
   try { return localStorage.getItem(STORAGE_MODE_KEY) || ''; } catch (_) { return ''; }
@@ -156,8 +156,16 @@ export function updateCloudUi(statusText = '') {
   }
 }
 
-function makeDropboxRedirectUri() {
-  return `${window.location.origin}${window.location.pathname}`;
+// Adres powrotny OAuth musi byc dokladnie taki, jak wpisany w Dropbox
+// App Console (Redirect URIs). Bierzemy go z biezacego adresu aplikacji
+// i normalizujemy: bez index.html, zawsze ze slashem na koncu katalogu.
+// Dla GitHub Pages wychodzi https://tomalawsb.github.io/Bilans-PWA-/,
+// lokalnie np. http://localhost:8000/ (z portem, jesli jest w adresie).
+export function makeDropboxRedirectUri(locationLike = window.location) {
+  let pathname = String(locationLike.pathname || '/');
+  pathname = pathname.replace(/\/index\.html?$/i, '/');
+  if (!pathname.endsWith('/')) pathname += '/';
+  return `${locationLike.origin}${pathname}`;
 }
 
 function randomVerifier() {

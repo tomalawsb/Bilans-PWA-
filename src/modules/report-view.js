@@ -1,22 +1,22 @@
 // 3.0: zakładka Raporty – jeden wspólny okres (miesiąc/rok) dla wszystkich sekcji:
 // podsumowanie 2×2 z porównaniem, portfel gotówkowy, kategorie, grupy (tematy i usługi) oraz wnioski.
-import { ensureDataYearAvailable } from './calendar.js?v=3.0-2212261725';
-import { el } from './dom.js?v=3.0-2212261725';
-import { reloadEntries } from './form.js?v=3.0-2212261725';
-import { showHistoryFiltered } from './history.js?v=3.0-2212261725';
-import { formatMoney } from './money.js?v=3.0-2212261725';
+import { ensureDataYearAvailable } from './calendar.js?v=3.0-2212261747';
+import { el } from './dom.js?v=3.0-2212261747';
+import { reloadEntries } from './form.js?v=3.0-2212261747';
+import { showHistoryFiltered } from './history.js?v=3.0-2212261747';
+import { formatMoney } from './money.js?v=3.0-2212261747';
 import {
   biggestEntry, buildWordIndex, categoryBreakdown, descriptionOf, entriesInRange, filterByScope, findCategoryMismatches, findUnusualAmounts,
   groupBreakdown, isOtherCategory, makeSimilarity, percentChange, periodRange, previousPeriod, shiftPeriod, summarizePeriod
-} from './report-calc.js?v=3.0-2212261725';
-import { state } from './state.js?v=3.0-2212261725';
-import { descriptionVectors, modelEnabled } from './semantic.js?v=3.0-2212261725';
-import { hasRuleGroup, resolveReportGroup } from './tag-rules.js?v=3.0-2212261725';
-import { openTidyOther } from './tidy-other.js?v=3.0-2212261725';
-import { escapeHtml, showMessage } from './ui-common.js?v=3.0-2212261725';
-import { cosine } from './vector-store.js?v=3.0-2212261725';
-import { renderWalletReport } from './wallet.js?v=3.0-2212261725';
-import { normalizeDataYear, todayISO } from './years.js?v=3.0-2212261725';
+} from './report-calc.js?v=3.0-2212261747';
+import { state } from './state.js?v=3.0-2212261747';
+import { descriptionVectors, modelEnabled } from './semantic.js?v=3.0-2212261747';
+import { hasRuleGroup, resolveReportGroup } from './tag-rules.js?v=3.0-2212261747';
+import { openTidyOther } from './tidy-other.js?v=3.0-2212261747';
+import { escapeHtml, showMessage } from './ui-common.js?v=3.0-2212261747';
+import { cosine } from './vector-store.js?v=3.0-2212261747';
+import { renderWalletReport } from './wallet.js?v=3.0-2212261747';
+import { normalizeDataYear, todayISO } from './years.js?v=3.0-2212261747';
 
 const byId = id => document.getElementById(id);
 const SCOPE_LABELS = { all: 'Wszystko', firm: 'Firmowe', home: 'Domowe' };

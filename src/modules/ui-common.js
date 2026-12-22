@@ -1,9 +1,9 @@
-import { ERROR_LOG_KEY, safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2212261725';
-import { el } from './dom.js?v=3.0-2212261725';
-import { getStorageMode, hasDropboxConnection, updateCloudUi } from './dropbox.js?v=3.0-2212261725';
-import { state } from './state.js?v=3.0-2212261725';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261725';
-import { handlePossibleYearRollover } from './years.js?v=3.0-2212261725';
+import { ERROR_LOG_KEY, safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2212261747';
+import { el } from './dom.js?v=3.0-2212261747';
+import { getStorageMode, hasDropboxConnection, updateCloudUi } from './dropbox.js?v=3.0-2212261747';
+import { state } from './state.js?v=3.0-2212261747';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
+import { handlePossibleYearRollover } from './years.js?v=3.0-2212261747';
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -487,8 +487,15 @@ function downloadViaLink(blob, filename) {
 export async function saveBlobFile(blob, filename, options = {}) {
   const { preferDownload = false, title = filename } = options;
   if (!preferDownload && typeof File === 'function') {
-    const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
-    if (canShareFile(file)) {
+    // Niektore telefony odrzucaja udostepnianie pliku application/json;
+    // probujemy tez typow zastepczych, nazwa pliku zostaje ta sama.
+    const types = [...new Set([blob.type || 'application/octet-stream', 'application/octet-stream', 'text/plain'])];
+    let file = null;
+    for (const type of types) {
+      const candidate = new File([blob], filename, { type });
+      if (canShareFile(candidate)) { file = candidate; break; }
+    }
+    if (file) {
       try {
         await navigator.share({ files: [file], title });
         return { method: 'share', filename };
@@ -511,4 +518,48 @@ export function downloadBlob(blob, filename, options = {}) {
 
 export function downloadJsonFile(payload, filename, options = {}) {
   return saveBlobFile(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), filename, options);
+}
+
+// Okno „plik gotowy – dotknij, aby zapisać”. Przygotowanie kopii trwa
+// (odczyt bazy, synchronizacja), wiec gest uzytkownika z pierwszego
+// klikniecia wygasa i telefon odrzuca arkusz udostepniania/pobranie.
+// Osobny przycisk w tym oknie daje swiezy gest: zapis startuje
+// bezposrednio w obsludze klikniecia, bez zadnego oczekiwania przed nim.
+// Zwraca wynik saveBlobFile albo null, gdy uzytkownik anulowal okno.
+export function savePreparedFileDialog(blob, filename, options = {}) {
+  return new Promise(resolve => {
+    let overlay = document.querySelector('#saveFileDialog');
+    if (!overlay) {
+      overlay = document.createElement('dialog');
+      overlay.id = 'saveFileDialog';
+      overlay.className = 'app-dialog';
+      overlay.innerHTML = '<div class="app-dialog-form"><h2 id="saveFileTitle"></h2><p id="saveFileText"></p>'
+        + '<div class="form-actions"><button type="button" class="ghost" id="saveFileCancel">Anuluj</button>'
+        + '<button type="button" id="saveFileOk">Zapisz plik</button></div></div>';
+      document.body.appendChild(overlay);
+    }
+    overlay.querySelector('#saveFileTitle').textContent = options.title || 'Plik gotowy do zapisania';
+    overlay.querySelector('#saveFileText').textContent = options.text
+      || `Dotknij „Zapisz plik”, aby zapisać ${filename} na urządzeniu (folder Pobrane, Dropbox albo menedżer plików).`;
+    const okButton = overlay.querySelector('#saveFileOk');
+    const cancelButton = overlay.querySelector('#saveFileCancel');
+    okButton.textContent = options.okLabel || 'Zapisz plik';
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      try { overlay.close(); } catch { overlay.removeAttribute('open'); }
+      resolve(value);
+    };
+    okButton.onclick = () => {
+      // Zapis startuje synchronicznie w geście kliknięcia – bez await przed share/pobraniem.
+      const pending = saveBlobFile(blob, filename, options);
+      finish(pending);
+    };
+    cancelButton.onclick = () => finish(null);
+    overlay.oncancel = () => finish(null);
+    if (typeof overlay.showModal === 'function') { if (!overlay.open) overlay.showModal(); }
+    else overlay.setAttribute('open', '');
+    okButton.focus();
+  });
 }

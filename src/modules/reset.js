@@ -1,10 +1,10 @@
-import { APP_VERSION, DB_NAME } from './config.js?v=3.0-2212261725';
-import { clearEntries, getAllEntries } from './db.js?v=3.0-2212261725';
-import { getStorageMode, hasDropboxConnection, syncDropboxStructuredData } from './dropbox.js?v=3.0-2212261725';
-import { rememberDeletedEntries } from './entry-meta.js?v=3.0-2212261725';
-import { isFileProtocol } from './pwa.js?v=3.0-2212261725';
-import { state } from './state.js?v=3.0-2212261725';
-import { confirmDialog, promptTextDialog, reportError, showMessage } from './ui-common.js?v=3.0-2212261725';
+import { APP_VERSION, DB_NAME } from './config.js?v=3.0-2212261747';
+import { clearEntries, getAllEntries } from './db.js?v=3.0-2212261747';
+import { getStorageMode, hasDropboxConnection, syncDropboxStructuredData } from './dropbox.js?v=3.0-2212261747';
+import { rememberDeletedEntries } from './entry-meta.js?v=3.0-2212261747';
+import { isFileProtocol } from './pwa.js?v=3.0-2212261747';
+import { state } from './state.js?v=3.0-2212261747';
+import { confirmDialog, promptTextDialog, reportError, showMessage } from './ui-common.js?v=3.0-2212261747';
 
 function deleteIndexedDatabase() {
   return new Promise((resolve, reject) => {

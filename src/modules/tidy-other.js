@@ -1,17 +1,17 @@
 // 3.0: „Uporządkuj Inne” – łączy podobne wpisy z kategorii „Inne” i podpowiada im kategorię
 // na podstawie najbardziej podobnych wpisów historii (model po znaczeniu albo podobieństwo tekstu) i reguł kategorii.
 // Nic nie zmienia się samo: użytkownik wybiera kategorię i klika „Zastosuj”.
-import { getAllCategories, inferStandardBilansCategoryFromText } from './categories.js?v=3.0-2212261725';
-import { saveEntry } from './db.js?v=3.0-2212261725';
-import { reloadEntries } from './form.js?v=3.0-2212261725';
-import { formatMoney } from './money.js?v=3.0-2212261725';
-import { nearestEntries, recentHistory, voteFromNeighbors } from './neighbors.js?v=3.0-2212261725';
-import { buildWordIndex, clusterName, clusterSimilar, descriptionOf, isOtherCategory, makeSimilarity } from './report-calc.js?v=3.0-2212261725';
-import { state } from './state.js?v=3.0-2212261725';
-import { descriptionVectors, neighborVectors } from './semantic.js?v=3.0-2212261725';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261725';
-import { escapeHtml, showMessage } from './ui-common.js?v=3.0-2212261725';
-import { cosine } from './vector-store.js?v=3.0-2212261725';
+import { getAllCategories, inferStandardBilansCategoryFromText } from './categories.js?v=3.0-2212261747';
+import { saveEntry } from './db.js?v=3.0-2212261747';
+import { reloadEntries } from './form.js?v=3.0-2212261747';
+import { formatMoney } from './money.js?v=3.0-2212261747';
+import { nearestEntries, recentHistory, voteFromNeighbors } from './neighbors.js?v=3.0-2212261747';
+import { buildWordIndex, clusterName, clusterSimilar, descriptionOf, isOtherCategory, makeSimilarity } from './report-calc.js?v=3.0-2212261747';
+import { state } from './state.js?v=3.0-2212261747';
+import { descriptionVectors, neighborVectors } from './semantic.js?v=3.0-2212261747';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
+import { escapeHtml, showMessage } from './ui-common.js?v=3.0-2212261747';
+import { cosine } from './vector-store.js?v=3.0-2212261747';
 
 const byId = id => document.getElementById(id);
 let tidyGroups = [];
