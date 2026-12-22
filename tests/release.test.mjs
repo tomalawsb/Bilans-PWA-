@@ -1,37 +1,64 @@
+// P2: jedno źródło wersji (version.json) i spójność wszystkich ?v= oraz APP_VERSION.
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const release = JSON.parse(read('version.json'));
-assert.match(release.version, /^\d+ v\d{2}\.\d{2}\.\d{2}\.\d{4}$/);
-assert.equal(release.timezone, 'Europe/Warsaw');
-for (const file of ['src/app.js', 'service-worker.js']) assert(read(file).includes(`const APP_VERSION = '${release.version}';`), file);
-assert(read('index.html').includes(`class="version-badge">${release.version}</span>`));
-for (const file of ['manifest.webmanifest','manifest-voice.webmanifest']) {
-  const manifest = JSON.parse(read(file));
-  assert.equal(manifest.version, release.version, file);
-  assert(manifest.start_url.includes(release.cache), file);
-}
-const worker = read('service-worker.js');
-assert(worker.includes(`const CACHE_NAME = 'portfel-pro-${release.cache}';`));
-const shell = worker.slice(worker.indexOf('const APP_SHELL'), worker.indexOf("self.addEventListener('install'"));
-for (const match of shell.matchAll(/'\.\/([^']*)'/g)) {
-  const [file] = match[1].split('?');
-  if (file) assert(fs.existsSync(path.join(root, file)), `missing cached asset ${file}`);
-}
-assert(shell.includes(`./src/e5.js?v=${release.cache}`));
-assert(read('index.html').includes(`./src/e5.js?v=${release.cache}`));
-for (const file of ['e5-core.js', 'e5-worker.js']) assert(shell.includes(`./src/${file}?v=${release.cache}`), file);
-assert(read('index.html').includes(`./src/e5-core.js?v=${release.cache}`));
-assert(read('src/e5.js').includes(`./src/e5-worker.js?v=${release.cache}`), 'worker URL version');
-assert(read('src/e5-worker.js').includes(`import './e5-core.js?v=${release.cache}';`), 'worker core import version');
-const previous = '161-0112261418';
-if (release.cache !== previous) for (const file of ['index.html','service-worker.js','voice/index.html','manifest.webmanifest','manifest-voice.webmanifest','src/e5.js','src/e5-worker.js','src/app.js']) {
-  assert(!read(file).includes(previous) && !read(file).includes('161 v01.12.26.1418'), `stale 161 version in ${file}`);
-}
-for (const file of ['index.html','service-worker.js','voice/index.html','manifest.webmanifest','manifest-voice.webmanifest']) {
-  assert(!/[?&]v=(160|155)(?:["'&<]|$)/.test(read(file)), `stale version in ${file}`);
-}
-console.log(`OK: wersja ${release.version}, manifesty i komplet plików PWA`);
+import { pathToFileURL } from 'node:url';
+import { root, release } from './helpers/env.mjs';
+
+const bump = await import(pathToFileURL(path.join(root, 'tools/bump_version.mjs')).href);
+
+test('wersja w projekcie jest spójna', () => {
+  assert.deepEqual(bump.collectVersionIssues(root), []);
+  assert.match(release.version, /^\d+(?:\.\d+)? v\d{2}\.\d{2}\.\d{2}\.\d{4}$/);
+  assert.equal(release.timezone, 'Europe/Warsaw');
+});
+
+test('znacznik czasu liczony w strefie Europe/Warsaw (także latem)', () => {
+  assert.deepEqual(bump.makeRelease(163, new Date('2026-12-16T13:05:00Z')), { version: '163 v16.12.26.1405', cache: '163-1612261405', timezone: 'Europe/Warsaw' });
+  assert.equal(bump.makeRelease(170, new Date('2027-07-01T22:30:00Z')).version, '170 v02.07.27.0030');
+  // 3.0: główny numer wersji z kropką (wersja i znacznik pamięci podręcznej).
+  assert.deepEqual(bump.makeRelease('3.0', new Date('2026-12-17T14:30:00Z')), { version: '3.0 v17.12.26.1530', cache: '3.0-1712261530', timezone: 'Europe/Warsaw' });
+});
+
+test('podbicie wersji zmienia wszystkie miejsca i odświeża listę modułów w service workerze', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bilans-wersja-'));
+  try {
+    for (const item of ['index.html', 'voice', 'manifest.webmanifest', 'manifest-voice.webmanifest', 'service-worker.js', 'src', 'icons', 'version.json']) {
+      fs.cpSync(path.join(root, item), path.join(tmp, item), { recursive: true });
+    }
+    fs.writeFileSync(path.join(tmp, 'src/modules/nowy-modul.js'), 'export const x = 1;\n');
+    const next = { version: '9.9 v01.01.30.0101', cache: '9.9-0101300101', timezone: 'Europe/Warsaw' };
+    bump.applyRelease(tmp, release, next);
+    assert.deepEqual(bump.collectVersionIssues(tmp), []);
+    const worker = fs.readFileSync(path.join(tmp, 'service-worker.js'), 'utf8');
+    assert.match(worker, /'\.\/src\/modules\/nowy-modul\.js' \+ V/);
+    for (const file of bump.versionedFiles(tmp)) {
+      const text = fs.readFileSync(path.join(tmp, file), 'utf8');
+      assert.ok(!text.includes(release.cache) && !text.includes(release.version), 'stara wersja w ' + file);
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('S1/P4/P5: bez skryptów inline, statyczny manifest, stały adres service workera', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /<script>/);
+  assert.doesNotMatch(html, /script-src[^;]*'unsafe-inline'/);
+  assert.doesNotMatch(html, /document\.write/);
+  assert.match(html, /<link id="appManifest" rel="manifest" href="\.\/manifest\.webmanifest\?v=/);
+  const pwa = fs.readFileSync(path.join(root, 'src/modules/pwa.js'), 'utf8');
+  assert.match(pwa, /register\('\.\/service-worker\.js', \{ scope: '\.\/', updateViaCache: 'none' \}\)/);
+});
+
+test('P1/S9: service worker – nawigacja z sieci z limitem czasu, bez skipWaiting przy instalacji', () => {
+  const worker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+  assert.match(worker, /NAVIGATION_TIMEOUT_MS/);
+  assert.match(worker, /event\.data\.type === 'SKIP_WAITING'\) self\.skipWaiting\(\)/);
+  const install = worker.slice(worker.indexOf("addEventListener('install'"), worker.indexOf("addEventListener('message'"));
+  assert.doesNotMatch(install, /self\.skipWaiting/);
+  assert.doesNotMatch(worker, /ignoreSearch/);
+  assert.match(worker, /cache\.put\(key, response\.clone\(\)\)/);
+});

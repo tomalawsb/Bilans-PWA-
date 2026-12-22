@@ -1,5 +1,6 @@
-"""Bilans static PWA + loopback-only E5 API. stdlib HTTP, no CORS."""
+"""Bilans static PWA + loopback-only embedding API (EmbeddingGemma 2). stdlib HTTP, no CORS."""
 import argparse
+import base64
 import importlib.util
 import json
 import logging
@@ -9,7 +10,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, unquote
 import webbrowser
 
-from e5_service import E5Engine
+from embed_service import EmbedEngine, MODEL_ID, DIMENSIONS, MAX_TEXTS
 
 
 class BilansServer(ThreadingHTTPServer):
@@ -17,7 +18,7 @@ class BilansServer(ThreadingHTTPServer):
 
     def __init__(self, port, project, engine=None):
         self.project = Path(project).resolve()
-        self.engine = engine or E5Engine()
+        self.engine = engine or EmbedEngine()
         self.token = secrets.token_urlsafe(32)
         super().__init__(("127.0.0.1", port), Handler)
 
@@ -62,10 +63,10 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if not self._trusted():
             return self._json(403, {"error": "Niedozwolony host lub origin."})
-        if urlsplit(self.path).path == "/api/e5/status":
+        if urlsplit(self.path).path == "/api/embed/status":
             dependencies = all(importlib.util.find_spec(m) is not None for m in ("numpy", "onnxruntime", "tokenizers"))
             return self._json(200, {"available": self.server.engine.available() and dependencies,
-                                    "token": self.server.token, "model": "multilingual-e5-base", "maxExamples": 200})
+                                    "token": self.server.token, "model": MODEL_ID, "dims": DIMENSIONS, "maxTexts": MAX_TEXTS})
         if urlsplit(self.path).path.startswith("/api/"):
             return self._json(404, {"error": "Nieznane API."})
         super().do_GET()
@@ -97,7 +98,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         if not self._trusted(mutation=True):
             return self._json(403, {"error": "Niedozwolone żądanie."})
-        if urlsplit(self.path).path != "/api/e5/suggest":
+        if urlsplit(self.path).path != "/api/embed/vectors":
             return self._json(404, {"error": "Nieznane API."})
         if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
             return self._json(415, {"error": "Wymagany JSON."})
@@ -107,8 +108,9 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(413, {"error": "Niepoprawny rozmiar danych."})
             self.connection.settimeout(10)
             payload = json.loads(self.rfile.read(size))
-            result = self.server.engine.suggest(payload)
-            return self._json(200, {"suggestions": result})
+            vectors = self.server.engine.embed(payload)
+            return self._json(200, {"model": MODEL_ID, "dims": DIMENSIONS,
+                                    "vectors": [base64.b64encode(vector).decode("ascii") for vector in vectors]})
         except (ValueError, TypeError, UnicodeDecodeError):
             return self._json(400, {"error": "Niepoprawne dane wejściowe."})
         except BlockingIOError as error:
@@ -116,8 +118,8 @@ class Handler(SimpleHTTPRequestHandler):
         except (RuntimeError, TimeoutError) as error:
             return self._json(503, {"error": str(error)})
         except Exception:
-            logging.exception("E5 unavailable")
-            return self._json(503, {"error": "E5 jest niedostępne. Użyj parsera lub sprawdź log serwera."})
+            logging.exception("embedding model unavailable")
+            return self._json(503, {"error": "Model znaczeniowy jest niedostępny. Działa parser; sprawdź log serwera."})
 
 
 def main():

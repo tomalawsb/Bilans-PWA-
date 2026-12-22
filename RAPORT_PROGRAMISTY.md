@@ -1,133 +1,171 @@
-# Raport programisty — Bilans
+# Raport programisty — Bilans / Portfel PRO 3.0
 
-## Etap 162 — pełny E5 na telefonie (ZAKOŃCZONY, szczegóły: „Zakończenie etapu 162” niżej)
-Użytkownik wybrał pełny multilingual-e5-base FP32 (około 1,13 GB), bez automatycznej zamiany na small/kwantyzację. Wdrożenie w istniejącej PWA, również po eksporcie na GitHub Pages. Telefon docelowy: **wszystkie nowoczesne telefony** (Android: Chrome/Edge/Firefox/Samsung Internet; iPhone/iPad: Safari 16.4+), nie tylko Motorola Edge 50 Ultra — zmiana zakresu od użytkownika z 01.12.2026. Publikacja nie jest zlecona.
+Stan na 17.12.2026 (Europe/Warsaw), wersja **3.0 v17.12.26.0725**. Historia: [CHANGELOG.md](CHANGELOG.md). Sekcje o wersjach 164 i 163 zostają niżej.
 
-### Plan do odhaczania
-- [x] Rozpoznano obecną integrację lokalną i wymagania użytkownika.
-- [x] Zweryfikować pełny model, przypiąć rewizję i sumy plików; dobrać runtime przeglądarkowy.
-- [x] Dodać pobieranie na żądanie z rozmiarem, postępem, anulowaniem, kontrolą kompletności i usuwaniem samego modelu.
-- [x] Przechowywać model poza cache wersji aplikacji, z kontrolą dostępnego miejsca i obsługą przerwania pobierania.
-- [x] Uruchamiać pełny model w Web Workerze; brak zdalnego wysyłania opisów; zachować API lokalne na komputerze.
-- [x] Podłączyć podpowiedzi kategorii/rodzaju do aktualnego podglądu; zachować jawne polecenia, brak zgadywania płatności i ochronę przed starymi odpowiedziami.
-- [x] Zapewnić działanie modelu i runtime offline po pobraniu, także pod ścieżką repozytorium GitHub Pages.
-- [x] Przetestować pełny model w prawdziwej przeglądarce, ponowne uruchomienie offline, awarie/pobieranie/anulowanie oraz dotychczasowe regresje.
-- [x] Uaktualnić wersję, instrukcję, BUILD i eksport (bez modeli w projekcie/repozytorium, bez ZIP, bez publikacji).
-- [x] Zamknąć raport: wyniki, ograniczenia i instrukcja testu na fizycznym telefonie.
+## Zakres wersji 3.0
 
-### Założenia i granice weryfikacji
-- Model źródłowy w Środowiska pozostaje tylko do odczytu. Cache, zależności narzędzi i profile testowe tylko w Środowiska\Bilans.
-- Model dla PWA jest pobierany bezpośrednio z przypiętego publicznego źródła dopiero po kliknięciu użytkownika; nie trafia do Git ani paczki programu.
-- Pamięć na pliki i RAM to różne wymagania. W razie braku RAM aplikacja ma wyświetlić konkretny komunikat i pozostawić parser, bez cichej zmiany modelu.
-- Nie ma dostępu do fizycznych telefonów użytkownika; rzeczywistą inferencję sprawdzono w Chromium (widok mobilny 390 px). Test na fizycznych telefonach (Android i iPhone) pozostaje jawnie wskazanym krokiem odbioru.
+1. **Wersja**: `version.json` → `3.0 vDD.MM.RR.GGMM`, cache `3.0-DDMMRRGGMM`. `tools/bump_version.mjs` i `tools/manage.ps1` przyjmują numer z kropką; parametr `?v=` dopuszcza kropkę. Android: `pl.tomaszwolak.bilans`, `versionName "3.0"`, `versionCode 165`.
+2. **Portfel v3** (`wallet-calc.js`, czyste funkcje): `anchors` (Ustaw stan), `moves` (bankomat / bank), `removedIds`. Wpis liczy się po punkcie, gdy `entryDate` > data punktu albo ten sam dzień i zapisany po chwili ustawienia (`at` – tylko gdy ustawiono stan na dziś). Stan v2 → punkt `stan-poczatkowy` (legacy, z korektą). Podsumowania lat kluczowane `anchorKey`. Import scala kopie (suma po id).
+3. **Raporty** (`report-calc.js` + `report-view.js`): `state.reportMode` (month / year), `state.reportMonth`, `state.reportScope` (all / firm / home). Grupy: `resolveReportGroup` (ręczna → reguła → kategoria), skupiska podobnych opisów w obrębie kategorii (tekst ≥ 0,72 albo ten sam pierwszy rzeczownik; model ≥ 0,86). Wnioski: nietypowe kwoty (≥ 3 podobne, ×2,5 lub ×0,4 i ≥ 50 zł), opisy niepasujące do kategorii (≥ 3 podobne, ≥ 80% w innej kategorii).
+4. **Najbliżsi sąsiedzi** (`neighbors.js`): k = 7, 1500 najnowszych wpisów, próg tekst 0,62 / model 0,82, głosowanie min. 2 głosy i ≥ 60%.
+5. **Wyścig podpowiedzi**: `draftFingerprint` obejmuje tylko tekst, opis, typ, rodzaj, kategorię, kwotę i datę; zmiany sklepu, magazynu i tagów nie unieważniają żądania. `suggestInBatches` dzieli zapytania na porcje po 30 (limit `embed.js`).
+6. **Domyślna gotówka**: `parseNaturalText` ustawia `gotówka` + pomocnicze `paymentDefaulted` (usuwane przed zapisem w `prepareEntryForStorage`).
 
----
+## Wyniki testów 3.0
+
+- `node --test tests/*.test.mjs`: **79/79** (62 dotychczasowe + 17 nowych w `tests/v30.test.mjs`).
+- `tests/test_embed.py` (unittest): **8/8**.
+- ESLint: **0 błędów**. `node tools/bump_version.mjs --check`: spójne.
+- UI w Chrome bez okna 390×844: z modelem EmbeddingGemma 2 FP16 **36/36**, bez modelu **31/31** (Start, Raporty, Ustaw stan, Bankomat / Bank, domyślna gotówka, Grupy, Uporządkuj „Inne”, duplikaty, wyszukiwanie w bazie tagów, brak błędów w konsoli).
+
+## Uwagi na przyszłą wersję (nie zmieniane w 3.0)
+
+- Parser (bez zmian od 164): w tekście z kilkoma liniami, gdy pierwsza linia zaczyna się od „zarobek”, kolejna linia „zarobek 250 zł …” bywa rozpoznana jako wydatek, a dalsze linie tracą opis („Wpis z tekstu”). Pojedyncze linie są rozpoznawane poprawnie.
+- Wydatek domowy bez rozpoznanej kategorii trafia do „Dom”, nie do „Inne” – „Uporządkuj Inne” dotyczy głównie wpisów z importu i z AI.
+
+## Zakres wersji 164
+1. **EmbeddingGemma 2** zamiast E5 (E5 usunięty całkowicie). google/embeddinggemma-2 istnieje i jest dostępny bez logowania (Apache 2.0); używana wersja ONNX `onnx-community/embeddinggemma-2-ONNX` @ `daa72c51243991dfcaf9f9137d2c573d8f7790c0`. Wejścia: `input_ids`, `attention_mask` + puste `image_features`/`video_features`/`audio_features` [0,512]; wyjście `sentence_embedding` [B,768] (znormalizowane). Prefiks `task: sentence similarity | query: `, `<bos>…<eos>`, maks. 256 tokenów.
+2. **Precyzja i RAM**: FP32 (`model.onnx` + `model.onnx_data`, razem z tokenizerem i wasm 1 145 511 508 B) przy zgłoszonych ≥ 8 GB; inaczej FP16 (603 430 747 B); < 3 GB – wyłączony. Telefon potrzebuje ok. 3 GB wolnej pamięci na FP32 i ok. 1,5 GB na FP16 (wagi + sesja ONNX). Pomiar zgodności FP16 z FP32 (ten sam tekst w Chrome): podobieństwo 0,9999997; w ocenie niżej – te same wyniki. **q8 nie działa** w onnxruntime-web 1.31.1 (`GatherBlockQuantized` – brak implementacji w WASM), dlatego nie jest oferowany.
+3. **Sklep/magazyn** w kafelku podglądu, **wyszukiwanie po znaczeniu**, **duplikaty** – opis w README.md.
+
+## Ocena E5 kontra EmbeddingGemma 2 (jednorazowo, na komputerze roboczym)
+
+Zestaw `tests/data/ocena-modeli.json` (po polsku: zapytania kategorii z przykładami, 51 nazw sklepów, wyszukiwanie, pary duplikatów). Skrypt `node tools/ocena_modeli.mjs wektory.json…`. Wektory E5 liczone tylko na potrzeby tej oceny (E5 nie ma w projekcie).
+
+| Miara | Tylko tekst | E5 (multilingual-e5) | Gemma 2 FP32 | Gemma 2 FP16 |
+|---|---|---|---|---|
+| Kategorie top-1 | 42,4% | 68,2% | **80,3%** | 80,3% |
+| Próg przy precyzji ≥ 90%: pokrycie | 3,0% | 24,2% (próg 0,913) | **77,3%** (próg 0,877) | 77,3% |
+| Sklepy (sam model / z tekstem) | 94,1% | 88,2% / 94,1% | 90,2% / 94,1% | 90,2% / 94,1% |
+| Wyszukiwanie MAP (zapytanie/dokument) | 33,5% | 60,1% | 66,8% | 66,8% |
+| Wyszukiwanie MAP (symetrycznie) | – | 52,3% | **73,7%** | 73,6% |
+| Duplikaty AUC | 95,8% | 93,8% | **97,2%** | 97,2% |
+
+Wnioski (uczciwie): Gemma jest wyraźnie lepsza od E5 w kategoriach, wyszukiwaniu i duplikatach. W sklepach sam model nie wygrywa z tekstem – dlatego sklepy dopasowuje głównie tekst z aliasami i odmianą („w Żabce”, „w Biedronce”), a model tylko pomaga (0,5·tekst + 0,5·model ≥ 0,77). Dopasowanie sklepów z aliasami: tekst 46/51 bez pomyłek, z modelem 48/51 bez pomyłek.
+
+Próg wyszukiwania: dla samych opisów podobieństwa były zbyt zbliżone (np. „jedzenie na mieście”: kebab 0,849, paliwo 0,835, pizza 0,829). Wektor liczony z tekstu „Kategoria: opis sklep” rozdziela je wyraźnie (pizza/kebab ≥ 0,879, paliwo/kurtka/zakupy ≤ 0,862), stąd próg 0,87. Zestaw jest mały – progi warto obserwować na prawdziwej historii.
+
+## Progi (164)
+
+- Kategoria z modelu: ≥ 0,85 i margines 0,02.
+- Wyszukiwanie: model ≥ 0,87 (tekst „Kategoria: opis sklep”), bez modelu tekst ≥ 0,6; wpis zawierający dosłownie zapytanie zawsze w wynikach.
+- Duplikaty: kwota ±1%, data ±3 dni, opis: model ≥ 0,88 albo tekst ≥ 0,5; różne rozpoznane sklepy = nie duplikat.
+- Sklep: tekst ≥ 0,7 (margines 0,03), z modelem 0,5·tekst + 0,5·model ≥ 0,77. Magazyn: 0,8.
+
+## Architektura (skrót)
+
+- `src/app.js` – tylko start i podpięcie zdarzeń; logika w `src/modules/*.js` (moduły ES z `?v=<cache>`). Wspólny stan w `state.js`, elementy w `dom.js`.
+- IndexedDB `bilans-pwa-etap1`, DB_VERSION 5 z krokowymi migracjami; magazyn kluczy `kv-store.js` (portfel, magazyn, znaczniki usunięć) z pamięcią podręczną w RAM.
+- Kwoty w groszach (`money.js`). Import: `import-validate.js`, `import-normalize.js`, `import.js` (jedna transakcja `applyEntryChanges`).
+- Prywatność: `privacy.js` (zgody, domyślnie wyłączone), `crypto-box.js` (AES-GCM + PBKDF2), `privacy-ui.js` (ustawienia, diagnostyka).
+- PWA: `service-worker.js` (nawigacja network-first 3,5 s, cache tylko czystego `./index.html`, lista modułów generowana przez `tools/bump_version.mjs` między `// MODULY-START` i `// MODULY-KONIEC`), `pwa.js` (rejestracja bez parametru, pasek aktualizacji).
+- Wersja: wyłącznie `node tools/bump_version.mjs <numer>` (czas Europe/Warsaw), kontrola `--check`.
+
+## Status 51 poprawek
+
+| Nr | Stan | Opis |
+|---|---|---|
+| P1 | zrobione | SW: nawigacja network-first (limit 3,5 s), potem cache; pasek „Jest nowa wersja – Odśwież”, przeładowanie dopiero po kliknięciu (SKIP_WAITING + controllerchange). Test UI 390×844. |
+| F1 | zrobione | Ścisła walidacja RRRR-MM-DD / DD.MM.RRRR, lata 1900–2100, kontrola istnienia dnia (Date.UTC). Błędna data → wpis odrzucony albo „do sprawdzenia” w podglądzie. tests/import.test.mjs. |
+| F2 | zrobione | „Zastąp” w jednej transakcji IndexedDB (applyEntryChanges, abort przy błędzie), znaczniki usunięć w tej samej transakcji; automatyczna kopia przed zastąpieniem (kv + pobranie pliku). |
+| F3 | zrobione | Magazyn, portfel i znaczniki usunięć przeniesione do IndexedDB (kv-store, DB v5 z migracjami); błąd zapisu (np. QuotaExceededError) daje trwały komunikat zamiast cichej utraty. |
+| S1 | zrobione | Skrypty inline przeniesione do src/boot.js, manifest jako statyczny <link>; CSP bez 'unsafe-inline' w script-src. (GitHub Pages nie pozwala ustawić nagłówków – CSP w <meta>.) |
+| S2 | zrobione | Opcja „klucz AI tylko na czas sesji”, przycisk „Zapomnij klucze”, „Rozłącz Dropbox”; CSP bez 'unsafe-inline'. Ryzyko opisane w README (Prywatność). Token Dropboxa nadal w localStorage (potrzebny do automatycznej synchronizacji). |
+| S3 | zrobione | Osobna zgoda „Wysyłaj tekst do zewnętrznego AI” (domyślnie wyłączona); bez niej „Rozpoznaj” działa tylko lokalnie. |
+| S4 | zrobione | dropboxApiArg escapuje znaki spoza ASCII jako \uXXXX (test w tests/security.test.mjs). |
+| F4 | zrobione | Sumy liczone w groszach (money.js: toCents/fromCents/sumMoney), formatMoney bez „-0”. tests/money.test.mjs. |
+| F5 | zrobione | Typ z jawnego pola albo ze znaku kwoty (ujemna → wydatek); dodatnia kwota bez typu → wydatek oznaczony „do sprawdzenia” w podglądzie importu. Testy importu. |
+| F6 | zrobione | Walidacja createdAt/updatedAt (przyszłe daty odrzucane), paymentMethod, scope, tags, quantity; flagi importu usuwane przed zapisem. |
+| F7 | zrobione | Scalanie: najpierw licznik zmian rev, potem czas; znaczniki czasu > 1 dzień w przyszłości ignorowane; magazyn scalany per pozycja. |
+| F8 | zrobione | „2,5 tys”, „3 tys.”, „5k”, „1,2 mln”, „50,-”, „87 zł 98 gr” rozpoznawane poprawnie (tests/parser.test.mjs). |
+| A1 | zrobione | app.js podzielony na ~45 modułów ES w src/modules/ (parser, db, import, dropbox, magazyn, raporty, UI…); app.js tylko łączy moduły. |
+| A2 | zrobione | Brak pustych catch; błędy trafiają do dziennika (Więcej → Ustawienia → Diagnostyka: Kopiuj/Wyczyść). |
+| A3 | zrobione | detectCategory nie czyta formularza – typ, rodzaj i kategorię zapasową podaje wywołujący. |
+| W1 | **częściowo / nie** | Częściowo: program nie ma mniejszego modelu E5, więc w przeglądarce E5 uruchamia się tylko przy deviceMemory ≥ 8 GB (inaczej komunikat i parser, bez ryzyka zamknięcia karty). Bufor 1,1 GB i kopia ONNX Runtime na mocnych urządzeniach zostają – wymagałoby to modelu skwantyzowanego/podzielonego, czego właściciel nie chciał (pełny FP32). |
+| W2 | zrobione | Historia renderuje po 100 wierszy („Pokaż kolejne”) i tylko jeden widok (karty na ekranie ≤ 640 px, tabela powyżej). |
+| W3 | zrobione | Import i synchronizacja roku zapisują wpisy jedną transakcją (addManyEntries/applyEntryChanges), jedno przeładowanie na końcu. |
+| U1 | zrobione | Wyraźny :focus-visible (obrys 2–3 px w kolorze akcentu) dla pól i przycisków. |
+| T1 | zrobione | Nowe testy: import, eksport/kopia, kwoty, storage/IndexedDB, bezpieczeństwo, „Zatwierdź wszystkie”; testy UI w Chrome (offline po SW, pasek aktualizacji). |
+| B1 | zrobione | upload_to_github.ps1 bez git config --global – autor ustawiany tylko w tymczasowej kopii repozytorium. |
+| B2 | zrobione | upload_to_github.ps1 i manage.ps1 zapisane jako UTF-8 z BOM (+CRLF); składnia sprawdzona parserem PowerShell 7 (Windows PowerShell 5.1 nie był dostępny). |
+| B3 | zrobione | Pozostały katalog roboczy po przerwanym BUILD jest usuwany na starcie; przy błędzie sprzątanie stagingu. |
+| B4 | zrobione | BUILD ma numerowane etapy [n/7] i wypisuje wyniki testów na ekran oraz do logu (Tee-Object); jasne komunikaty BŁĄD. |
+| S5 | zrobione | Klucz Gemini w nagłówku x-goog-api-key (także w magazynie/AI), nie w adresie URL. |
+| S6 | zrobione | Domyślnie lokalna lista imienin, API tylko po zgodzie „Imieniny z internetu”; przy mikrofonie informacja, że dyktowanie przetwarza dźwięk na serwerach dostawcy przeglądarki. |
+| S7 | zrobione | Opcjonalne szyfrowanie plików w Dropboxie: AES-GCM 256, klucz z hasła PBKDF2-SHA256 (310 000 iteracji); hasło nie jest zapisywane. |
+| S8 | **częściowo / nie** | Nie zrobione w 163: helper html z automatycznym escapowaniem wymagałby przepisania ~46 szablonów UI. Obecne interpolacje używają escapeHtml (audyt 162 nie znalazł luki), a CSP bez 'unsafe-inline' (S1) blokuje wykonanie wstrzykniętych skryptów. Do zrobienia w 164. |
+| S9 | zrobione | SW zapisuje dla nawigacji tylko czysty klucz ./index.html (bez parametrów, w tym code/state). |
+| F9 | zrobione | DB_VERSION 5 z krokowymi migracjami (DB_MIGRATIONS), obsługa onblocked i onversionchange (zamknięcie bazy). |
+| P2 | zrobione | Jedno źródło prawdy version.json; tools/bump_version.mjs ustawia wersję i ?v= we wszystkich plikach, --check w BUILD i w testach. |
+| P3 | zrobione | Ikony (także mikrofonu i w manifestach) mają ?v= jak reszta zasobów. |
+| P4 | zrobione | Manifest jako statyczny <link id=appManifest>, src/boot.js przełącza go dla ?action=voice (bez document.write). |
+| P5 | zrobione | SW rejestrowany zawsze jako ./service-worker.js (bez parametru), updateViaCache: 'none'. |
+| A4 | zrobione | Martwy kod usunięty; ESLint (recommended) czysty i uruchamiany w BUILD. |
+| W4 | **częściowo / nie** | Częściowo: BUILD minifikuje JS i CSS esbuildem (lokalnie ok. 1,0 MB → 0,8 MB w src). Ikony PNG nie zostały zoptymalizowane – pliki binarne nie mogły zostać wgrane do Dropboxa z tego środowiska. |
+| U2 | zrobione | --muted przyciemniony do #556274 (ok. 5:1). |
+| U3 | **częściowo / nie** | Częściowo: objaśnienia powiązane przez aria-describedby (ukryte opisy dla czytników ekranu). Widoczne ikony „?” przy kluczowych funkcjach nie zostały dodane. |
+| U4 | zrobione | Menu „Więcej”: strzałki góra/dół, Home, End i Escape. |
+| U5 | zrobione | Przeniesienie wpisu i usuwanie przez okna programu (pole daty, potwierdzenie) zamiast window.prompt/confirm. |
+| U6 | zrobione | textarea#voiceText ma etykietę <label>. |
+| T2 | zrobione | Testy importują moduły ES bezpośrednio (node:test), bez wycinania kodu regexem i vm. |
+| B5 | zrobione | GRADLE_USER_HOME=Środowiska\Gradle, Maven w Środowiska\Maven\repository, PIP_CACHE_DIR i npm_config_cache w Środowiska. |
+| B6 | zrobione | Python 3.12.10 do Środowiska\Python312 (sprawdzany podpis instalatora), Node v22.24.0 do Środowiska\NodeJS22 (przypięty SHA-256). |
+| B7 | zrobione | Wynik w dist\Bilans-163: tylko aplikacja, runtime, URUCHOM.cmd i tools\manage.ps1 (bez testów, BUILD, uploadu i README programisty). |
+| B8 | zrobione | Wersja i ?v= czytane z version.json; commit „Portfel PRO <wersja>”. |
+| B9 | zrobione | .gitignore: *.zip, logs/, temp/, cache/, *.onnx, *.wasm, .env, dist/, build/, node_modules/. |
+| D1 | zrobione | RAPORT_PROGRAMISTY.md opisuje tylko stan 163; historia przeniesiona do CHANGELOG.md. |
+| D2 | **częściowo / nie** | BUILD.cmd nie był uruchomiony na Windows (brak dostępu do komputera właściciela z tego środowiska). Składnia PowerShell sprawdzona, etap minifikacji przećwiczony na kopii. Do uruchomienia przez właściciela. |
+| D3 | zrobione | README: sekcje „Prywatność i przepływ danych” i „Format kopii JSON”. |
+
+## Weryfikacja 164 (16.12.2026, ok. 23:20 Europe/Warsaw, Linux, Node 24, Python 3, Chrome headless)
+
+- `node --test`: **62/62** (w tym nowy `tests/semantic.test.mjs`: 16/16).
+- Python (`tools/run_tests.py`): 8/8 (`tests/test_embed.py`; usługa FP32 daje te same wektory co skrypt oceny – podobieństwo 1,0).
+- ESLint: 0 błędów, 0 ostrzeżeń. `node tools/bump_version.mjs --check`: OK. Składnia `tools/manage.ps1`: parser PowerShell 7 – 0 błędów.
+- **UI 390×844 – 17/17**: migracja ustawień E5, usunięcie starego E5 dopiero po potwierdzeniu, „biedra” → Biedronka i Przyjmij, ostrzeżenie o duplikacie i „Nie zapisuj”, „Znajdź duplikaty” + „To nie duplikat”, wyszukiwanie tekstowe „kebap”; z modelem: pobranie FP16 (20 żądań, SHA-256 części), wczytanie w Web Workerze (WASM, ok. 6 s), „jedzenie na mieście” → pizza, kebab (bez paliwa i kurtki), „żabce” → Żabka; brak błędów w konsoli. Pliki modelu podawane lokalnie (te same bajty co z Hugging Face).
+- Regresja UI z wersji 163 na 164: **20/22** – jedyne znane różnice to odpowiedzi 404 z `/api/embed/status` na serwerze testowym bez API (na komputerze z URUCHOM API jest).
+- Zrzuty (poza projektem): `/workspace/bilans-164/screens/20-…31-*.png` i `regresja-*.png`.
+
+## Czego nie sprawdzono
+
+- Prawdziwe telefony: pobranie 0,6–1,15 GB i wczytanie modelu na urządzeniu (pamięć!), WebGPU (testy szły na procesorze/WASM).
+- BUILD.cmd / URUCHOM.cmd na Windows (pobranie modelu przez `embed_service.py --download` sprawdzone tylko na Linuksie).
+- S8 z listy poprawek nadal otwarte.
+
+## Jak przetestować na telefonie
+
+1. Otwórz nową wersję (pasek „Jest nowa wersja – Odśwież”). Jeśli był pobrany E5 – Ustawienia → Model znaczeniowy → **Usuń stary model E5** → potwierdź.
+2. Na Wi-Fi: **Pobierz model** (sprawdź, jaką precyzję wybrał program: FP32 czy FP16), potem **Wczytaj i sprawdź**.
+3. Wpisz „żabce 12 zł”, „biedra 45 zł karta” → Rozpoznaj: kafelek Sklep z propozycją → Przyjmij.
+4. Zapisz dwa razy ten sam wydatek innymi słowami (np. „zakupy lidl 45,20” i „spożywcze w lidlu 45,20”) – ma pojawić się ostrzeżenie.
+5. Historia → „Szukaj po znaczeniu”: „jedzenie na mieście”, „paliwo” – wyniki z procentami, filtry (miesiąc, kategoria) działają razem.
+6. Historia → **Znajdź duplikaty** → sprawdź Połącz / Usuń / To nie duplikat (zawsze z potwierdzeniem).
+7. Tryb samolotowy: bez modelu podpowiedzi sklepu i wyszukiwanie tekstowe nadal działają.
+
+## Archiwum: weryfikacja 163
 
 
-## Cel bieżącej zmiany
-Lokalne sugestie E5: kategoria i rodzaj firmowy/domowy na podstawie zatwierdzonych przykładów. Jawne polecenia mają pierwszeństwo. Brak płatności oznacza „nieokreślona”. Bez zgadywania płatności z historii, bez zmiany modelu wspólnego i bez ZIP-ów.
+- `node --test`: **53/53** (parser, import, kopia, kwoty, storage/IndexedDB z fake-indexeddb, bezpieczeństwo, „Zatwierdź wszystkie”, E5, wersjonowanie).
+- Python (`tools/run_tests.py`): **12/12**.
+- ESLint 10 (recommended, `eslint.config.mjs`): **0 błędów, 0 ostrzeżeń**. `node tools/bump_version.mjs --check`: OK.
+- Składnia `tools/manage.ps1` i `upload_to_github.ps1`: parser PowerShell 7.4 – 0 błędów; oba pliki UTF-8 z BOM.
+- Minifikacja esbuild 0.28.2 przećwiczona na kopii (50 plików JS/CSS, `src` 1,0 MB → 0,8 MB).
+- **Testy UI w Chrome, widok telefonu 390×844** (`isMobile`, dotyk): **22/22**. Kilka pozycji → „Zatwierdź wszystkie (6)” → zapis 6 wpisów → Cofnij → ponowny zapis; pasek stały nad menu przy przewijaniu (3 pozycje przewinięcia); edycja kategorii i płatności w miejscu, klawiatura; offline po instalacji SW (start i rozpoznanie); pasek „Jest nowa wersja – Odśwież”, brak samoczynnego przeładowania, aktywacja po kliknięciu; brak błędów w konsoli.
+- Zrzuty ekranu (poza projektem): `/workspace/bilans-163/screens/00-start.png` … `11-po-odswiezeniu.png`, wyniki `wyniki.json`.
 
-## Plan i stan
-- [x] Sprawdzono kod 1.2.160, model ONNX FP32 i istniejące narzędzia w Środowiska.
-- [x] Poprawić brakującą płatność w parserze, podglądzie, formularzach i imporcie.
-- [x] Dodać lokalną usługę E5, ograniczoną do tego komputera; model tylko do odczytu.
-- [x] Dodać sugestie kategorii/rodzaju z przykładem i ręcznym zastosowaniem.
-- [x] Zachować działanie bez modelu, offline i na telefonie oraz ochronę przed spóźnionymi odpowiedziami.
-- [x] Dostosować CMD, katalogi robocze i wynik BUILD (folder, bez ZIP).
-- [x] Nadać wersję według czasu polskiego i odświeżyć zasoby PWA.
-- [x] Testy parsera, płatności, sugestii, wyścigów, API i rzeczywistego modelu.
-- [x] Uzupełnić instrukcję i wynik weryfikacji.
+## Czego nie sprawdzono
 
-## Ustalenia techniczne
-- Projekt jest edytowany na miejscu. Model: `D:\Users\Admin\Środowiska\Modele\multilingual-e5-base-d1287505` (nie modyfikować).
-- Narzędzia już istnieją: Python311, Python 3.12.14 w podkatalogu Python, NodeJS.
-- Własne zależności Bilansu i wyniki testów trafiają do `Środowiska\Bilans`.
-- E5 nie jest trenowany ponownie. Porównuje teksty; sugestie wymagają zatwierdzenia.
-- Nie zmieniamy historycznych płatności zapisanych jako gotówka: nie wiadomo, które były świadomym wyborem.
-- Etap 161 nie obejmował modelu na telefonie (zrobione w etapie 162), wyszukiwania semantycznego ani automatycznego pomijania zewnętrznego AI.
+- **BUILD.cmd / URUCHOM.cmd / upload_to_github.ps1 na Windows** (D2) – brak dostępu do komputera docelowego; nie było Windows PowerShell 5.1. Pobieranie Pythona/Node i instalacja npm w Środowiskach nie były uruchomione.
+- Synchronizacja Dropbox (w tym szyfrowanie) na prawdziwym koncie – testy obejmują tylko szyfrowanie/odszyfrowanie i nagłówek API.
+- Prawdziwe telefony (Android/iPhone), instalacja PWA, dyktowanie, E5 w przeglądarce na urządzeniu z ≥ 8 GB.
 
-## Zakończenie — 01.12.2026, Europe/Warsaw
-Wdrożona wersja: **161 v01.12.26.1418**. Wszystkie punkty bieżącego zakresu wykonane.
+## Jak przetestować na telefonie
 
-### Dodatkowe naprawy wynikające z testów
-- Zachowanie wybranej kategorii przed aliasami: Monitoring nie zmienia się na Elektronika podczas zapisu.
-- Reguły uczą się dopiero po udanym zapisie; nieudany zapis nie uczy, a błąd nauki nie prowokuje duplikatu transakcji.
-- Edycja, szybki wybór płatności i odrzucenie unieważniają oczekujące odpowiedzi; przycisk rozpoznawania zostaje odblokowany.
-- Sprzeczne przykłady tej samej frazy z historii pozostają w zbiorze E5. Nie wolno ich usuwać przez deduplikację wyłącznie po tekście.
-
-### Weryfikacja
-- Parser: 22 przypadki bazowe oraz regresje blokady płatności i sortowania kategorii — OK.
-- Podgląd i wszystkie pola — OK.
-- Zapis i wyścigi: 7 przypadków, w tym błąd zapisu/błąd nauki — OK.
-- E5 JS: ochrona jawnego rodzaju, kwoty/dat/płatności, nieznane/stare odpowiedzi, sprzeczne przykłady i awarie usługi — OK.
-- Zachowanie wszystkich znanych kategorii przy normalizacji — OK.
-- Python: 11 testów rankingu, ograniczeń wejścia, braku modelu oraz API (Host/Origin/token, brak cache, ograniczenie serwowanych plików) — OK.
-- Spójność wersji, manifestów i plików cache PWA — OK.
-- Rzeczywisty model CPU, dane syntetyczne: kable/monitoring → firmowe, zakupy jedzenia → domowe; sprzeczne przykłady „komputer” → bez sugestii rodzaju. Pierwsze uruchomienie i mała próbka: 2,690 s; powtórzenie z RAM poniżej 0,001 s. Nie jest to pomiar na całej historii ani ocena skuteczności produkcyjnej.
-- Chromium: rzeczywisty E5 → ręczne zastosowanie → wybór BLIK → zapis → przeładowanie i kontrola IndexedDB — OK.
-- Widok 390 px: bez poziomego przepełnienia. PWA offline rozpoznaje wpis bez płatności jako nieokreślony. API i token nie trafiają do cache — OK.
-- BUILD.cmd uruchomiony z innego katalogu: OK. Gotowy folder również uruchomiono własnym URUCHOM.cmd i sprawdzono w przeglądarce.
-- SHA-256 modelu ONNX zgodne z MODEL_INFO.txt: 84a4d426f7e87a6bf5bf195f0bae2c4a7d15f675b23ca96f42fab8326d7a77aa. Model bez zmian.
-- Bez modeli, venv, logów, pyc i ZIP w źródłach. Projekt wraz z gotową kopią ma około 2,7 MiB.
-
-### Gdzie są wyniki i narzędzia
-- Gotowy program: `Bilans 161 v01.12.26.1418` obok BUILD.cmd. Dalszy rozwój w głównym folderze projektu, nie w gotowej kopii.
-- Python bazowy: istniejący Python 3.12.14 w `Środowiska\Python`; zależności wyłącznie w `Środowiska\Bilans\venv`.
-- Testy i instalacja: `Środowiska\Bilans\logs\testy.log`, `dependencies-install.log`, `e5-smoke.json`.
-- Zrzuty kontrolne: `Środowiska\Bilans\logs\ui-final`. Użyto istniejących Playwright i Chromium w Środowiska, bez dodatkowej instalacji przeglądarki.
-- Testy bez tworzenia kolejnego wyniku: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\manage.ps1 -Mode Test`.
-- Uzupełnione po pierwszym BUILD pliki narzędzi/test runnera i komunikat anulowania E5 skopiowano pojedynczo do gotowego folderu oraz stagingu; nie robiono ZIP ani kopii całego projektu.
-
-### Ograniczenia i ewentualne kolejne etapy (poza bieżącym zakresem)
-- Nie przeglądano ani nie zmieniano prywatnej historii finansowej użytkownika. Próby wykorzystują oddzielne profile testowe i sztuczne transakcje.
-- Jakość podpowiedzi na rzeczywistej historii trzeba ocenić podczas używania; progi nie są skalibrowanym prawdopodobieństwem.
-- Wyszukiwanie semantyczne oraz automatyczne zastępowanie zewnętrznego AI pozostają osobnymi możliwymi zadaniami (model mobilny: zrobione w etapie 162).
-- Ustawiony zewnętrzny dostawca AI nadal otrzymuje tekst zgodnie z dotychczasową konfiguracją. Lokalny E5 nie wysyła swoich danych do chmury.
-
----
-
-## Zakończenie etapu 162 — 01.12.2026, Europe/Warsaw
-Wdrożona wersja: **162 v01.12.26.1627** (cache PWA `portfel-pro-162-0112261627`). Wszystkie punkty planu etapu 162 wykonane. Zakres rozszerzony zgodnie z decyzją użytkownika: wszystkie telefony, nie tylko Motorola.
-
-### Co wdrożono
-- **Model i źródła (przypięte):** `intfloat/multilingual-e5-base`, rewizja HF `d128750597153bb5987e10b1c3493a34e5a4502a` (ta sama co `Środowiska\Modele\multilingual-e5-base-d1287505`), pliki `onnx/model.onnx` (1 110 059 084 B, SHA-256 `84a4d426…a77aa` — identyczny z modelem komputera), `onnx/tokenizer.json` (17 082 660 B, `62c24cdc…75626`), `onnx/tokenizer_config.json` (418 B). Runtime: `onnxruntime-web` 1.31.1, plik `ort-wasm-simd-threaded.asyncify.wasm` (28 747 738 B, `ca319e95…944ec`) z jsDelivr — suma zgodna z tarballem npm. Razem ok. 1,16 GB. W `src/e5-core.js` zapisano rozmiary, SHA-256 całych plików i każdej części 32 MiB (34 części modelu); sumy części policzono z pliku o zweryfikowanej sumie LFS.
-- **Runtime w projekcie (mały, bez zmian):** `src/vendor/onnxruntime-web-1.31.1/ort.webgpu.min.mjs` + `ort-wasm-simd-threaded.asyncify.mjs` (MIT) oraz `src/vendor/tokenizers-0.2.0/tokenizers.min.mjs` (`@huggingface/tokenizers`, Apache-2.0); razem ok. 160 kB, w cache PWA. Duży `.wasm` nie jest w projekcie — pobierany razem z modelem i podawany jako `wasmBinary`. Tokenizacja JS identyczna z Pythonem `tokenizers` (sprawdzone na tekstach z polskimi znakami).
-- **Pobieranie na żądanie** (Ustawienia → Lokalne podpowiedzi E5 → „Pełny model E5 na tym urządzeniu”): nic nie jest pobierane przed kliknięciem; rozmiar, pasek postępu z prędkością, „Anuluj pobieranie”, „Wznów pobieranie (pozostało …)”, „Sprawdź kompletność plików” (ponowne SHA-256, usuwa tylko złe części), „Wczytaj i sprawdź model”, „Usuń model z urządzenia” (tylko model i wektory; wpisy, reguły i ustawienia bez zmian). Każda część: żądanie `Range`, kontrola `Content-Range`, długości i SHA-256; 3 ponowienia; serwer bez Range dla dużego pliku jest odrzucany. Ostrzeżenie przy sieci komórkowej/oszczędzaniu danych; Wake Lock ekranu w trakcie pobierania.
-- **Przechowywanie poza cache wersji:** Cache Storage `bilans-e5-model-d1287505` (części + znacznik kompletności z identyfikatorem manifestu). Service worker i „Odśwież program” kasują tylko `portfel-pro-*`/`bilans-pwa-*`, więc model przeżywa aktualizacje. Reset fabryczny pyta osobno, czy usunąć model. Przed pobraniem `navigator.storage.estimate()` (brak miejsca → komunikat z liczbami) i `navigator.storage.persist()` (wynik pokazany użytkownikowi). Przerwane połączenie, `QuotaExceededError`, zamknięcie aplikacji → gotowe części zostają, wznowienie pobiera tylko brakujące.
-- **Web Worker** `src/e5-worker.js` (moduł): wczytuje runtime, słownik i model wyłącznie z Cache Storage; WebGPU tylko gdy adapter ma limity bufora ≥ 733 MB (macierz słownika 250 002 × 768 × 4 B), w przeciwnym razie albo po błędzie WebGPU — ten sam model na WebAssembly (1 wątek bez cross-origin isolation, np. GitHub Pages). Tokenizacja i pooling jak `e5_service.py` (`query:` po obu stronach, 256 tokenów, mean pooling z maską, L2). Wektory: RAM (LRU 4096) + IndexedDB `bilans-e5-vectors-d1287505` (do 20 000, potem czyszczone). Worker nie ma żadnych wywołań sieciowych; opisy nigdzie nie są wysyłane.
-- **Lokalne API komputera zachowane bez zmian:** przy `127.0.0.1/localhost` (URUCHOM.cmd) pierwszeństwo ma `/api/e5`; model w przeglądarce jest rezerwą tylko, gdy usługa jest niedostępna. `server.py` podaje `.mjs/.js` jako `text/javascript` i `.wasm` jako `application/wasm` niezależnie od rejestru Windows.
-- **Podgląd:** te same funkcje `requestE5Suggestions` / `applyE5Suggestion` w `app.js` — jawne polecenia mają pierwszeństwo, płatność, kwota, data i typ nie są zmieniane, podpowiedź wymaga kliknięcia. Ochrona przed starymi odpowiedziami: licznik generacji + identyfikator zadania workera, „cancel” przy nowym rozpoznaniu/edycji (worker przerywa między partiami), pomijanie wyników o nieaktualnym id.
-- **Telefony, RAM i ograniczenia przeglądarek:** `navigator.deviceMemory` < 4 GB → bez automatycznego wczytania, konkretny komunikat, parser działa (ręczna próba możliwa). Błąd alokacji/`RangeError`/OOM → komunikat „za mało pamięci RAM … model nie został zamieniony na mniejszy”. Zatrzymanie workera → komunikat i parser. Przeładowanie karty podczas wczytywania (typowe dla Safari na iPhonie przy braku pamięci) jest wykrywane przy następnym starcie (znacznik w localStorage) → brak automatycznej ponownej próby. Brak WebAssembly SIMD / modułowych workerów / Cache Storage (HTTP bez TLS) → konkretny komunikat. Na iPhonie/iPadzie dodatkowa notatka (limit pamięci karty, instalacja na ekranie początkowym, by iOS nie usuwał plików).
-- **CSP** w `index.html`: `connect-src` dopuszcza `https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net` (HF przekierowuje pliki LFS/Xet na `*.hf.co`), `script-src` dodano `'wasm-unsafe-eval'`. Bez tej zmiany pobieranie było blokowane — wykryte testem w przeglądarce.
-- **Wersja i dokumentacja:** `162 v01.12.26.1627` w `version.json`, `APP_VERSION` (app.js, service-worker.js), `CACHE_NAME`, manifestach, `index.html`, `voice/index.html`, adresie workera i jego imporcie. README: sekcja „E5 na telefonie / w przeglądarce”, testy, poprawiona niespójność nazwy cache (historyczny wpis 158 podawał `portfel-pro-v1-2-v159`; poprawnie `v158`, od 161 schemat `portfel-pro-<numer>-<DDMMRRGGMM>`). Pomoc w programie: karta „3a. Podpowiedzi E5 na telefonie”.
-- **BUILD/URUCHOM:** bez zmian w CMD (katalog z `%~dp0`). `tools\manage.ps1 -Mode Test/Build` sprawdza dodatkowo składnię `src\e5-core.js` i `src\e5-worker.js` (kopia `.mjs` w `Środowiska\Bilans\temp`, usuwana po sprawdzeniu) i uruchamia nowy `tests\e5-browser.test.mjs`. BUILD kopiuje `src` rekurencyjnie, więc `src\vendor` trafia do gotowego folderu. Model nie trafia do projektu ani do wyniku BUILD.
-
-### Zmienione i dodane pliki
-- Dodane: `src/e5-core.js`, `src/e5-worker.js`, `src/vendor/onnxruntime-web-1.31.1/` (`ort.webgpu.min.mjs`, `ort-wasm-simd-threaded.asyncify.mjs`, `LICENSE.txt`), `src/vendor/tokenizers-0.2.0/` (`tokenizers.min.mjs`, `LICENSE.txt`), `tests/e5-browser.test.mjs`, `tests/e5-browser-parity.mjs`, `tests/browser-e5-phone.cjs`.
-- Zmienione: `src/e5.js`, `src/app.js` (wersja + pytanie o model przy resecie fabrycznym), `src/styles.css`, `index.html`, `service-worker.js`, `manifest.webmanifest`, `manifest-voice.webmanifest`, `voice/index.html`, `version.json`, `runtime/server.py`, `tools/manage.ps1`, `tests/release.test.mjs`, `tests/test_e5.py`, `.gitattributes` (`src/vendor/** -text -diff`, aby Git nie zmieniał bajtów plików z sumami), `README.md`, `RAPORT_PROGRAMISTY.md`.
-
-### Weryfikacja (01.12.2026, ok. 16:27–16:29 Europe/Warsaw)
-- JS: parser 30 kontroli, podgląd, zapis i wyścigi 7, E5 klient komputera 6, wersja/manifesty/cache — OK (bez regresji płatności karta/BLIK/gotówka/nieokreślona).
-- Nowy `e5-browser.test.mjs` — OK: przypięcie rewizji, rozmiary i sumy części, brak plików small/kwantyzowanych, niezmienione pliki vendor, osobny cache, CSP; przerwanie → wznowienie tylko brakujących części, ponowienie uszkodzonej części, anulowanie, trwały błąd SHA-256, serwer bez Range, kontrola kompletności, usunięcie samego modelu; ranking 1:1 z Pythonem, obcinanie 256 tokenów; worker pod podścieżką GitHub Pages, ponowne użycie modelu, pomijanie starych odpowiedzi, awaria workera, brak RAM, urządzenie 2 GB, przerwane wczytywanie.
-- Python: 12 testów (w tym nowy: typ MIME modułów workera) — OK.
-- Zgodność numeryczna na prawdziwym modelu (`e5-browser-parity.mjs`): wektory onnxruntime-web WASM + tokenizers.js = `e5_service.py` (onnxruntime CPU), maks. różnica 1,15·10⁻⁷.
-- Chromium (headless, trwały profil, widok telefonu 390 px, UA Android, aplikacja pod `/Bilans-PWA-/` jak GitHub Pages, lustro HTTPS pod adresami HF/jsDelivr z przekierowaniem jak HF CDN, wszystkie inne hosty zablokowane) — `browser-e5-phone.cjs` OK: brak pobierania przed kliknięciem; przerwanie sieci po 3 częściach → komunikat i „Wznów”; anulowanie przy ~300 MB i restart aplikacji → stan zachowany; wznowienie pobrało tylko 25 brakujących części; wczytanie w Web Workerze 13,4 s (WASM, 1 wątek; WebGPU niedostępne w headless → komunikat i procesor); podpowiedź Monitoring/firmowe 0,4 s, płatność „nieokreślona”; „prywatnie … karta” zostaje domowe/karta; stara odpowiedź nie pojawia się w nowym podglądzie; brak poziomego przepełnienia; **offline po restarcie** — aplikacja, runtime i model z urządzenia, podpowiedź po 14,5 s (z wczytaniem); urządzenie 2 GB → komunikat, parser; wykrycie przerwanego wczytywania; kontrola SHA-256; usunięcie modelu i wektorów, wpisy nietknięte; do serwerów plików wyłącznie GET przypiętych plików z Range (81 żądań), zero błędów JS.
-- Dotychczasowy `browser-e5.cjs` (komputer, usługa `/api/e5` z prawdziwym modelem) — OK: E5 → zastosowanie → BLIK → zapis → przeładowanie; widok 390 px; offline PWA; API poza cache.
-- Projekt: bez modeli, venv, logów, pyc, node_modules i ZIP; ok. 3,2 MiB razem ze starym gotowym folderem 161. Na tym etapie nie uruchamiano BUILD.cmd na Windows (brak Windows w środowisku testowym) — gotowy folder `Bilans 162 v01.12.26.1627` powstanie przy pierwszym BUILD.cmd u użytkownika (uruchamia też wszystkie testy).
-
-### Ograniczenia
-- **Nie testowano na fizycznych telefonach** (Android, iPhone) ani na prawdziwym GitHub Pages i prawdziwym pobieraniu 1,16 GB z Hugging Face na telefonie. Do odbioru przez użytkownika — instrukcja niżej.
-- Pełny FP32 to ok. 1,1 GB danych w pamięci + bufor obliczeń: telefony z 4 GB RAM i mniej najpewniej się nie wczytają; iPhone (limit pamięci karty Safari) może nie wczytać modelu — wtedy komunikat i parser, model nie jest zamieniany. Wydajność WASM na telefonie będzie wyraźnie niższa niż w teście (1 wątek; pierwsze obliczenie 200 przykładów może trwać kilkadziesiąt sekund, potem wektory są w IndexedDB).
-- WebGPU nie zostało sprawdzone na prawdziwym GPU (headless bez adaptera). Na większości telefonów limit bufora GPU jest mniejszy niż 733 MB — wtedy automatycznie procesor (ten sam model).
-- Dane PWA (wpisy, model) są per adres strony; model pobrany na GitHub Pages nie jest widoczny pod `127.0.0.1` i odwrotnie. Przeglądarka może usunąć model przy braku miejsca, jeśli nie przyznała trwałego przechowywania — aplikacja to wykrywa i proponuje ponowne pobranie (wznowienie).
-- Źródło modelu (Hugging Face) i runtime (jsDelivr) muszą być dostępne przy pierwszym pobraniu; zmiana po ich stronie nie przejdzie niezauważona (SHA-256), ale uniemożliwi pobranie do czasu aktualizacji manifestu.
-
-### Jak przetestować na telefonie
-1. Opublikuj (gdy zlecone) albo otwórz wersję 162 przez HTTPS, np. GitHub Pages; sprawdź w Ustawieniach wersję `162 v01.12.26.1627` (w razie potrzeby „Odśwież program”). Najlepiej zainstaluj aplikację na ekranie początkowym.
-2. Wi-Fi, min. 1,5 GB wolnego miejsca. Więcej → Ustawienia → Lokalne podpowiedzi E5 → **Pobierz model (1,16 GB)**. Sprawdź pasek postępu; w połowie kliknij **Anuluj pobieranie**, zamknij i otwórz aplikację, kliknij **Wznów pobieranie** — pobieranie ma ruszyć od miejsca przerwania. Opcjonalnie wyłącz Wi-Fi w trakcie → komunikat „Pobieranie przerwane…”, potem wznów.
-3. Po komunikacie „Model pobrany i sprawdzony” kliknij **Wczytaj i sprawdź model**. Zanotuj czas i tryb (GPU/procesor) albo treść komunikatu o braku RAM.
-4. W Bilansie zapisz wpis z ręcznie wybraną kategorią (np. „przewód do monitoringu u klienta 40 zł”, kategoria Monitoring, firmowe), potem rozpoznaj podobny tekst bez płatności („nowy przewód do kamer u klienta 50 zł”) — ma pojawić się „Podpowiedź z podobnych wpisów”, a płatność zostać „nieokreślona”. Sprawdź też „prywatnie … karta” (rodzaj domowe, płatność karta).
-5. Włącz tryb samolotowy, zamknij i uruchom aplikację ponownie, rozpoznaj tekst — podpowiedź ma działać offline.
-6. **Sprawdź kompletność plików**, potem **Usuń model z urządzenia** — wpisy mają zostać, miejsce zwolnione (ustawienia przeglądarki → dane witryny).
-7. Powtórzyć na co najmniej jednym Androidzie (np. Motorola Edge 50 Ultra, Chrome) i jednym iPhonie (Safari, aplikacja z ekranu początkowego). Wynik (czas wczytania, tryb, ewentualny komunikat) dopisać do tego raportu.
-
+1. Po publikacji otwórz stronę; przy starej wersji powinien pojawić się pasek „Jest nowa wersja – Odśwież” → kliknij.
+2. Wpisz kilka linii (np. „Dino 45,90 zł karta”, „Wydatki firmowy 13 zł karta spodnie”, „biedronka 32,50 karta”) → Rozpoznaj. Sprawdź: osobne pozycje, Odzież przy spodniach, „firmowe” tylko w tej linii.
+3. Przewiń podgląd – pasek „Zatwierdź wszystkie (N)” ma stać nad dolnym menu.
+4. Dotknij kafelka Kategoria i Płatność, zmień wartość – kafelek ma się zwinąć z nową wartością.
+5. „Zatwierdź wszystkie” → Cofnij → sprawdź Historię, potem zatwierdź ponownie.
+6. Tryb samolotowy → zamknij i otwórz aplikację – ma działać offline.
+7. Więcej → Ustawienia → Prywatność: zgody AI/imieniny, klucz tylko na sesję, szyfrowanie Dropboxa (zapamiętaj hasło!).
+8. Eksport kopii JSON i import „Zastąp” na kopii testowej.

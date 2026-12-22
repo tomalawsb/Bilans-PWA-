@@ -1,0 +1,854 @@
+{
+ "opis": "Zestaw ocenowy (syntetyczny, realistyczne polskie opisy) do porównania modeli embeddingowych w Bilansie. Kategorie z listy programu (config.js CATEGORIES).",
+ "kategorie": {
+  "przyklady": {
+   "Jedzenie": [
+    "zakupy spożywcze Biedronka",
+    "pizza na wynos",
+    "obiad w restauracji",
+    "pieczywo i mleko",
+    "kebab"
+   ],
+   "Chemia": [
+    "proszek do prania",
+    "płyn do naczyń i gąbki",
+    "szampon i żel pod prysznic",
+    "papier toaletowy"
+   ],
+   "Paliwo": [
+    "tankowanie Orlen",
+    "benzyna 95",
+    "olej napędowy",
+    "LPG na stacji"
+   ],
+   "Części": [
+    "klocki hamulcowe",
+    "filtr oleju do auta",
+    "żarówka H7",
+    "wycieraczki"
+   ],
+   "Narzędzia": [
+    "wiertarka udarowa",
+    "zestaw wierteł",
+    "poziomica i miara",
+    "klucze nasadowe"
+   ],
+   "Odzież": [
+    "spodnie robocze",
+    "kurtka zimowa",
+    "buty sportowe",
+    "skarpetki i bielizna"
+   ],
+   "Zdrowie": [
+    "apteka leki przeciwbólowe",
+    "wizyta u dentysty",
+    "witaminy",
+    "okulary korekcyjne"
+   ],
+   "Antenowe": [
+    "antena DVB-T",
+    "konwerter satelitarny quad",
+    "przewód koncentryczny",
+    "maszt antenowy"
+   ],
+   "Monitoring": [
+    "rejestrator NVR",
+    "dysk do rejestratora",
+    "zasilacz do kamer",
+    "instalacja monitoringu"
+   ],
+   "Telefony": [
+    "etui na telefon",
+    "abonament komórkowy",
+    "ładowarka USB-C",
+    "naprawa ekranu smartfona"
+   ],
+   "Internetowe": [
+    "router Wi-Fi",
+    "abonament światłowód",
+    "switch sieciowy",
+    "skrętka kat. 6"
+   ],
+   "Mechanik": [
+    "wymiana oleju w warsztacie",
+    "przegląd techniczny auta",
+    "naprawa zawieszenia",
+    "wulkanizacja opon"
+   ],
+   "Dom": [
+    "farba do ścian",
+    "żarówki LED do kuchni",
+    "prąd rachunek",
+    "czynsz za mieszkanie"
+   ],
+   "Bank": [
+    "opłata za prowadzenie konta",
+    "prowizja za przelew",
+    "rata kredytu",
+    "odsetki od debetu"
+   ],
+   "Podatki/ZUS": [
+    "składka ZUS",
+    "podatek VAT",
+    "zaliczka PIT",
+    "składka zdrowotna"
+   ],
+   "Usługi": [
+    "fryzjer",
+    "pralnia chemiczna",
+    "księgowa biuro rachunkowe",
+    "kurier przesyłka"
+   ]
+  },
+  "zapytania": [
+   [
+    "zakupy w lidlu chleb masło",
+    "Jedzenie"
+   ],
+   [
+    "kanapka na stacji",
+    "Jedzenie"
+   ],
+   [
+    "kolacja w knajpie",
+    "Jedzenie"
+   ],
+   [
+    "warzywa i owoce na targu",
+    "Jedzenie"
+   ],
+   [
+    "burger w McDonalds",
+    "Jedzenie"
+   ],
+   [
+    "kawa i ciastko w kawiarni",
+    "Jedzenie"
+   ],
+   [
+    "płyn do szyb i ręczniki papierowe",
+    "Chemia"
+   ],
+   [
+    "kapsułki do zmywarki",
+    "Chemia"
+   ],
+   [
+    "Rossmann pasta do zębów",
+    "Chemia"
+   ],
+   [
+    "odplamiacz Vanish",
+    "Chemia"
+   ],
+   [
+    "paliwo shell",
+    "Paliwo"
+   ],
+   [
+    "diesel 60 litrów",
+    "Paliwo"
+   ],
+   [
+    "tankowanie na BP",
+    "Paliwo"
+   ],
+   [
+    "benzyna do kosiarki",
+    "Paliwo"
+   ],
+   [
+    "tarcze hamulcowe przód",
+    "Części"
+   ],
+   [
+    "akumulator do samochodu",
+    "Części"
+   ],
+   [
+    "pasek klinowy",
+    "Części"
+   ],
+   [
+    "świece zapłonowe",
+    "Części"
+   ],
+   [
+    "szlifierka kątowa",
+    "Narzędzia"
+   ],
+   [
+    "wkrętarka akumulatorowa",
+    "Narzędzia"
+   ],
+   [
+    "piła do drewna",
+    "Narzędzia"
+   ],
+   [
+    "szczypce i śrubokręty",
+    "Narzędzia"
+   ],
+   [
+    "spodnie jeansy",
+    "Odzież"
+   ],
+   [
+    "koszula do pracy",
+    "Odzież"
+   ],
+   [
+    "czapka i rękawiczki",
+    "Odzież"
+   ],
+   [
+    "buty robocze S3",
+    "Odzież"
+   ],
+   [
+    "syrop na kaszel",
+    "Zdrowie"
+   ],
+   [
+    "badania krwi w laboratorium",
+    "Zdrowie"
+   ],
+   [
+    "plastry i bandaż",
+    "Zdrowie"
+   ],
+   [
+    "wizyta u lekarza",
+    "Zdrowie"
+   ],
+   [
+    "antena satelitarna 80 cm",
+    "Antenowe"
+   ],
+   [
+    "gniazda RTV-SAT",
+    "Antenowe"
+   ],
+   [
+    "multiswitch",
+    "Antenowe"
+   ],
+   [
+    "wzmacniacz antenowy",
+    "Antenowe"
+   ],
+   [
+    "kamera IP do monitoringu",
+    "Monitoring"
+   ],
+   [
+    "rejestrator do kamer",
+    "Monitoring"
+   ],
+   [
+    "skrzynka do zasilacza kamer",
+    "Monitoring"
+   ],
+   [
+    "montaż kamer na budynku",
+    "Monitoring"
+   ],
+   [
+    "szkło hartowane na telefon",
+    "Telefony"
+   ],
+   [
+    "doładowanie telefonu",
+    "Telefony"
+   ],
+   [
+    "kabel do ładowania iPhone",
+    "Telefony"
+   ],
+   [
+    "nowy smartfon Samsung",
+    "Telefony"
+   ],
+   [
+    "access point ubiquiti",
+    "Internetowe"
+   ],
+   [
+    "rachunek za internet",
+    "Internetowe"
+   ],
+   [
+    "wtyki RJ45",
+    "Internetowe"
+   ],
+   [
+    "modem LTE",
+    "Internetowe"
+   ],
+   [
+    "naprawa skrzyni biegów",
+    "Mechanik"
+   ],
+   [
+    "wymiana rozrządu",
+    "Mechanik"
+   ],
+   [
+    "geometria kół",
+    "Mechanik"
+   ],
+   [
+    "serwis klimatyzacji w aucie",
+    "Mechanik"
+   ],
+   [
+    "meble do salonu",
+    "Dom"
+   ],
+   [
+    "rachunek za gaz",
+    "Dom"
+   ],
+   [
+    "zasłony i karnisz",
+    "Dom"
+   ],
+   [
+    "woda i ścieki opłata",
+    "Dom"
+   ],
+   [
+    "prowizja bankowa",
+    "Bank"
+   ],
+   [
+    "opłata za kartę debetową",
+    "Bank"
+   ],
+   [
+    "spłata pożyczki",
+    "Bank"
+   ],
+   [
+    "koszt przelewu ekspresowego",
+    "Bank"
+   ],
+   [
+    "ZUS za grudzień",
+    "Podatki/ZUS"
+   ],
+   [
+    "urząd skarbowy podatek",
+    "Podatki/ZUS"
+   ],
+   [
+    "VAT-7 zapłata",
+    "Podatki/ZUS"
+   ],
+   [
+    "składka zdrowotna NFZ",
+    "Podatki/ZUS"
+   ],
+   [
+    "strzyżenie",
+    "Usługi"
+   ],
+   [
+    "usługa księgowa za miesiąc",
+    "Usługi"
+   ],
+   [
+    "wysyłka paczki InPost",
+    "Usługi"
+   ],
+   [
+    "czyszczenie dywanów",
+    "Usługi"
+   ]
+  ]
+ },
+ "sklepy": {
+  "lista": [
+   "Biedronka",
+   "Lidl",
+   "Żabka",
+   "Kaufland",
+   "Auchan",
+   "Carrefour",
+   "Dino",
+   "Netto",
+   "Stokrotka",
+   "Lewiatan",
+   "Orlen",
+   "BP",
+   "Shell",
+   "Circle K",
+   "Moya",
+   "Castorama",
+   "Leroy Merlin",
+   "OBI",
+   "Media Expert",
+   "RTV Euro AGD",
+   "Media Markt",
+   "Allegro",
+   "Rossmann",
+   "Hebe",
+   "Decathlon",
+   "Pepco",
+   "Action",
+   "Empik",
+   "IKEA",
+   "Apteka DOZ"
+  ],
+  "zapytania": [
+   [
+    "biedra",
+    "Biedronka"
+   ],
+   [
+    "zakupy w biedrze",
+    "Biedronka"
+   ],
+   [
+    "biedronce",
+    "Biedronka"
+   ],
+   [
+    "biedronka chleb",
+    "Biedronka"
+   ],
+   [
+    "bidronka",
+    "Biedronka"
+   ],
+   [
+    "lidlu",
+    "Lidl"
+   ],
+   [
+    "w lidlu mleko",
+    "Lidl"
+   ],
+   [
+    "lidel",
+    "Lidl"
+   ],
+   [
+    "żabce",
+    "Żabka"
+   ],
+   [
+    "zabka",
+    "Żabka"
+   ],
+   [
+    "żappka",
+    "Żabka"
+   ],
+   [
+    "kaufland zakupy",
+    "Kaufland"
+   ],
+   [
+    "kauflandzie",
+    "Kaufland"
+   ],
+   [
+    "auchanie",
+    "Auchan"
+   ],
+   [
+    "ołszan",
+    "Auchan"
+   ],
+   [
+    "carefour",
+    "Carrefour"
+   ],
+   [
+    "w dino",
+    "Dino"
+   ],
+   [
+    "netto",
+    "Netto"
+   ],
+   [
+    "stokrotce",
+    "Stokrotka"
+   ],
+   [
+    "orlenie",
+    "Orlen"
+   ],
+   [
+    "tankowanie na orlenie",
+    "Orlen"
+   ],
+   [
+    "orlen paliwo",
+    "Orlen"
+   ],
+   [
+    "olen",
+    "Orlen"
+   ],
+   [
+    "PKN Orlen",
+    "Orlen"
+   ],
+   [
+    "na bp",
+    "BP"
+   ],
+   [
+    "shellu",
+    "Shell"
+   ],
+   [
+    "szel",
+    "Shell"
+   ],
+   [
+    "circle k kawa",
+    "Circle K"
+   ],
+   [
+    "statoil",
+    "Circle K"
+   ],
+   [
+    "moyi",
+    "Moya"
+   ],
+   [
+    "castoramie",
+    "Castorama"
+   ],
+   [
+    "kastorama",
+    "Castorama"
+   ],
+   [
+    "leroy",
+    "Leroy Merlin"
+   ],
+   [
+    "leroju",
+    "Leroy Merlin"
+   ],
+   [
+    "obi farba",
+    "OBI"
+   ],
+   [
+    "mediaexpert",
+    "Media Expert"
+   ],
+   [
+    "media ekspert",
+    "Media Expert"
+   ],
+   [
+    "rtv euro",
+    "RTV Euro AGD"
+   ],
+   [
+    "euro rtv agd",
+    "RTV Euro AGD"
+   ],
+   [
+    "mediamarkt",
+    "Media Markt"
+   ],
+   [
+    "allegro zamówienie",
+    "Allegro"
+   ],
+   [
+    "alegro",
+    "Allegro"
+   ],
+   [
+    "rosman",
+    "Rossmann"
+   ],
+   [
+    "w rossmannie",
+    "Rossmann"
+   ],
+   [
+    "hebe kosmetyki",
+    "Hebe"
+   ],
+   [
+    "dekatlon",
+    "Decathlon"
+   ],
+   [
+    "pepco ubrania",
+    "Pepco"
+   ],
+   [
+    "akszyn",
+    "Action"
+   ],
+   [
+    "empiku książka",
+    "Empik"
+   ],
+   [
+    "ikei",
+    "IKEA"
+   ],
+   [
+    "apteka doz",
+    "Apteka DOZ"
+   ]
+  ]
+ },
+ "wyszukiwanie": {
+  "wpisy": [
+   "pizza margherita",
+   "kebab duży z baraniną",
+   "obiad w restauracji",
+   "burger i frytki",
+   "sushi na wynos",
+   "kawa w kawiarni",
+   "zapiekanka na dworcu",
+   "kolacja w pizzerii",
+   "zakupy spożywcze Biedronka",
+   "chleb i mleko Lidl",
+   "warzywa na targu",
+   "Żabka napój",
+   "tankowanie Orlen",
+   "diesel Shell",
+   "LPG",
+   "myjnia samochodowa",
+   "kurtka zimowa",
+   "spodnie robocze",
+   "buty sportowe",
+   "apteka ibuprom",
+   "wizyta u dentysty",
+   "okulary",
+   "kino bilety",
+   "basen karnet",
+   "Netflix abonament",
+   "koncert bilety",
+   "prąd rachunek",
+   "gaz rachunek",
+   "czynsz",
+   "internet abonament",
+   "antena DVB-T",
+   "kamera IP",
+   "rejestrator NVR",
+   "przewód koncentryczny",
+   "prezent dla mamy",
+   "kwiaty na urodziny",
+   "zabawka dla dziecka",
+   "bilet PKP",
+   "taxi Uber",
+   "parking w centrum",
+   "autostrada A4 opłata"
+  ],
+  "zapytania": [
+   [
+    "jedzenie na mieście",
+    [
+     "pizza margherita",
+     "kebab duży z baraniną",
+     "obiad w restauracji",
+     "burger i frytki",
+     "sushi na wynos",
+     "kawa w kawiarni",
+     "zapiekanka na dworcu",
+     "kolacja w pizzerii"
+    ]
+   ],
+   [
+    "spożywka do domu",
+    [
+     "zakupy spożywcze Biedronka",
+     "chleb i mleko Lidl",
+     "warzywa na targu",
+     "Żabka napój"
+    ]
+   ],
+   [
+    "koszty samochodu",
+    [
+     "tankowanie Orlen",
+     "diesel Shell",
+     "LPG",
+     "myjnia samochodowa",
+     "parking w centrum",
+     "autostrada A4 opłata"
+    ]
+   ],
+   [
+    "ciuchy",
+    [
+     "kurtka zimowa",
+     "spodnie robocze",
+     "buty sportowe"
+    ]
+   ],
+   [
+    "zdrowie i leczenie",
+    [
+     "apteka ibuprom",
+     "wizyta u dentysty",
+     "okulary"
+    ]
+   ],
+   [
+    "rozrywka i wolny czas",
+    [
+     "kino bilety",
+     "basen karnet",
+     "Netflix abonament",
+     "koncert bilety"
+    ]
+   ],
+   [
+    "rachunki za mieszkanie",
+    [
+     "prąd rachunek",
+     "gaz rachunek",
+     "czynsz",
+     "internet abonament"
+    ]
+   ],
+   [
+    "sprzęt do montażu anten i kamer",
+    [
+     "antena DVB-T",
+     "kamera IP",
+     "rejestrator NVR",
+     "przewód koncentryczny"
+    ]
+   ],
+   [
+    "prezenty",
+    [
+     "prezent dla mamy",
+     "kwiaty na urodziny",
+     "zabawka dla dziecka"
+    ]
+   ],
+   [
+    "dojazdy i transport",
+    [
+     "bilet PKP",
+     "taxi Uber",
+     "tankowanie Orlen",
+     "diesel Shell",
+     "parking w centrum",
+     "autostrada A4 opłata"
+    ]
+   ]
+  ]
+ },
+ "duplikaty": {
+  "pary_te_same": [
+   [
+    "Lidl zakupy",
+    "spożywcze lidl"
+   ],
+   [
+    "tankowanie Orlen",
+    "paliwo orlen"
+   ],
+   [
+    "apteka leki",
+    "leki z apteki"
+   ],
+   [
+    "obiad w restauracji",
+    "restauracja obiad"
+   ],
+   [
+    "Biedronka zakupy",
+    "zakupy biedra"
+   ],
+   [
+    "prąd za grudzień",
+    "rachunek za prąd"
+   ],
+   [
+    "ZUS składka",
+    "składka ZUS grudzień"
+   ],
+   [
+    "kebab",
+    "kebab na mieście"
+   ],
+   [
+    "Allegro kabel HDMI",
+    "kabel hdmi allegro"
+   ],
+   [
+    "fryzjer",
+    "strzyżenie u fryzjera"
+   ],
+   [
+    "internet abonament",
+    "opłata za internet"
+   ],
+   [
+    "kurtka zimowa",
+    "zimowa kurtka"
+   ]
+  ],
+  "pary_rozne": [
+   [
+    "Lidl zakupy",
+    "tankowanie Orlen"
+   ],
+   [
+    "apteka leki",
+    "kino bilety"
+   ],
+   [
+    "obiad w restauracji",
+    "rachunek za prąd"
+   ],
+   [
+    "Biedronka zakupy",
+    "kurtka zimowa"
+   ],
+   [
+    "ZUS składka",
+    "pizza"
+   ],
+   [
+    "kebab",
+    "kabel HDMI"
+   ],
+   [
+    "fryzjer",
+    "paliwo"
+   ],
+   [
+    "internet abonament",
+    "zakupy spożywcze"
+   ],
+   [
+    "antena DVB-T",
+    "kamera IP"
+   ],
+   [
+    "spodnie robocze",
+    "buty sportowe"
+   ],
+   [
+    "prąd rachunek",
+    "gaz rachunek"
+   ],
+   [
+    "Biedronka zakupy",
+    "Lidl zakupy"
+   ]
+  ]
+ }
+}

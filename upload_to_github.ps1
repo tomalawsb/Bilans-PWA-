@@ -1,105 +1,99 @@
-# upload_to_github.ps1
-# Portfel PRO / Bilans-PWA-
-# Skrypt bezpieczny: pobiera aktualne repo do katalogu tymczasowego, kopiuje paczke programu i wysyla zmiany.
+﻿# upload_to_github.ps1 – Portfel PRO / Bilans-PWA-
+# Pobiera aktualne repozytorium do katalogu tymczasowego w Środowiskach, kopiuje pliki programu i wysyła zmiany.
+# Uruchamiaj ręcznie, tylko gdy chcesz opublikować nową wersję.
+$ErrorActionPreference = 'Stop'
 
-$ErrorActionPreference = "Stop"
-
-$RepoUrl = "https://github.com/tomalawsb/Bilans-PWA-.git"
-$GitUserName = "Tomasz Wolak"
-$GitUserEmail = "wolak82@gmail.com"
-$DefaultCommitMessage = "Portfel PRO v1.2 160 - poprawki zatwierdzania wpisow"
+$RepoUrl = 'https://github.com/tomalawsb/Bilans-PWA-.git'
+$PagesUrl = 'https://tomalawsb.github.io/Bilans-PWA-/'
+# Autor commita ustawiany tylko dla tego repozytorium (B1: bez git config --global).
+$GitUserName = 'Tomasz Wolak'
+$GitUserEmail = 'wolak82@gmail.com'
 
 function Stop-WithMessage($Message) {
-    Write-Host ""
-    Write-Host "BLAD: $Message" -ForegroundColor Red
-    Write-Host ""
+    Write-Host ''
+    Write-Host "BŁĄD: $Message" -ForegroundColor Red
+    Write-Host ''
     Set-Location $ProjectPath -ErrorAction SilentlyContinue
     exit 1
 }
-
 function Info($Message) { Write-Host $Message -ForegroundColor Cyan }
 function Ok($Message) { Write-Host $Message -ForegroundColor Green }
 function Warn($Message) { Write-Host $Message -ForegroundColor Yellow }
 
-Write-Host "========================================"
-Write-Host " Wysylanie projektu na GitHub"
-Write-Host "========================================"
+Write-Host '========================================'
+Write-Host ' Wysyłanie projektu na GitHub'
+Write-Host '========================================'
 
 $ProjectPath = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
-$EnvRoot = if ($env:SRODOWISKA_ROOT) { $env:SRODOWISKA_ROOT } else { "D:\Users\Admin\Środowiska" }
-$TempRoot = Join-Path $EnvRoot "Bilans\temp\git_upload"
-$RepoWorkPath = Join-Path $TempRoot "repo"
+$EnvRoot = if ($env:SRODOWISKA_ROOT) { $env:SRODOWISKA_ROOT } else { 'D:\Users\Admin\Środowiska' }
+if ($EnvRoot -match '^[Cc]:') { Stop-WithMessage 'Katalog roboczy musi być poza dyskiem C:.' }
+$TempRoot = Join-Path $EnvRoot 'Bilans\temp\git_upload'
+$RepoWorkPath = Join-Path $TempRoot 'repo'
+
+# B8: wersja i parametr ?v= z version.json – bez ręcznych zmian w skrypcie.
+$VersionFile = Join-Path $ProjectPath 'version.json'
+if (!(Test-Path $VersionFile)) { Stop-WithMessage 'Brak version.json w folderze programu.' }
+$Release = Get-Content -LiteralPath $VersionFile -Raw -Encoding UTF8 | ConvertFrom-Json
+$CommitMessage = "Portfel PRO $($Release.version)"
+$PageAddress = "$PagesUrl" + "?v=$($Release.cache)"
 
 Info "Folder projektu: $ProjectPath"
 Info "Repozytorium: $RepoUrl"
+Info "Wersja: $($Release.version)"
 
-try { git --version | Out-Null } catch { Stop-WithMessage "Git nie jest zainstalowany albo nie jest dostepny w PATH." }
+try { git --version | Out-Null } catch { Stop-WithMessage 'Git nie jest zainstalowany albo nie jest dostępny w PATH.' }
+foreach ($required in @('index.html', 'src\app.js', 'src\config.js', 'service-worker.js')) {
+    if (!(Test-Path (Join-Path $ProjectPath $required))) { Stop-WithMessage "Brak $required w folderze programu. Nie wysyłam niepełnej paczki." }
+}
 
-if (!(Test-Path (Join-Path $ProjectPath "index.html"))) { Stop-WithMessage "Brak index.html w folderze programu. Uruchom skrypt z glownego folderu paczki." }
-if (!(Test-Path (Join-Path $ProjectPath "src\app.js"))) { Stop-WithMessage "Brak src\app.js w folderze programu. Nie wysylam niepelnej paczki." }
-if (!(Test-Path (Join-Path $ProjectPath "src\config.js"))) { Stop-WithMessage "Brak src\config.js w folderze programu. Nie wysylam, zeby nie usunac konfiguracji z repo." }
-
-Info "Ustawiam autora Git..."
-git config --global user.name "$GitUserName"
-git config --global user.email "$GitUserEmail"
-Ok "Autor Git: $GitUserName <$GitUserEmail>"
-
-Info "Czyszcze katalog tymczasowy..."
+Info 'Czyszczę katalog tymczasowy...'
 if (Test-Path $TempRoot) { Remove-Item $TempRoot -Recurse -Force }
 New-Item -ItemType Directory -Path $TempRoot | Out-Null
 
-Info "Pobieram aktualne repozytorium z GitHuba..."
+Info 'Pobieram aktualne repozytorium z GitHuba...'
 git clone $RepoUrl $RepoWorkPath
-if ($LASTEXITCODE -ne 0) { Stop-WithMessage "Nie udalo sie pobrac repozytorium." }
+if ($LASTEXITCODE -ne 0) { Stop-WithMessage 'Nie udało się pobrać repozytorium.' }
 
-Info "Kopiuje aktualna paczke programu do repozytorium..."
+Info 'Kopiuję pliki programu do repozytorium...'
 $RoboArgs = @(
     $ProjectPath,
     $RepoWorkPath,
-    "/MIR",
-    "/XD", ".git", ".github", "node_modules", "__pycache__",
-    "/XF", "*.pyc", ".DS_Store"
+    '/MIR',
+    '/XD', '.git', '.github', 'node_modules', '__pycache__', 'dist', 'build', 'logs', 'temp', 'cache',
+    '/XF', '*.pyc', '.DS_Store', '*.zip', '*.onnx', '*.wasm', '.env'
 )
 robocopy @RoboArgs | Out-Null
 $RoboCode = $LASTEXITCODE
-if ($RoboCode -gt 7) { Stop-WithMessage "Robocopy nie skopiowal poprawnie plikow. Kod: $RoboCode" }
+if ($RoboCode -gt 7) { Stop-WithMessage "Robocopy nie skopiował poprawnie plików. Kod: $RoboCode" }
 
 Set-Location $RepoWorkPath
-
 git config core.autocrlf false
-
+git config user.name "$GitUserName"
+git config user.email "$GitUserEmail"
 git branch -M main
 
-Info "Sprawdzam wymagane pliki po skopiowaniu..."
-if (!(Test-Path "index.html")) { Stop-WithMessage "Po kopiowaniu brakuje index.html." }
-if (!(Test-Path "src\app.js")) { Stop-WithMessage "Po kopiowaniu brakuje src\app.js." }
-if (!(Test-Path "src\config.js")) { Stop-WithMessage "Po kopiowaniu brakuje src\config.js." }
-
-Info "Dodaje pliki..."
+Info 'Dodaję pliki...'
 git add -A
-
 $Status = git status --porcelain
 if ([string]::IsNullOrWhiteSpace($Status)) {
-    Warn "Brak zmian do wyslania. Repozytorium jest juz aktualne."
+    Warn 'Brak zmian do wysłania. Repozytorium jest już aktualne.'
     Set-Location $ProjectPath
     exit 0
 }
 
-Info "Zmiany wykryte przez Git:"
+Info 'Zmiany wykryte przez Git:'
 git status --short
 
-$CommitMessage = $DefaultCommitMessage
-Info "Tworze commit: $CommitMessage"
+Info "Tworzę commit: $CommitMessage"
 git commit -m "$CommitMessage"
-if ($LASTEXITCODE -ne 0) { Stop-WithMessage "Nie udalo sie utworzyc commita." }
+if ($LASTEXITCODE -ne 0) { Stop-WithMessage 'Nie udało się utworzyć commita.' }
 
-Info "Wysylam na GitHub..."
+Info 'Wysyłam na GitHub...'
 git push origin main
-if ($LASTEXITCODE -ne 0) { Stop-WithMessage "Nie udalo sie wyslac projektu na GitHub. Sprawdz logowanie GitHub/Git Credential Manager." }
+if ($LASTEXITCODE -ne 0) { Stop-WithMessage 'Nie udało się wysłać projektu na GitHub. Sprawdź logowanie GitHub/Git Credential Manager.' }
 
 Set-Location $ProjectPath
-
-Write-Host "========================================"
-Ok "Gotowe. Projekt zostal wyslany na GitHub."
-Write-Host "Adres strony: https://tomalawsb.github.io/Bilans-PWA-/?v=160"
-Write-Host "========================================"
+Write-Host '========================================'
+Ok 'Gotowe. Projekt został wysłany na GitHub.'
+Write-Host "Adres strony: $PageAddress"
+Write-Host '========================================'

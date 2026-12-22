@@ -5,53 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f3ea">
   <meta name="description" content="Portfel PRO — lokalny rejestr przychodów, wydatków, raportów i kalendarza.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.dropboxapi.com https://content.dropboxapi.com https://nameday.abalin.net https://api.openai.com https://generativelanguage.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.dropboxapi.com https://content.dropboxapi.com https://nameday.abalin.net https://api.openai.com https://generativelanguage.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none';">
   <title>Portfel PRO</title>
-  <script>
-    const __manifestFile = new URLSearchParams(location.search).get('action') === 'voice'
-      ? 'manifest-voice.webmanifest'
-      : 'manifest.webmanifest';
-    document.write(`<link id="appManifest" rel="manifest" href="./${__manifestFile}?v=162-0112261627">`);
-  </script>
-  <link rel="icon" href="./icons/favicon.ico?v=162-0112261627" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=162-0112261627">
-  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=162-0112261627">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=162-0112261627">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=162-0112261627">
-  <script>
-    // Wygląd (motyw + rozmiar czcionki) ustawiany PRZED pierwszym renderowaniem,
-    // żeby strona nie przeskakiwała po wczytaniu skryptu aplikacji.
-    (function () {
-      var scales = { small: 0.9, normal: 1, large: 1.15, xlarge: 1.3 };
-      var size = 'normal';
-      try { size = localStorage.getItem('portfel-pro-font-size-v1') || 'normal'; } catch (_) {}
-      if (!scales[size]) size = 'normal';
-      var root = document.documentElement;
-      root.dataset.fontSize = size;
-      root.style.setProperty('--font-scale', String(scales[size]));
-    })();
-  </script>
-  <link rel="stylesheet" href="./src/styles.css?v=162-0112261627">
+  <link id="appManifest" rel="manifest" href="./manifest.webmanifest?v=3.0-2212261546">
+  <link rel="icon" href="./icons/favicon.ico?v=3.0-2212261546" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=3.0-2212261546">
+  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=3.0-2212261546">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=3.0-2212261546">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=3.0-2212261546">
+  <link rel="stylesheet" href="./src/styles.css?v=3.0-2212261546">
 </head>
 <body data-theme="classic">
-  <script>
-    try {
-      document.body.dataset.theme = localStorage.getItem('bilans-pwa-theme') || 'classic';
-    } catch (_) {}
-  </script>
+  <script src="./src/boot.js?v=3.0-2212261546"></script>
   <main class="app-shell">
     <header class="app-header">
       <div class="brand-block">
-        <img class="app-logo" src="./icons/logo-portfel-pro.png?v=162-0112261627" alt="Portfel PRO" width="46" height="46">
+        <img class="app-logo" src="./icons/logo-portfel-pro.png?v=3.0-2212261546" alt="Portfel PRO" width="46" height="46">
         <div>
-          <h1>Portfel PRO <span id="appVersionBadge" class="version-badge">162 v01.12.26.1627</span></h1>
+          <h1>Portfel PRO <span id="appVersionBadge" class="version-badge">3.0 v22.12.26.1546</span></h1>
           <p id="todayLabel">&nbsp;</p>
-          <script>
-            try {
-              var __d = new Date();
-              document.getElementById('todayLabel').textContent = 'Dzisiaj: ' + __d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }) + ' (' + __d.toLocaleDateString('pl-PL', { weekday: 'long' }) + ')';
-            } catch (_) {}
-          </script>
         </div>
       </div>
     </header>
@@ -59,7 +31,7 @@
     <nav class="app-tabs" id="appTabs" aria-label="Główne sekcje programu">
       <button class="tab-button active" type="button" data-tab="start" data-help="Bilans, szybkie rozpoznawanie wpisów i najważniejszy raport."><span class="tab-icon" aria-hidden="true">💰</span><span class="tab-label">Bilans</span></button>
       <button class="tab-button" type="button" data-tab="history" data-help="Lista wszystkich wpisów, filtrowanie, edycja, usuwanie i reset programu."><span class="tab-icon" aria-hidden="true">📜</span><span class="tab-label">Historia</span></button>
-      <button class="tab-button" type="button" data-tab="reports" data-help="Raport kategorii, portfel gotówkowy i inteligentne wnioski dla wybranego miesiąca."><span class="tab-icon" aria-hidden="true">📊</span><span class="tab-label">Raporty</span></button>
+      <button class="tab-button" type="button" data-tab="reports" data-help="Jeden wybrany okres (miesiąc albo rok): podsumowanie z porównaniem, portfel gotówkowy, kategorie, grupy i wnioski."><span class="tab-icon" aria-hidden="true">📊</span><span class="tab-label">Raporty</span></button>
       <button class="tab-button" type="button" data-tab="calendar" data-help="Widok miesięczny i roczny. Wpisy można przenosić między dniami."><span class="tab-icon" aria-hidden="true">📅</span><span class="tab-label">Kalendarz</span></button>
       <button id="moreMenuButton" class="tab-button more-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu" data-help="Magazyn, kopie, kategorie i raport, ustawienia oraz pomoc."><span class="tab-icon" aria-hidden="true">☰</span><span class="tab-label">Więcej</span></button>
       <div id="moreMenu" class="more-menu" role="menu" aria-label="Więcej sekcji">
@@ -106,6 +78,7 @@
         </div>
         <button id="voiceRecordButton" class="voice-record-button" type="button" aria-pressed="false" data-help="Uruchamia rozpoznawanie mowy. Na telefonie może wymagać zgody na mikrofon.">🎙️</button>
         <strong id="voiceStatus" class="voice-status">Kliknij mikrofon i mów</strong>
+        <label for="voiceText" class="sr-only">Rozpoznany tekst do sprawdzenia</label>
         <textarea id="voiceText" class="voice-text" rows="4" placeholder="Tu pojawi się rozpoznany tekst"></textarea>
         <div class="voice-actions">
           <button id="voiceStopButton" class="secondary" type="button" disabled>Stop</button>
@@ -118,67 +91,86 @@
     </section>
 
     <section class="tab-page active" data-tab-page="start">
-      <section class="summary-grid dashboard-summary-grid" aria-label="Najważniejsze podsumowanie">
-        <article class="summary-card wallet-start-card">
-          <span>Stan portfela</span>
-          <strong id="startWalletBalance">0,00 zł</strong>
-          <small id="startWalletDetails">Bieżący miesiąc · gotówka</small>
-        </article>
-        <article class="summary-card">
-          <span>Dzisiaj</span>
-          <strong id="todayBalance">0,00 zł</strong>
-          <small id="todayDetails">Przychody 0,00 zł · Wydatki 0,00 zł</small>
-        </article>
-        <article class="summary-card primary-summary">
-          <span>Ten miesiąc</span>
-          <strong id="monthBalance">0,00 zł</strong>
-          <small id="monthDetails">Przychody 0,00 zł · Wydatki 0,00 zł</small>
-        </article>
-        <article class="summary-card payout-summary-card">
-          <span>Wypłata</span>
-          <strong id="allBalance">0,00 zł</strong>
-          <small id="allDetails">Bieżący miesiąc · przychody firmowe minus koszty firmowe</small>
-        </article>
+      <section class="start-tiles" aria-label="Najważniejsze podsumowanie">
+        <div class="start-tiles-row start-tiles-main">
+          <article class="summary-card wallet-start-card" data-jump-tab="reports" role="button" tabindex="0" data-help="Gotówka w portfelu – stan ciągły. Kliknij, aby przejść do Raportów i ustawić stan.">
+            <span>W portfelu teraz</span>
+            <strong id="startWalletBalance">0,00 zł</strong>
+            <small id="startWalletDetails">Ciągły · gotówka</small>
+          </article>
+          <article class="summary-card primary-summary month-start-card">
+            <span>Ten miesiąc (bilans)</span>
+            <strong id="monthBalance">0,00 zł</strong>
+            <small id="monthDetails">bieżący miesiąc</small>
+          </article>
+        </div>
+        <div class="start-tiles-row start-tiles-small">
+          <article class="summary-card payout-summary-card">
+            <span>Wynik firmy / wypłata</span>
+            <strong id="allBalance">0,00 zł</strong>
+            <small id="allDetails">na czysto</small>
+          </article>
+          <article class="summary-card">
+            <span>Przychody</span>
+            <strong id="startIncome">0,00 zł</strong>
+            <small>w tym miesiącu</small>
+          </article>
+          <article class="summary-card">
+            <span>Wydatki</span>
+            <strong id="startExpense">0,00 zł</strong>
+            <small>w tym miesiącu</small>
+          </article>
+        </div>
       </section>
 
       <section class="panel quick-parser-panel main-task-panel">
         <div class="panel-title-row">
           <div>
-            <h2>Paragon / szybkie AI</h2>
-            <p>Wpisz, wklej albo podyktuj tekst. Program przygotuje wpis do bilansu, a Ty sprawdzisz go przed zapisem.</p>
+            <h2>Nowy wpis</h2>
+            <p>Powiedz albo wpisz, co kupiłeś. Kilka zakupów oddziel przecinkiem.</p>
           </div>
         </div>
         <label>
-          Tekst do rozpoznania
+          <span class="sr-only">Tekst do rozpoznania</span>
           <textarea id="quickText" data-help="Wpisz albo podyktuj tekst, np. „Dino 13,50 zł karta” lub „zarobek 100 zł ustawienie anteny”." rows="3" placeholder="np. Dino 13,50 zł karta" aria-describedby="quickTextHelp"></textarea>
         </label>
-        <p id="e5QuickStatus" class="field-help" role="status"></p>
-        <button id="e5RetryButton" type="button" class="ghost">Ponów podpowiedzi E5</button>
-        <small id="quickTextHelp" class="field-help">Inne przykłady: „zarobek 100 zł ustawienie anteny gotówka”, „firmowe 2 routery po 150 zł przelew”, „prywatnie paliwo 200 zł blik”. Słowa <b>karta / gotówka / BLIK / przelew / z konta</b> oraz <b>firmowe / domowe / prywatnie</b> zawsze mają pierwszeństwo.</small>
+        <p id="embedQuickStatus" class="field-help model-status" role="status" hidden></p>
+        <button id="embedRetryButton" type="button" class="ghost" hidden>Ponów podpowiedzi modelu</button>
+        <details class="how-to-dictate"><summary>Jak dyktować?</summary>
+          <p id="quickTextHelp">Przykłady: „zarobek 100 zł ustawienie anteny gotówka”, „firmowe 2 routery po 150 zł przelew”, „prywatnie paliwo 200 zł blik”.</p>
+          <p>Kilka zakupów oddziel przecinkiem. Słowa <b>karta / gotówka / BLIK / przelew</b> oraz <b>firmowe / domowe / prywatnie</b> możesz powiedzieć w dowolnym miejscu zakupu. Bez słowa o płatności wpis idzie jako <b>gotówka</b>. Kwota, którą zapłaciłeś, jest sumą wpisu — cenę za sztukę albo za kilo program wyliczy sam.</p>
+        </details>
         <div class="form-actions parser-actions">
+          <button id="startDictateButton" class="secondary" type="button" data-help="Otwiera dyktowanie głosem. Podyktowany tekst trafi do rozpoznania.">🎤 Dyktuj</button>
           <button id="parseButton" type="button" data-help="Analizuje wpisany tekst i przygotowuje pozycje do zapisania. Niczego jeszcze nie zapisuje.">Rozpoznaj</button>
-          <button id="addParsedButton" class="secondary" type="button" disabled data-help="Zapisuje rozpoznane pozycje do historii, raportów i kalendarza.">Zapisz wpisy</button>
         </div>
         <div id="parsePreview" class="parse-preview"><div class="empty-state">Brak rozpoznanych pozycji.</div></div>
-        <div id="parseBottomActions" class="form-actions parser-bottom-actions hidden">
-          <button id="addParsedBottomButton" class="secondary" type="button" disabled data-help="Zapisuje rozpoznane pozycje po sprawdzeniu propozycji, bez wracania do góry formularza.">Zapisz wpisy</button>
+        <div id="parseBottomActions" class="parse-floating-bar hidden" role="region" aria-label="Zatwierdzanie rozpoznanych pozycji">
+          <span id="parseFloatingSummary" class="parse-floating-summary" aria-live="polite"></span>
+          <button id="addParsedBottomButton" type="button" disabled>Zatwierdź wszystkie</button>
         </div>
       </section>
 
-      <section class="start-grid">
-        <article class="panel report-panel start-report-card emphasis-panel">
-          <h2>Raport główny</h2>
-          <p>Bieżący miesiąc. Widoczność ustawisz w sekcji Więcej → Kategorie i raport. Kolejność zmienisz przeciąganiem: na telefonie i tablecie przytrzymaj dłużej kafelek, a na komputerze złap myszką uchwyt ⠿.</p>
-          <div id="mainReport" class="category-report main-report"></div>
-        </article>
+      <section class="panel recent-panel" aria-labelledby="recentEntriesTitle">
+        <div class="recent-head">
+          <h2 id="recentEntriesTitle">Ostatnie 3 wpisy</h2>
+          <button class="link-button" type="button" data-jump-tab="history">Cała historia ›</button>
+        </div>
+        <div id="recentEntries" class="recent-list"><div class="empty-state small-empty">Brak wpisów.</div></div>
       </section>
+
+      <details class="panel start-main-report">
+        <summary>Raport główny (kafelki do ustawienia)</summary>
+        <p>Bieżący miesiąc. Widoczność ustawisz w sekcji Więcej → Kategorie i raport. Kolejność zmienisz przeciąganiem: na telefonie i tablecie przytrzymaj dłużej kafelek, a na komputerze złap myszką uchwyt ⠿.</p>
+        <div id="mainReport" class="category-report main-report"></div>
+      </details>
     </section>
 
     <dialog id="entryEditDialog" class="entry-edit-dialog" aria-labelledby="formTitle">
       <div class="dialog-title-row">
         <div>
           <h2 id="formTitle">Edytuj wpis</h2>
-          <p>Zmiany dotyczą wyłącznie wybranego wpisu z historii.</p>
+          <p id="entryFormHint">Zmiany dotyczą wyłącznie wybranego wpisu z historii.</p>
         </div>
         <button id="cancelEditButton" class="ghost" type="button" aria-label="Zamknij edycję">Zamknij</button>
       </div>
@@ -217,8 +209,8 @@
         <label>
           Płatność
           <select id="paymentMethod" name="paymentMethod" required>
-            <option value="nieokreślona">Nieokreślona</option>
             <option value="gotówka">Gotówka</option>
+            <option value="nieokreślona">Nieokreślona</option>
             <option value="karta">Karta</option>
             <option value="bank">Bank</option>
             <option value="blik">BLIK</option>
@@ -229,6 +221,12 @@
           Tagi
           <input id="tags" name="tags" type="text">
         </label>
+        <label>
+          Sklep
+          <input id="entryStore" name="store" type="text" list="entryStoreOptions" autocomplete="off" placeholder="np. Biedronka">
+          <datalist id="entryStoreOptions"></datalist>
+        </label>
+        <div id="entryFormSuggestions" class="form-suggestions wide" role="status" hidden></div>
         <label class="wide">
           Tekst źródłowy
           <textarea id="originalText" name="originalText" rows="3"></textarea>
@@ -248,6 +246,8 @@
             <p id="entriesCounter">Brak wpisów.</p>
           </div>
           <div class="button-row">
+            <button id="addManualEntryButton" type="button" data-help="Otwiera formularz ręcznego dodania wpisu z podpowiedziami kategorii i sklepu oraz sprawdzaniem duplikatów.">＋ Dodaj ręcznie</button>
+            <button id="findDuplicatesButton" class="secondary" type="button" data-help="Szuka par wpisów o tej samej lub prawie tej samej kwocie, bliskiej dacie i podobnym opisie. Niczego nie usuwa bez Twojej decyzji.">Znajdź duplikaty</button>
             <button id="clearAllButton" class="danger-outline" type="button" data-help="Usuwa wszystkie wpisy finansowe. Nie usuwa ustawień programu ani połączenia z Dropboxem.">Usuń wpisy</button>
             <button id="factoryResetButton" class="danger-outline" type="button" data-help="Pełny reset: usuwa wpisy, ustawienia, połączenie z Dropboxem, cache i lokalną bazę aplikacji.">↺ Ustawienia fabryczne</button>
           </div>
@@ -258,6 +258,8 @@
             Szukaj
             <input id="searchQuery" type="search" data-help="Filtruje historię po opisie, tagach, kategorii lub tekście źródłowym." placeholder="np. hotdog, kamera, paliwo, firma, domowe">
           </label>
+          <label class="wide semantic-toggle"><input id="semanticSearch" type="checkbox"> Szukaj po znaczeniu (np. „jedzenie na mieście” znajdzie pizzę i kebab)</label>
+          <p id="semanticStatus" class="field-help wide" role="status" hidden></p>
           <label>
             Od
             <input id="filterFrom" type="date">
@@ -312,6 +314,8 @@
           </div>
         </form>
 
+        <section id="duplicatesPanel" class="duplicates-panel" aria-label="Możliwe duplikaty" hidden></section>
+
         <div class="table-wrap">
           <table class="entries-table">
             <thead>
@@ -336,52 +340,99 @@
     </section>
 
     <section class="tab-page" data-tab-page="reports">
-      <section class="report-layout">
-        <article class="panel report-panel report-period-panel">
-          <div class="panel-title-row">
-            <div>
-              <h2>Miesiąc raportów</h2>
-              <p>Raport kategorii obejmuje wyłącznie wskazany miesiąc.</p>
-            </div>
-            <label class="report-month-control">
-              Wybierz miesiąc
-              <input id="reportMonth" type="month">
-            </label>
+      <section class="report-layout report-layout-v3" id="reportsRoot">
+        <div class="report-period-bar" role="group" aria-label="Okres raportów">
+          <div class="report-period-nav">
+            <button class="report-arrow" type="button" data-report-shift="-1" aria-label="Poprzedni okres">‹</button>
+            <strong id="reportPeriodLabel" class="report-period-label" aria-live="polite">—</strong>
+            <button class="report-arrow" type="button" data-report-shift="1" aria-label="Następny okres">›</button>
           </div>
+          <div class="report-seg" role="group" aria-label="Rodzaj okresu">
+            <button type="button" data-report-mode="month" aria-pressed="true">Miesiąc</button>
+            <button type="button" data-report-mode="year" aria-pressed="false">Rok</button>
+          </div>
+          <input id="reportMonth" type="month" hidden aria-hidden="true" tabindex="-1">
+        </div>
+
+        <article class="panel report-panel">
+          <div class="report-head"><h2>Podsumowanie okresu</h2><span id="reportSummaryLabel" class="report-head-note"></span></div>
+          <div id="reportSummary"></div>
         </article>
+
         <article class="panel report-panel wallet-panel">
-          <h2>Portfel gotówkowy</h2>
-          <p>Stan jest ciągły między miesiącami. Od ustawionej wartości początkowej program dodaje późniejsze przychody gotówką, odejmuje wydatki gotówką oraz uwzględnia ręczne korekty.</p>
-          <div class="wallet-controls">
-            <label>
-              Stan początkowy portfela
-              <input id="walletInitialBalance" type="text" inputmode="decimal" placeholder="np. 500">
-            </label>
-            <label>
-              Dodaj albo odejmij
-              <input id="walletAdjustment" type="text" inputmode="decimal" placeholder="np. 150 albo -25">
-            </label>
-            <button id="walletSaveButton" class="secondary" type="button">Zapisz portfel</button>
+          <div class="report-head"><h2>Portfel gotówkowy</h2></div>
+          <div id="walletReport" class="wallet-report"></div>
+          <div class="wallet-buttons">
+            <button id="walletSetButton" type="button" data-help="Wpisz, ile masz teraz w portfelu. Program wyliczy różnicę i zapisze ją jako korektę (z historią i możliwością cofnięcia).">Ustaw stan</button>
+            <button id="walletMoveButton" class="secondary" type="button" data-help="Wypłata z bankomatu (portfel +) albo wpłata do banku (portfel −). Nie liczy się do przychodów ani wydatków.">Bankomat / Bank</button>
           </div>
-          <div id="walletReport" class="category-report"></div>
         </article>
+
         <article class="panel report-panel">
-          <h2>Raport główny</h2>
-          <p>Ten sam raport jest widoczny także na ekranie Start.</p>
-          <div class="category-report mirror-info">Raport główny znajduje się na ekranie Start, żeby był pod ręką po każdym dodaniu wpisu.</div>
+          <div class="report-head"><h2>Kategorie</h2><span id="categoryReportLabel" class="report-head-note"></span></div>
+          <div class="report-seg report-scope-seg" role="group" aria-label="Zakres kategorii">
+            <button type="button" data-report-scope="all" aria-pressed="true">Wszystko</button>
+            <button type="button" data-report-scope="firm" aria-pressed="false">Firmowe</button>
+            <button type="button" data-report-scope="home" aria-pressed="false">Domowe</button>
+          </div>
+          <div id="categoryReport" class="category-report report-categories"></div>
         </article>
+
         <article class="panel report-panel">
-          <h2>Raport kategorii</h2>
-          <p>Podsumowanie kategorii wyłącznie dla miesiąca wybranego powyżej.</p>
-          <div id="categoryReport" class="category-report"></div>
+          <div class="report-head"><h2>Grupy — największe tematy i usługi</h2><span id="groupReportLabel" class="report-head-note"></span></div>
+          <div id="groupReport" class="report-groups"></div>
         </article>
+
         <article class="panel report-panel">
-          <h2>Inteligentne wnioski</h2>
-          <p>Automatyczne podsumowanie zawsze z bieżącego miesiąca, niezależnie od filtrów w historii.</p>
-          <div id="smartReport" class="category-report"></div>
+          <div class="report-head"><h2 id="smartReportTitle">Wnioski</h2></div>
+          <div id="smartReport" class="category-report report-insights"></div>
         </article>
+
+        <section id="tidyOtherPanel" class="panel tidy-panel" aria-label="Uporządkuj Inne" hidden></section>
       </section>
     </section>
+
+    <dialog id="walletSetDialog" class="app-dialog wallet-dialog" aria-labelledby="walletSetTitle">
+      <form method="dialog" class="wallet-dialog-form">
+        <h2 id="walletSetTitle">Ustaw stan portfela</h2>
+        <p id="walletSetInfo" class="field-help"></p>
+        <label>Teraz mam w portfelu (zł)
+          <input id="walletTargetInput" type="text" inputmode="decimal" autocomplete="off" required placeholder="np. 1840">
+        </label>
+        <label>Data
+          <input id="walletTargetDate" type="date" required>
+        </label>
+        <div class="form-actions">
+          <button id="walletSetConfirm" type="submit" value="ok">Zapisz stan</button>
+          <button type="submit" value="cancel" class="ghost" formnovalidate>Anuluj</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="walletMoveDialog" class="app-dialog wallet-dialog" aria-labelledby="walletMoveTitle">
+      <form method="dialog" class="wallet-dialog-form">
+        <h2 id="walletMoveTitle">Bankomat / Bank</h2>
+        <fieldset class="wallet-move-kind">
+          <legend>Rodzaj ruchu gotówki</legend>
+          <label><input type="radio" name="walletMoveKind" value="wyplata" checked> Wypłata z bankomatu (portfel +)</label>
+          <label><input type="radio" name="walletMoveKind" value="wplata"> Wpłata do banku (portfel −)</label>
+        </fieldset>
+        <label>Kwota (zł)
+          <input id="walletMoveAmount" type="text" inputmode="decimal" autocomplete="off" required placeholder="np. 500">
+        </label>
+        <label>Data
+          <input id="walletMoveDate" type="date" required>
+        </label>
+        <label>Notatka (opcjonalnie)
+          <input id="walletMoveNote" type="text" maxlength="120" autocomplete="off" placeholder="np. bankomat PKO">
+        </label>
+        <p class="field-help">Ruch zmienia tylko stan portfela – nie jest przychodem ani wydatkiem.</p>
+        <div class="form-actions">
+          <button id="walletMoveConfirm" type="submit" value="ok">Zapisz ruch</button>
+          <button type="submit" value="cancel" class="ghost" formnovalidate>Anuluj</button>
+        </div>
+      </form>
+    </dialog>
 
     <section class="tab-page" data-tab-page="calendar">
       <section class="panel calendar-panel">
@@ -617,7 +668,7 @@
         <div class="panel-title-row">
           <div>
             <h2>Pomoc i instrukcja obsługi</h2>
-            <p>Krótka instrukcja dla Portfel PRO 162 v01.12.26.1627.</p>
+            <p>Krótka instrukcja dla Portfel PRO 3.0 v22.12.26.1546.</p>
           </div>
         </div>
 
@@ -639,7 +690,7 @@
               <li>Wejdź w zakładkę <strong>Bilans</strong>.</li>
               <li>Wpisz albo podyktuj tekst, np. <em>„zarobek 100 zł ustawienie anteny”</em>.</li>
               <li>Kliknij <strong>Rozpoznaj</strong>.</li>
-              <li>Sprawdź podgląd. W razie potrzeby popraw kwotę, opis, kategorię lub typ.</li>
+              <li>Sprawdź podgląd. W razie potrzeby popraw kwotę, opis, kategorię lub typ. Gdy nie podasz sposobu płatności, program przyjmie <strong>gotówkę</strong> (w podglądzie „Gotówka (domyślnie)”); słowa karta, BLIK, przelew, z konta albo bank zawsze wygrywają.</li>
               <li>Kliknij <strong>Zapisz wpisy</strong>.</li>
             </ol>
             <p>Program zapisze wpis w historii, raportach i kalendarzu.</p>
@@ -657,16 +708,31 @@
           </article>
 
           <article class="help-card">
-            <h3>3a. Podpowiedzi E5 na telefonie</h3>
-            <p>Pełny model E5 może działać także na telefonie, bez internetu i bez wysyłania opisów.</p>
+            <h3>3a. Model znaczeniowy EmbeddingGemma 2</h3>
+            <p>Model porównuje znaczenie opisów — także na telefonie, bez internetu i bez wysyłania opisów. Bez modelu te same funkcje działają w prostszej, tekstowej wersji.</p>
             <ol>
-              <li>Połącz telefon z Wi-Fi i otwórz <strong>Więcej → Ustawienia → Lokalne podpowiedzi E5</strong>.</li>
-              <li>Kliknij <strong>Pobierz model (1,16 GB)</strong>. Pasek pokazuje postęp; <strong>Anuluj pobieranie</strong> zatrzymuje je, a <strong>Wznów pobieranie</strong> dokańcza bez pobierania gotowych części.</li>
-              <li>Po pobraniu kliknij <strong>Wczytaj i sprawdź model</strong>. Pierwsze wczytanie trwa od kilkunastu sekund do kilku minut.</li>
-              <li>Rozpoznaj tekst — pod podglądem pojawi się podpowiedź kategorii lub rodzaju. Zastosujesz ją przyciskiem, płatności model nie zmienia.</li>
-              <li>Gdy telefonowi zabraknie pamięci RAM, zobaczysz komunikat, a program zostanie przy zwykłym parserze.</li>
-              <li><strong>Usuń model z urządzenia</strong> zwalnia ok. 1,16 GB i nie dotyka wpisów.</li>
+              <li>Połącz telefon z Wi-Fi i otwórz <strong>Więcej → Ustawienia → Model znaczeniowy</strong>. Program sam wybierze precyzję: FP32 (1,15 GB) przy 8 GB RAM, inaczej FP16 (603 MB).</li>
+              <li>Kliknij <strong>Pobierz model</strong>. <strong>Anuluj pobieranie</strong> zatrzymuje je, a <strong>Wznów pobieranie</strong> dokańcza bez pobierania gotowych części. Potem <strong>Wczytaj i sprawdź model</strong>.</li>
+              <li><strong>Sklep i magazyn:</strong> w podglądzie rozpoznanego wpisu kafelki „Sklep” i „Magazyn” pokazują propozycję (np. „biedra” → Biedronka). Zaakceptuj ją albo zmień — zapamiętane wybory program podpowie następnym razem.</li>
+              <li><strong>Wyszukiwanie po znaczeniu:</strong> w Historii zaznacz „Szukaj po znaczeniu” — „jedzenie na mieście” znajdzie pizzę i kebab. Wyniki są posortowane od najlepiej pasujących; pozostałe filtry działają jak zwykle.</li>
+              <li><strong>Duplikaty:</strong> przed zapisem program ostrzeże o podobnym wpisie (ta sama kwota, bliska data, podobny opis). W Historii przycisk <strong>Znajdź duplikaty</strong> pokazuje pary do scalenia, usunięcia albo pominięcia. Nic nie jest usuwane bez Twojej decyzji.</li>
+              <li>Gdy telefonowi zabraknie pamięci RAM, zobaczysz komunikat (z propozycją wariantu FP16), a program zostanie przy parserze.</li>
+              <li><strong>Usuń model z urządzenia</strong> zwalnia miejsce i nie dotyka wpisów. Jeśli został stary model E5 z wcześniejszych wersji, w tym samym miejscu jest przycisk <strong>Usuń stary model E5</strong>.</li>
             </ol>
+          </article>
+
+          <article class="help-card">
+            <h3>3b. Start, Raporty i portfel gotówkowy</h3>
+            <ul>
+              <li><strong>Start</strong>: u góry „W portfelu teraz” i „Ten miesiąc (bilans)”, niżej wynik firmy, przychody i wydatki, potem szybkie dodawanie z dyktowaniem i 3 ostatnie wpisy.</li>
+              <li><strong>Raporty</strong>: jeden wybór okresu dla całej zakładki — strzałki ‹ › i przełącznik Miesiąc / Rok. Podsumowanie pokazuje zmianę w procentach względem poprzedniego okresu.</li>
+              <li><strong>Kategorie</strong>: filtr Wszystko / Firmowe / Domowe, wydatki i przychody osobno od największych. Kliknięcie kategorii otwiera Historię z tym filtrem.</li>
+              <li><strong>Grupy</strong> liczą się na bieżąco z reguł w bazie tagów; wpis bez pasującej reguły trafia do grupy swojej kategorii, a podobne opisy są łączone.</li>
+              <li><strong>Ustaw stan</strong>: wpisz, ile masz teraz w portfelu, i datę. Program zapisze różnicę jako korektę w historii — możesz ją cofnąć.</li>
+              <li><strong>Bankomat / Bank</strong>: wypłata z bankomatu dodaje gotówkę, wpłata do banku ją odejmuje. Te ruchy nie są przychodem ani wydatkiem.</li>
+              <li><strong>Uporządkuj „Inne”</strong> (we Wnioskach): łączy podobne wpisy z kategorii „Inne” i podpowiada kategorię na podstawie podobnych wpisów z historii.</li>
+              <li><strong>Ręczne dodanie</strong>: Historia → „＋ Dodaj ręcznie”. Formularz podpowiada kategorię, sklep, tagi i grupę jako przyciski do kliknięcia i ostrzega przed duplikatem.</li>
+            </ul>
           </article>
 
           <article class="help-card">
@@ -732,7 +798,7 @@
             <ol>
               <li>W sekcji <strong>Więcej → Ustawienia</strong> kliknij <strong>Odśwież program</strong>.</li>
               <li>Odśwież stronę w przeglądarce.</li>
-              <li>Jeżeli dalej widzisz starą wersję, otwórz adres z dopiskiem <code>?v=162-0112261627</code>.</li>
+              <li>Jeżeli dalej widzisz starą wersję, otwórz adres z dopiskiem <code>?v=3.0-2212261546</code>.</li>
             </ol>
           </article>
         </div>
@@ -807,6 +873,11 @@
             <button type="reset" class="secondary">Wyczyść</button>
           </div>
         </form>
+        <label class="tag-rules-search">
+          Szukaj w bazie (także po znaczeniu)
+          <input id="tagRulesSearch" type="search" autocomplete="off" placeholder="np. kamery, telewizor, paliwo">
+        </label>
+        <p id="tagRulesSearchStatus" class="field-help" role="status"></p>
         <div id="tagRulesList" class="tag-rules-list"></div>
       </section>
 
@@ -876,33 +947,74 @@
         </div>
       </section>
 
-      <section class="panel e5-settings-panel">
-        <h2>Lokalne podpowiedzi E5</h2>
-        <label><input id="e5Enabled" type="checkbox"> Podpowiadaj kategorię i rodzaj na podstawie zatwierdzonych wpisów</label>
-        <p>Podpowiedzi stosujesz samodzielnie w podglądzie. Model nie ustala płatności, kwot ani dat, a jawne słowa (firmowe / domowe / prywatnie, karta / gotówka / BLIK) zawsze mają pierwszeństwo. Korzysta z maksymalnie 200 przykładów z korekt i wczytanych lat historii.</p>
-        <p id="e5Status" class="settings-status" role="status"></p>
-        <p>Na komputerze uruchom program przez URUCHOM.cmd — działa wtedy lokalna usługa E5. Na telefonie i w wersji internetowej (GitHub Pages) możesz pobrać ten sam pełny model do pamięci przeglądarki. W obu przypadkach opisy wpisów nie są nigdzie wysyłane; ustawienia zewnętrznego AI są niezależne.</p>
-        <div id="e5BrowserModel" class="e5-browser-model">
-          <h3>Pełny model E5 na tym urządzeniu (telefon, tablet, przeglądarka)</h3>
-          <p><strong>multilingual-e5-base FP32</strong> — pełny model, bez kwantyzacji i bez automatycznej zamiany na mniejszy. Do pobrania ok. <strong>1,16 GB</strong> (model 1,11 GB, słownik 17 MB, środowisko ONNX 29 MB). Pobieranie zaczyna się dopiero po kliknięciu; zalecane Wi-Fi. Po pobraniu działa bez internetu.</p>
-          <p>Wymagania: ok. 1,2 GB wolnego miejsca oraz ok. 3 GB wolnej pamięci RAM podczas wczytywania (zalecany telefon z 6 GB RAM lub więcej). Gdy pamięci zabraknie, aplikacja pokaże komunikat i zostanie przy zwykłym parserze.</p>
-          <p id="e5IosNote" class="field-help" hidden>iPhone/iPad: Safari ogranicza pamięć jednej karty, więc wczytanie pełnego modelu może się nie udać lub przeładować stronę — aplikacja to wykryje i wróci do parsera. Zainstaluj aplikację na ekranie początkowym, aby iOS nie usuwał pobranych plików po kilku dniach nieużywania.</p>
-          <progress id="e5ModelProgress" max="100" value="0" hidden></progress>
-          <p id="e5ModelStatus" class="settings-status" role="status" aria-live="polite"></p>
+      <section class="panel privacy-settings-panel" aria-labelledby="privacyHeading">
+        <h2 id="privacyHeading">Prywatność – co wychodzi poza urządzenie</h2>
+        <p>Domyślnie wszystkie dane zostają na tym urządzeniu. Każdą usługę zewnętrzną włączasz osobno.</p>
+        <label class="check-row"><input id="privacyExternalAi" type="checkbox" aria-describedby="privacyExternalAiHelp"> Używaj zewnętrznego AI przy „Rozpoznaj”</label>
+        <small id="privacyExternalAiHelp" class="field-help">Po włączeniu tekst wpisu (opis, kwota, kontrahent) jest wysyłany do wybranego dostawcy (Google Gemini albo OpenAI). Wyłączone: działa tylko parser lokalny i lokalny model znaczeniowy.</small>
+        <label class="check-row"><input id="privacyAiSessionOnly" type="checkbox" aria-describedby="privacyAiSessionHelp"> Klucz AI tylko na czas sesji</label>
+        <small id="privacyAiSessionHelp" class="field-help">Klucz nie jest zapisywany na stałe i znika po zamknięciu aplikacji.</small>
+        <label class="check-row"><input id="privacyOnlineNamedays" type="checkbox" aria-describedby="privacyNamedaysHelp"> Pobieraj imieniny z internetu</label>
+        <small id="privacyNamedaysHelp" class="field-help">Wyłączone: imieniny z wbudowanego kalendarza. Włączone: zapytanie do nameday.abalin.net przy starcie.</small>
+        <label class="check-row"><input id="privacyEncryptDropbox" type="checkbox" aria-describedby="privacyEncryptHelp"> Szyfruj kopie w Dropbox hasłem</label>
+        <small id="privacyEncryptHelp" class="field-help">AES-GCM 256 z kluczem z hasła (PBKDF2). Hasło nie jest zapisywane – program zapyta o nie raz na sesję. Bez hasła kopii nie da się odczytać. Wszystkie urządzenia muszą używać tego samego hasła.</small>
+        <p class="field-help">Dyktowanie: rozpoznawanie mowy w Chrome i Edge przetwarza dźwięk na serwerach Google/Microsoft. Jeśli tego nie chcesz, wpisuj tekst ręcznie.</p>
+        <p id="privacyStatus" class="settings-status" role="status"></p>
+        <div class="form-actions">
+          <button id="forgetSecretsButton" class="ghost" type="button">Wyloguj Dropbox i usuń klucz AI</button>
+        </div>
+      </section>
+
+      <section class="panel diagnostics-panel" aria-labelledby="diagnosticsHeading">
+        <h2 id="diagnosticsHeading">Diagnostyka</h2>
+        <p id="diagnosticsInfo" class="settings-status" role="status"></p>
+        <pre id="diagnosticsLog" class="diagnostics-log" tabindex="0" aria-label="Dziennik błędów"></pre>
+        <div class="form-actions">
+          <button id="diagnosticsRefreshButton" class="secondary" type="button">Odśwież</button>
+          <button id="diagnosticsCopyButton" class="secondary" type="button">Kopiuj raport</button>
+          <button id="diagnosticsClearButton" class="ghost" type="button">Wyczyść dziennik</button>
+        </div>
+      </section>
+
+      <section class="panel embed-settings-panel">
+        <h2>Model znaczeniowy (EmbeddingGemma 2)</h2>
+        <label><input id="embedEnabled" type="checkbox"> Używaj modelu znaczeniowego do podpowiedzi, dopasowania sklepów i magazynu, wyszukiwania po znaczeniu i wykrywania duplikatów</label>
+        <p>Model porównuje znaczenie opisów, np. „biedra” z Biedronką albo „jedzenie na mieście” z pizzą i kebabem. Każdą podpowiedź zatwierdzasz sam; model nie ustala płatności, kwot ani dat, a jawne słowa (firmowe / domowe / prywatnie, karta / gotówka / BLIK) zawsze mają pierwszeństwo. Bez modelu wszystko działa dalej na parserze i dopasowaniu tekstowym.</p>
+        <p id="embedStatus" class="settings-status" role="status"></p>
+        <p id="embedIndexStatus" class="field-help" role="status"></p>
+        <p>Na komputerze uruchom program przez URUCHOM.cmd — działa wtedy lokalna usługa z tym samym modelem (FP32). Na telefonie i w wersji internetowej (GitHub Pages) możesz pobrać model do pamięci przeglądarki. W obu przypadkach opisy wpisów nie są nigdzie wysyłane; ustawienia zewnętrznego AI są niezależne.</p>
+        <div id="embedBrowserModel" class="embed-browser-model">
+          <h3>Model na tym urządzeniu (telefon, tablet, przeglądarka)</h3>
+          <p><strong>google/embeddinggemma-2</strong> (wersja ONNX, licencja Apache 2.0). <strong>FP32 — pełna precyzja</strong>: do pobrania ok. <strong>1,15 GB</strong> (model 1,08 GB, słownik 32 MB, środowisko ONNX 29 MB); wymaga ok. 3 GB wolnej pamięci RAM przy wczytywaniu, dlatego program wybiera go tylko, gdy przeglądarka potwierdza co najmniej 8 GB RAM. <strong>FP16 — połowa precyzji</strong>: ok. <strong>603 MB</strong>, ok. 1,5 GB RAM; wektory praktycznie identyczne z FP32 (podobieństwo 0,9999997). Pobieranie zaczyna się dopiero po kliknięciu; zalecane Wi-Fi. Po pobraniu działa bez internetu.</p>
+          <p id="embedVariantNote" class="field-help" role="status"></p>
+          <p id="embedIosNote" class="field-help" hidden>iPhone/iPad: Safari ogranicza pamięć jednej karty i nie podaje ilości RAM, więc program wybiera wariant FP16. Zainstaluj aplikację na ekranie początkowym, aby iOS nie usuwał pobranych plików po kilku dniach nieużywania.</p>
+          <progress id="embedModelProgress" max="100" value="0" hidden></progress>
+          <p id="embedModelStatus" class="settings-status" role="status" aria-live="polite"></p>
+          <label>Precyzja modelu
+            <select id="embedVariantSelect" data-help="Automatycznie: FP32, gdy przeglądarka potwierdza co najmniej 8 GB RAM; w przeciwnym razie FP16.">
+              <option value="auto">Automatycznie (FP32 przy 8 GB RAM, inaczej FP16)</option>
+              <option value="fp32">Zawsze FP32 — pełna precyzja (1,15 GB)</option>
+              <option value="fp16">Zawsze FP16 — połowa precyzji (603 MB)</option>
+            </select>
+          </label>
           <label>Obliczenia
-            <select id="e5BackendSelect" data-help="Automatycznie: GPU (WebGPU), jeżeli telefon przyjmie pełny model; w przeciwnym razie procesor. Model jest zawsze ten sam.">
-              <option value="auto">Automatycznie (GPU, jeśli obsłuży pełny model; inaczej procesor)</option>
+            <select id="embedBackendSelect" data-help="Automatycznie: GPU (WebGPU), jeżeli telefon przyjmie model; w przeciwnym razie procesor. Model jest zawsze ten sam.">
+              <option value="auto">Automatycznie (GPU, jeśli obsłuży model; inaczej procesor)</option>
               <option value="wasm">Tylko procesor (WebAssembly)</option>
             </select>
           </label>
           <div class="form-actions">
-            <button id="e5ModelDownload" type="button">Pobierz model (1,16 GB)</button>
-            <button id="e5ModelCancel" type="button" class="ghost" hidden>Anuluj pobieranie</button>
-            <button id="e5ModelLoad" type="button" class="secondary" hidden>Wczytaj i sprawdź model</button>
-            <button id="e5ModelVerify" type="button" class="ghost" hidden>Sprawdź kompletność plików</button>
-            <button id="e5ModelDelete" type="button" class="danger-outline" hidden>Usuń model z urządzenia</button>
+            <button id="embedModelDownload" type="button">Pobierz model</button>
+            <button id="embedModelCancel" type="button" class="ghost" hidden>Anuluj pobieranie</button>
+            <button id="embedModelLoad" type="button" class="secondary" hidden>Wczytaj i sprawdź model</button>
+            <button id="embedModelVerify" type="button" class="ghost" hidden>Sprawdź kompletność plików</button>
+            <button id="embedModelDelete" type="button" class="danger-outline" hidden>Usuń model z urządzenia</button>
           </div>
-          <small class="field-help">Źródło: Hugging Face intfloat/multilingual-e5-base, rewizja d1287505 (przypięta), runtime onnxruntime-web 1.31.1 z jsDelivr. Każda część pliku jest sprawdzana sumą SHA-256. „Usuń model” kasuje tylko model i jego wektory — nie wpisy ani ustawienia.</small>
+          <small class="field-help">Źródło: Hugging Face onnx-community/embeddinggemma-2-ONNX, rewizja daa72c51 (przypięta), runtime onnxruntime-web 1.31.1 z jsDelivr. Każda część pliku jest sprawdzana sumą SHA-256. „Usuń model” kasuje tylko pliki modelu — nie wpisy ani ustawienia.</small>
+          <div id="embedLegacyBox" class="embed-legacy" hidden>
+            <p><strong>Na urządzeniu został stary model E5</strong> (z wersji 161–163, ok. 1,16 GB). Program już go nie używa.</p>
+            <button id="embedLegacyDelete" type="button" class="danger-outline">Usuń stary model E5</button>
+          </div>
         </div>
       </section>
 
@@ -954,9 +1066,9 @@
     </section>
   </main>
 
-  <script src="./src/config.js?v=162-0112261627"></script>
-  <script src="./src/e5-core.js?v=162-0112261627"></script>
-  <script src="./src/e5.js?v=162-0112261627"></script>
-  <script src="./src/app.js?v=162-0112261627" type="module"></script>
+  <script src="./src/config.js?v=3.0-2212261546"></script>
+  <script src="./src/embed-core.js?v=3.0-2212261546"></script>
+  <script src="./src/embed.js?v=3.0-2212261546"></script>
+  <script src="./src/app.js?v=3.0-2212261546" type="module"></script>
 </body>
 </html>

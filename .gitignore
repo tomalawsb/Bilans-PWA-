@@ -1,14 +1,18 @@
-# Wyniki BUILD.cmd i pliki robocze nie trafiają do repozytorium/paczki źródłowej
-*-www.zip
+# Wyniki BUILD, cache i pliki robocze nie trafiają do repozytorium (B9)
+dist/
+build/
+logs/
+temp/
+cache/
 node_modules/
 __pycache__/
 *.pyc
 *.log
+*.zip
+*.onnx
+*.wasm
+.env
+.env.*
 ffcache*
-build/
-dist/
-
-# Gotowe foldery aplikacji (BUILD), bez źródeł i bez modeli
-Bilans * v*/
 .venv/
 venv/

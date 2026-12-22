@@ -1,0 +1,461 @@
+import { ERROR_LOG_KEY, safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2212261546';
+import { el } from './dom.js?v=3.0-2212261546';
+import { getStorageMode, hasDropboxConnection, updateCloudUi } from './dropbox.js?v=3.0-2212261546';
+import { state } from './state.js?v=3.0-2212261546';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261546';
+import { handlePossibleYearRollover } from './years.js?v=3.0-2212261546';
+
+export function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+export function formatDateTime(value) {
+  if (!value) return '';
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value || '');
+  return date.toLocaleString('pl-PL', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+}
+
+export function formatInventoryAction(action) {
+  const value = String(action || '').trim();
+  const labels = {
+    dodaj_do_magazynu: 'Dodanie do magazynu',
+    zdejmij_z_magazynu: 'Zdjęcie z magazynu',
+    zwrot_do_magazynu: 'Zwrot do magazynu',
+    zwrot_do_sklepu: 'Zwrot do sklepu',
+    korekta_reczna: 'Korekta ręczna',
+    brak_ruchu: 'Bez ruchu',
+    wymaga_sprawdzenia: 'Do ręcznego sprawdzenia',
+    zakup: 'Zakup',
+    sprzedaz: 'Sprzedaż',
+    sprzedaż: 'Sprzedaż'
+  };
+  return labels[value] || value.replace(/_/g, ' ');
+}
+
+export function normalizeInventoryConfidence(value = 0) {
+  const numeric = Number(value || 0);
+  if (!Number.isFinite(numeric)) return 0;
+  const normalized = numeric > 1 ? numeric / 100 : numeric;
+  return Math.max(0, Math.min(1, normalized));
+}
+
+export function formatInventoryConfidence(value = 0) {
+  const normalized = normalizeInventoryConfidence(value);
+  return normalized ? `${Math.round(normalized * 100)}%` : '';
+}
+
+export function showMessage(text, type = 'success') {
+  el.messageBox.textContent = text;
+  el.messageBox.classList.toggle('error', type === 'error');
+  el.messageBox.classList.remove('hidden');
+  window.clearTimeout(showMessage.timer);
+  showMessage.timer = window.setTimeout(() => el.messageBox.classList.add('hidden'), 4200);
+}
+
+export function isNetworkAvailable() {
+  return navigator.onLine !== false;
+}
+
+function updateNetworkUi() {
+  if (!el.networkStatus) return;
+  const offline = !isNetworkAvailable();
+  el.networkStatus.classList.toggle('hidden', !offline);
+  el.networkStatus.textContent = offline ? 'Offline — dane zapisują się lokalnie' : '';
+}
+
+export function setupNetworkLifecycle() {
+  updateNetworkUi();
+  window.addEventListener('offline', () => {
+    window.clearTimeout(state.dropboxSyncTimer);
+    updateNetworkUi();
+    updateCloudUi();
+  });
+  window.addEventListener('online', () => {
+    updateNetworkUi();
+    updateCloudUi();
+    if (getStorageMode() === 'dropbox' && hasDropboxConnection()) {
+      scheduleDropboxAutoSync({ delay: 500, reason: 'connection-restored' });
+    }
+  });
+  window.addEventListener('focus', () => {
+    handlePossibleYearRollover().catch(error => showMessage(error.message, 'error'));
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      handlePossibleYearRollover().catch(error => showMessage(error.message, 'error'));
+    }
+  });
+}
+
+function getHelpText(target) {
+  const node = target?.closest?.('[data-help], [title], button, input, select, textarea, summary, .summary-card, .theme-card');
+  if (!node) return { node: null, text: '' };
+
+  const explicit = node.dataset?.help || node.getAttribute('title') || '';
+  if (explicit.trim()) return { node, text: explicit.trim() };
+
+  const label = node.closest?.('label')?.firstChild?.textContent?.trim();
+  if (label) return { node, text: `Pole „${label}”. Dotknij i wpisz albo wybierz wartość.` };
+
+  const text = node.textContent?.replace(/\s+/g, ' ').trim();
+  if (!text) return { node: null, text: '' };
+
+  const lower = text.toLowerCase();
+  if (lower.includes('edytuj')) return { node, text: 'Otwiera element do edycji.' };
+  if (lower.includes('usuń')) return { node, text: 'Usuwa wybrany element po potwierdzeniu.' };
+  if (lower.includes('zapisz')) return { node, text: 'Zapisuje dane albo tworzy kopię, zależnie od miejsca użycia.' };
+  if (lower.includes('wyczyść')) return { node, text: 'Czyści pole, filtr albo wybrany zakres danych.' };
+  return { node: null, text: '' };
+}
+
+export function setupSmartTooltips() {
+  const tooltip = document.createElement('div');
+  tooltip.className = 'smart-tooltip';
+  tooltip.setAttribute('role', 'tooltip');
+  document.body.appendChild(tooltip);
+
+  let activeNode = null;
+  let pendingNode = null;
+  let hideTimer = null;
+  let showTimer = null;
+  let longPressTimer = null;
+  let longPressFired = false;
+  let suppressClickNode = null;
+  let lastPointerType = '';
+
+  function isTouchTooltipMode() {
+    return window.matchMedia?.('(pointer: coarse)')?.matches || window.matchMedia?.('(hover: none)')?.matches;
+  }
+
+  const staticHelp = [
+    ['#entryDate', 'Data wpisu. W raportach i kalendarzu wpis trafi właśnie na ten dzień.'],
+    ['#entryType', 'Przychód zwiększa wynik, wydatek go pomniejsza.'],
+    ['#entryScope', 'Firmowe wpływa na wynik firmy. Domowe jest pokazywane osobno i nie obniża wypłaty firmy.'],
+    ['#category', 'Kategoria używana w raportach.'],
+    ['#amount', 'Kwota wpisu. Rozpoznaje zapis 3 zł 46 gr, 3,46 zł, 3.46 zł oraz kwoty z groszami.'],
+    ['#paymentMethod', 'Sposób płatności, pomocny przy późniejszym filtrowaniu.'],
+    ['#tags', 'Tagi pomagają grupować podobne wydatki, np. paliwo, klient, antena.'],
+    ['#description', 'Krótki opis pozycji, widoczny w historii i raportach.'],
+    ['#originalText', 'Oryginalna notatka albo dyktowany tekst, z którego powstał wpis.'],
+    ['#filterFrom', 'Początek zakresu dat w historii.'],
+    ['#filterTo', 'Koniec zakresu dat w historii.'],
+    ['#filterType', 'Filtruje przychody albo wydatki.'],
+    ['#filterScope', 'Filtruje wpisy domowe, firmowe albo nieokreślone.'],
+    ['#filterCategory', 'Filtruje historię po kategorii.'],
+    ['#filterPayment', 'Filtruje historię po sposobie płatności.'],
+    ['#clearFiltersButton', 'Usuwa wszystkie aktywne filtry historii.'],
+    ['#calendarPrevButton', 'Pokazuje poprzedni miesiąc.'],
+    ['#calendarTodayButton', 'Wraca do bieżącego miesiąca i dzisiejszej daty.'],
+    ['#calendarNextButton', 'Pokazuje następny miesiąc.'],
+    ['#calendarClearDayButton', 'Usuwa filtr wybranego dnia.'],
+    ['#yearPrevButton', 'Pokazuje poprzedni rok.'],
+    ['#yearTodayButton', 'Wraca do bieżącego roku.'],
+    ['#yearNextButton', 'Pokazuje następny rok.'],
+    ['#exportMonthPngButton', 'Zapisuje miesięczny kalendarz jako obraz PNG.'],
+    ['#printMonthPdfButton', 'Otwiera miesięczny kalendarz do wydruku lub zapisu jako PDF.'],
+    ['#exportYearPngButton', 'Zapisuje roczny kalendarz jako obraz PNG.'],
+    ['#printYearPdfButton', 'Otwiera roczny kalendarz do wydruku lub zapisu jako PDF.'],
+    ['#tagGroupName', 'Nazwa grupy raportowej, np. Hotdog.'],
+    ['#tagAliases', 'Różne wersje nazwy po przecinku, np. hotdog, hot-dog, hot doga.'],
+    ['#tagRuleCategory', 'Kategoria, którą program ma przypisywać tej grupie.'],
+    ['#tagRuleType', 'Opcjonalny domyślny typ wpisu dla tej reguły.'],
+    ['#voiceRecordButton', 'Uruchamia rozpoznawanie mowy w szybkim panelu.'],
+    ['#voiceStopButton', 'Zatrzymuje nagrywanie głosu.'],
+    ['#voiceParseButton', 'Zamienia rozpoznany tekst na propozycje wpisów.'],
+    ['#voiceSaveButton', 'Zapisuje rozpoznane wpisy z panelu głosowego.'],
+    ['#voiceText', 'Tu możesz poprawić rozpoznany tekst przed analizą.'],
+    ['#voiceCloseButton', 'Zamyka szybki panel głosowy i wraca do programu.']
+  ];
+
+  for (const [selector, text] of staticHelp) {
+    const node = document.querySelector(selector);
+    if (node && !node.dataset.help) node.dataset.help = text;
+  }
+
+  // U3: objaśnienia dostępne także dla czytników ekranu (aria-describedby), bez czekania na tooltip.
+  const helpStore = document.createElement('div');
+  helpStore.className = 'sr-only';
+  helpStore.id = 'helpDescriptions';
+  document.body.appendChild(helpStore);
+  let helpCounter = 0;
+  document.querySelectorAll('[data-help], button[title], input[title], select[title], textarea[title]').forEach(node => {
+    node.classList.add('has-help');
+    if (node.hasAttribute('title')) {
+      node.dataset.help = node.dataset.help || node.getAttribute('title');
+      node.removeAttribute('title');
+    }
+    if (!node.dataset.help) return;
+    helpCounter += 1;
+    const description = document.createElement('span');
+    description.id = 'help-' + helpCounter;
+    description.textContent = node.dataset.help;
+    helpStore.appendChild(description);
+    const describedBy = (node.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    node.setAttribute('aria-describedby', [...describedBy, description.id].join(' '));
+  });
+
+  function positionTooltip(node) {
+    const rect = node.getBoundingClientRect();
+    const margin = 10;
+    const topPreferred = rect.bottom + 8;
+    let left = rect.left + rect.width / 2 - tooltip.offsetWidth / 2;
+    left = Math.max(margin, Math.min(left, window.innerWidth - tooltip.offsetWidth - margin));
+    let top = topPreferred;
+    if (top + tooltip.offsetHeight + margin > window.innerHeight) {
+      top = Math.max(margin, rect.top - tooltip.offsetHeight - 8);
+    }
+    tooltip.style.left = `${Math.round(left)}px`;
+    tooltip.style.top = `${Math.round(top)}px`;
+  }
+
+  function showTooltipFor(node, text, autoHide = false) {
+    if (!node || !text) return;
+    window.clearTimeout(hideTimer);
+    activeNode = node;
+    tooltip.textContent = text;
+    tooltip.classList.add('visible');
+    positionTooltip(node);
+    if (autoHide) hideTimer = window.setTimeout(hideTooltip, 4200);
+  }
+
+  function hideTooltip() {
+    window.clearTimeout(hideTimer);
+    window.clearTimeout(showTimer);
+    pendingNode = null;
+    tooltip.classList.remove('visible');
+    activeNode = null;
+  }
+
+  function scheduleTooltipFor(node, text, delay = 650) {
+    if (!node || !text) return;
+    window.clearTimeout(showTimer);
+    pendingNode = node;
+    showTimer = window.setTimeout(() => {
+      if (pendingNode !== node) return;
+      showTooltipFor(node, text);
+    }, delay);
+  }
+
+  document.addEventListener('pointerdown', event => {
+    lastPointerType = event.pointerType || '';
+  }, { passive: true });
+
+  document.addEventListener('mouseover', event => {
+    if (isTouchTooltipMode() || lastPointerType === 'touch') return;
+    const { node, text } = getHelpText(event.target);
+    if (node && text) scheduleTooltipFor(node, text, 700);
+  });
+
+  document.addEventListener('mouseout', event => {
+    const related = event.relatedTarget;
+    if (pendingNode && !pendingNode.contains(related)) {
+      window.clearTimeout(showTimer);
+      pendingNode = null;
+    }
+    if (!activeNode) return;
+    if (!activeNode.contains(related)) hideTooltip();
+  });
+
+  document.addEventListener('focusin', event => {
+    if (isTouchTooltipMode() || lastPointerType === 'touch') return;
+    const { node, text } = getHelpText(event.target);
+    if (node && text) scheduleTooltipFor(node, text, 700);
+  });
+
+  document.addEventListener('focusout', hideTooltip);
+
+  document.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch') return;
+    const { node, text } = getHelpText(event.target);
+    if (!node || !text) return;
+    longPressFired = false;
+    window.clearTimeout(longPressTimer);
+    longPressTimer = window.setTimeout(() => {
+      longPressFired = true;
+      suppressClickNode = node;
+      showTooltipFor(node, text, true);
+    }, 560);
+  }, { passive: true });
+
+  document.addEventListener('pointerup', () => {
+    window.clearTimeout(longPressTimer);
+    if (longPressFired) window.setTimeout(() => { longPressFired = false; }, 80);
+  });
+
+  document.addEventListener('pointercancel', () => {
+    window.clearTimeout(longPressTimer);
+    longPressFired = false;
+  });
+
+  document.addEventListener('click', event => {
+    if (suppressClickNode && suppressClickNode.contains(event.target)) {
+      event.preventDefault();
+      event.stopPropagation();
+      suppressClickNode = null;
+    }
+  }, true);
+
+  window.addEventListener('scroll', hideTooltip, true);
+  window.addEventListener('resize', () => activeNode ? positionTooltip(activeNode) : undefined);
+}
+// ===== Dziennik błędów (A2) =====
+// Wszystkie przechwycone błędy trafiają tutaj zamiast pustych bloków catch.
+// Ostatnie 50 wpisów jest w IndexedDB (Ustawienia → Diagnostyka).
+const ERROR_LOG_LIMIT = 50;
+
+export function reportError(context, error, options = {}) {
+  const message = String(error?.message || error || 'nieznany błąd');
+  if (options.silent) console.debug('[' + context + ']', message);
+  else console.warn('[' + context + ']', error);
+  try {
+    const log = safeJsonParseLocalStorage(ERROR_LOG_KEY, []);
+    const list = Array.isArray(log) ? log : [];
+    list.unshift({ at: new Date().toISOString(), context: String(context), message: message.slice(0, 500), name: String(error?.name || '') });
+    setJsonLocalStorage(ERROR_LOG_KEY, list.slice(0, ERROR_LOG_LIMIT));
+  } catch (logError) {
+    console.debug('Nie zapisano dziennika błędów:', logError?.message);
+  }
+  if (options.userMessage) showMessage(options.userMessage, 'error');
+}
+
+export function getErrorLog() {
+  const log = safeJsonParseLocalStorage(ERROR_LOG_KEY, []);
+  return Array.isArray(log) ? log : [];
+}
+
+export function clearErrorLog() {
+  setJsonLocalStorage(ERROR_LOG_KEY, []);
+}
+
+export function formatErrorLog(log = getErrorLog()) {
+  if (!log.length) return 'Brak zapisanych błędów.';
+  return log.map(item => item.at + ' · ' + item.context + ' · ' + (item.name ? item.name + ': ' : '') + item.message).join('\n');
+}
+
+// ===== Trwały komunikat (np. brak miejsca na dane) =====
+export function showPersistentAlert(text) {
+  let banner = document.querySelector('#persistentAlert');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'persistentAlert';
+    banner.className = 'persistent-alert';
+    banner.setAttribute('role', 'alert');
+    document.body.prepend(banner);
+  }
+  banner.textContent = text;
+  banner.classList.remove('hidden');
+}
+
+// ===== Komunikat z możliwością cofnięcia =====
+let undoTimer = null;
+export function showUndoToast(message, onUndo, duration = 8000) {
+  let toast = document.querySelector('#undoToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'undoToast';
+    toast.className = 'undo-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toast);
+  }
+  toast.innerHTML = '<span>' + escapeHtml(message) + '</span><button type="button" data-undo>Cofnij</button>';
+  toast.classList.add('show');
+  const hide = () => { toast.classList.remove('show'); window.clearTimeout(undoTimer); };
+  toast.querySelector('[data-undo]').addEventListener('click', () => {
+    hide();
+    Promise.resolve(onUndo?.()).catch(error => reportError('cofnij', error, { userMessage: 'Nie udało się cofnąć: ' + (error?.message || error) }));
+  }, { once: true });
+  window.clearTimeout(undoTimer);
+  undoTimer = window.setTimeout(hide, duration);
+}
+
+// ===== Okna dialogowe programu (U5) – zamiast window.confirm / window.prompt =====
+function ensureAppDialog() {
+  let dialog = document.querySelector('#appDialog');
+  if (dialog) return dialog;
+  dialog = document.createElement('dialog');
+  dialog.id = 'appDialog';
+  dialog.className = 'app-dialog';
+  dialog.setAttribute('aria-labelledby', 'appDialogTitle');
+  dialog.innerHTML = '<form method="dialog" class="app-dialog-form">'
+    + '<h2 id="appDialogTitle"></h2><p id="appDialogText"></p>'
+    + '<div id="appDialogField"></div>'
+    + '<div class="form-actions"><button type="submit" value="cancel" class="ghost" id="appDialogCancel">Anuluj</button>'
+    + '<button type="submit" value="ok" id="appDialogOk">OK</button></div></form>';
+  document.body.appendChild(dialog);
+  return dialog;
+}
+
+function runDialog({ title, text, okLabel = 'OK', cancelLabel = 'Anuluj', danger = false, fieldHtml = '' }) {
+  const dialog = ensureAppDialog();
+  dialog.querySelector('#appDialogTitle').textContent = title;
+  dialog.querySelector('#appDialogText').textContent = text || '';
+  dialog.querySelector('#appDialogField').innerHTML = fieldHtml;
+  const ok = dialog.querySelector('#appDialogOk');
+  ok.textContent = okLabel;
+  ok.classList.toggle('danger', danger);
+  dialog.querySelector('#appDialogCancel').textContent = cancelLabel;
+  return new Promise(resolve => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true });
+    dialog.returnValue = 'cancel';
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    (dialog.querySelector('#appDialogField input') || ok).focus();
+  });
+}
+
+export function confirmDialog(text, options = {}) {
+  return runDialog({ title: options.title || 'Potwierdź', text, okLabel: options.okLabel || 'Tak', cancelLabel: options.cancelLabel || 'Anuluj', danger: options.danger !== false });
+}
+
+export async function promptDateDialog(text, currentValue, options = {}) {
+  const fieldHtml = '<label for="appDialogDate">' + escapeHtml(options.label || 'Nowa data') + '</label>'
+    + '<input id="appDialogDate" type="date" value="' + escapeHtml(currentValue || '') + '" required>';
+  const accepted = await runDialog({ title: options.title || 'Wybierz datę', text, okLabel: options.okLabel || 'Zapisz', danger: false, fieldHtml });
+  if (!accepted) return null;
+  return document.querySelector('#appDialogDate')?.value || null;
+}
+
+export async function promptNumberDialog(text, currentValue, options = {}) {
+  const fieldHtml = '<label for="appDialogNumber">' + escapeHtml(options.label || 'Wartość') + '</label>'
+    + '<input id="appDialogNumber" type="text" inputmode="decimal" value="' + escapeHtml(currentValue ?? '') + '">';
+  const accepted = await runDialog({ title: options.title || 'Podaj wartość', text, okLabel: options.okLabel || 'Zapisz', danger: false, fieldHtml });
+  if (!accepted) return null;
+  return document.querySelector('#appDialogNumber')?.value ?? null;
+}
+
+export async function promptTextDialog(text, currentValue = '', options = {}) {
+  const fieldHtml = '<label for="appDialogText2">' + escapeHtml(options.label || 'Wartość') + '</label>'
+    + '<input id="appDialogText2" type="' + (options.type === 'password' ? 'password' : 'text') + '" autocomplete="off" value="' + escapeHtml(currentValue ?? '') + '">';
+  const accepted = await runDialog({ title: options.title || 'Podaj wartość', text, okLabel: options.okLabel || 'OK', danger: false, fieldHtml });
+  if (!accepted) return null;
+  return document.querySelector('#appDialogText2')?.value ?? null;
+}
+
+export function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function downloadJsonFile(payload, filename) {
+  downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), filename);
+}

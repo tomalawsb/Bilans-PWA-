@@ -1,42 +1,108 @@
-const CACHE_NAME = 'portfel-pro-162-0112261627';
-const APP_VERSION = '162 v01.12.26.1627';
+// Service worker Portfel PRO.
+// Numer wersji i lista plików są aktualizowane przez tools/bump_version.mjs – nie zmieniaj ich ręcznie.
+const APP_VERSION = '3.0 v22.12.26.1546';
+const CACHE_VERSION = '3.0-2212261546';
+const CACHE_NAME = `portfel-pro-${CACHE_VERSION}`;
+const NAVIGATION_TIMEOUT_MS = 3500;
+const V = `?v=${CACHE_VERSION}`;
+
 const APP_SHELL = [
-  './',
   './index.html',
-  './index.html?v=162-0112261627',
   './voice/index.html',
-  './voice/index.html?v=162-0112261627',
-  './manifest.webmanifest?v=162-0112261627',
-  './manifest-voice.webmanifest?v=162-0112261627',
-  './src/styles.css?v=162-0112261627',
-  './src/config.js?v=162-0112261627',
-  './src/e5-core.js?v=162-0112261627',
-  './src/e5.js?v=162-0112261627',
-  './src/e5-worker.js?v=162-0112261627',
+  './voice/redirect.js' + V,
+  './manifest.webmanifest' + V,
+  './manifest-voice.webmanifest' + V,
+  './src/styles.css' + V,
+  './src/boot.js' + V,
+  './src/config.js' + V,
+  './src/embed-core.js' + V,
+  './src/embed.js' + V,
+  './src/embed-worker.js' + V,
+  './src/app.js' + V,
+  // MODULY-START
+  './src/modules/ai-parse.js' + V,
+  './src/modules/ai-settings.js' + V,
+  './src/modules/backup.js' + V,
+  './src/modules/calendar.js' + V,
+  './src/modules/categories.js' + V,
+  './src/modules/config.js' + V,
+  './src/modules/crypto-box.js' + V,
+  './src/modules/db.js' + V,
+  './src/modules/dom.js' + V,
+  './src/modules/dropbox.js' + V,
+  './src/modules/duplicates.js' + V,
+  './src/modules/entry-form-assist.js' + V,
+  './src/modules/entry-meta.js' + V,
+  './src/modules/entry-move.js' + V,
+  './src/modules/form.js' + V,
+  './src/modules/history.js' + V,
+  './src/modules/import-normalize.js' + V,
+  './src/modules/import-validate.js' + V,
+  './src/modules/import.js' + V,
+  './src/modules/inventory-actions.js' + V,
+  './src/modules/inventory-ai.js' + V,
+  './src/modules/inventory-store.js' + V,
+  './src/modules/inventory-ui.js' + V,
+  './src/modules/kv-store.js' + V,
+  './src/modules/learning.js' + V,
+  './src/modules/money.js' + V,
+  './src/modules/namedays.js' + V,
+  './src/modules/neighbors.js' + V,
+  './src/modules/parse-preview.js' + V,
+  './src/modules/parser.js' + V,
+  './src/modules/print.js' + V,
+  './src/modules/privacy-ui.js' + V,
+  './src/modules/privacy.js' + V,
+  './src/modules/pwa.js' + V,
+  './src/modules/report-calc.js' + V,
+  './src/modules/report-view.js' + V,
+  './src/modules/reports.js' + V,
+  './src/modules/reset.js' + V,
+  './src/modules/semantic-search.js' + V,
+  './src/modules/semantic.js' + V,
+  './src/modules/state.js' + V,
+  './src/modules/storage.js' + V,
+  './src/modules/store-match.js' + V,
+  './src/modules/sync.js' + V,
+  './src/modules/tag-rules-ui.js' + V,
+  './src/modules/tag-rules.js' + V,
+  './src/modules/text-match.js' + V,
+  './src/modules/theme.js' + V,
+  './src/modules/tidy-other.js' + V,
+  './src/modules/ui-common.js' + V,
+  './src/modules/vector-store.js' + V,
+  './src/modules/voice.js' + V,
+  './src/modules/wallet-calc.js' + V,
+  './src/modules/wallet.js' + V,
+  './src/modules/years.js' + V,
+  // MODULY-KONIEC
   './src/vendor/onnxruntime-web-1.31.1/ort.webgpu.min.mjs',
   './src/vendor/onnxruntime-web-1.31.1/ort-wasm-simd-threaded.asyncify.mjs',
   './src/vendor/tokenizers-0.2.0/tokenizers.min.mjs',
-  './src/app.js?v=162-0112261627',
-  './icons/icon-192.png?v=162-0112261627',
-  './icons/icon-512.png?v=162-0112261627',
-  './icons/icon-maskable-192.png?v=162-0112261627',
-  './icons/icon-maskable-512.png?v=162-0112261627',
-  './icons/apple-touch-icon.png?v=162-0112261627',
-  './icons/favicon.ico?v=162-0112261627',
-  './icons/favicon-16.png?v=162-0112261627',
-  './icons/favicon-32.png?v=162-0112261627',
-  './icons/favicon-48.png?v=162-0112261627',
-  './icons/logo-portfel-pro.png?v=162-0112261627',
-  './icons/mic-192.png',
-  './icons/mic-512.png'
+  './icons/icon-192.png' + V,
+  './icons/icon-512.png' + V,
+  './icons/icon-maskable-192.png' + V,
+  './icons/icon-maskable-512.png' + V,
+  './icons/apple-touch-icon.png' + V,
+  './icons/favicon.ico' + V,
+  './icons/favicon-16.png' + V,
+  './icons/favicon-32.png' + V,
+  './icons/favicon-48.png' + V,
+  './icons/logo-portfel-pro.png' + V,
+  './icons/mic-192.png' + V,
+  './icons/mic-512.png' + V
 ];
 
+const SHELL_URLS = new Set(APP_SHELL.map(path => new URL(path, self.location.href).href));
+
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
-  );
+  // Bez natychmiastowej aktywacji: nowa wersja czeka, aż użytkownik kliknie „Odśwież” (P1).
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data && event.data.type === 'GET_VERSION') event.source?.postMessage({ type: 'VERSION', version: APP_VERSION });
 });
 
 self.addEventListener('activate', event => {
@@ -51,56 +117,67 @@ self.addEventListener('activate', event => {
   );
 });
 
-async function fetchAndCache(request) {
-  const response = await fetch(request);
-  if (response && (response.ok || response.type === 'opaque')) {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.put(request, response.clone());
-  }
-  return response;
+function isVoicePath(url) {
+  return url.pathname.endsWith('/voice/') || url.pathname.endsWith('/voice/index.html');
 }
 
-async function navigationFallback(requestUrl) {
+function navigationCacheKey(url) {
+  return isVoicePath(url) ? './voice/index.html' : './index.html';
+}
+
+function offlineResponse() {
+  return new Response('Brak połączenia i brak pliku w pamięci aplikacji.', {
+    status: 503,
+    statusText: 'Offline',
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+  });
+}
+
+function fetchWithTimeout(request, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
+// P1: nawigacja najpierw z sieci (z limitem czasu), a dopiero potem z pamięci.
+// S9: w pamięci zapisujemy wyłącznie czysty adres strony (bez ?code=, ?state= itp.).
+async function handleNavigation(request, url) {
   const cache = await caches.open(CACHE_NAME);
-  if (requestUrl.pathname.endsWith('/voice/') || requestUrl.pathname.endsWith('/voice/index.html')) {
-    return await cache.match('./voice/index.html?v=162-0112261627', { ignoreSearch: true })
-      || await cache.match('./index.html?v=162-0112261627', { ignoreSearch: true });
+  const key = navigationCacheKey(url);
+  try {
+    const response = await fetchWithTimeout(request, NAVIGATION_TIMEOUT_MS);
+    if (response.ok && response.type === 'basic') await cache.put(key, response.clone());
+    return response;
+  } catch (_) {
+    return await cache.match(key) || await cache.match('./index.html') || offlineResponse();
   }
-  return cache.match('./index.html?v=162-0112261627', { ignoreSearch: true });
+}
+
+// Pliki programu mają ?v=<wersja>, więc dokładne dopasowanie z pamięci jest bezpieczne.
+async function handleAsset(request, url) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  try {
+    const response = await fetch(request);
+    if (response.ok && response.type === 'basic' && SHELL_URLS.has(url.href)) {
+      await cache.put(request, response.clone());
+    }
+    return response;
+  } catch (_) {
+    return offlineResponse();
+  }
 }
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-
-  const requestUrl = new URL(event.request.url);
-  if (requestUrl.origin !== self.location.origin) return;
-  if (requestUrl.pathname.startsWith('/api/')) return; // No tokens or E5 responses in offline cache.
-  // Pełny model E5 ma własny cache (bilans-e5-model-*), pobierany cross-origin z przypiętych źródeł; SW go nie dotyka.
-
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(event.request, { ignoreSearch: true });
-
-    // Pliki programu i nawigacje otwieramy od razu z urządzenia. Aktualna
-    // wersja jest jednocześnie pobierana w tle, gdy sieć jest dostępna.
-    if (cached) {
-      event.waitUntil(fetchAndCache(event.request).catch(() => undefined));
-      return cached;
-    }
-
-    try {
-      return await fetchAndCache(event.request);
-    } catch (_) {
-      if (event.request.mode === 'navigate') {
-        const fallback = await navigationFallback(requestUrl);
-        if (fallback) return fallback;
-      }
-
-      return new Response('Brak połączenia i brak pliku w pamięci aplikacji.', {
-        status: 503,
-        statusText: 'Offline',
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
-    }
-  })());
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return; // Bez tokenów i wektorów usługi modelu w pamięci offline.
+  // Model znaczeniowy ma własny cache (bilans-embed-model-*); SW go nie dotyka.
+  if (event.request.mode === 'navigate') {
+    event.respondWith(handleNavigation(event.request, url));
+    return;
+  }
+  event.respondWith(handleAsset(event.request, url));
 });
