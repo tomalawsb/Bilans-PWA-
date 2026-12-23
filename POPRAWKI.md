@@ -323,3 +323,17 @@ Razem: 51
   - Ryzyko: Użytkownik nie może świadomie ocenić prywatności. Brak specyfikacji utrudnia walidację importu.
   - Naprawa: Dodać sekcję „Prywatność i przepływ danych” oraz krótki opis schematu kopii (pola, typy, wersja).
   - Zrobione w 163: README: sekcje „Prywatność i przepływ danych” i „Format kopii JSON”.
+
+## Poprawki wizualne i Android (3.0 v23.12.26.0913)
+
+- [x] **W1** (Android / układ) – Dolna belka zakładek zachodziła na przyciski nawigacji systemowej Androida (3 przyciski i gesty), a komunikaty potrafiły przysłaniać pasek „Zatwierdź pozycję”.
+  - Gdzie: `tools/android/MainActivity.java`, `src/styles.css`, `src/modules/theme.js`
+  - Naprawa: Dodano obsługę wcięć systemowych `WindowInsetsCompat` w `MainActivity.java` (pasek stanu, wcięcie ekranu, nawigacja systemowa i klawiatura) oraz spójne zmienne `--safe-top` / `--safe-bottom` w CSS dla dolnej belki, paska „Zatwierdź pozycję”, menu „Więcej” i komunikatów.
+
+- [x] **W2** (Czytelność i kontrast) – Na ekranie pozycji pola miały ciemne tło z ciemnymi/zlewającymi się napisami, „Przychód” łamało się na dwie linie, data była ucinana, a puste dni w kalendarzu rocznym dostawały ciemne tło akcentu.
+  - Gdzie: `src/styles.css`
+  - Naprawa: Zawężono ogólną regułę przycisków (`:where(button:not(...))`), dodano jasne tła i wysoki kontrast WCAG AA dla kafelków `.parse-inline-tile` / `.parse-tile-toggle` oraz dni `.year-day` (w trybie jasnym i ciemnym), poprawiono układ w wąskich kolumnach tak, aby „Przychód” i data mieściły się w jednej linii bez ucinania.
+
+- [x] **W3** (Estetyka i paleta) – Zbyt cukierkowe kolory i płaskie przyciski bez gradientów ani ozdobników.
+  - Gdzie: `src/styles.css`, `src/modules/config.js`
+  - Naprawa: Wprowadzono stonowaną, profesjonalną paletę finansową dla motywów aplikacji oraz subtelne gradienty, delikatne rozjaśnienie górnej krawędzi i lekkie cienie na przyciskach i aktywnej zakładce przy zachowaniu czytelnego kontrastu.

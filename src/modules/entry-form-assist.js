@@ -1,16 +1,16 @@
 // 3.0: formularz ręczny (nowy wpis i edycja): podpowiedzi kategorii, sklepu, rodzaju, tagów i grupy
 // z najbardziej podobnych wpisów historii (model po znaczeniu, gdy wczytany; inaczej tekst) – do kliknięcia, nic nie zmienia się samo.
-import { isKnownCategory } from './categories.js?v=3.0-2212261747';
-import { normalizeScope } from './config.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { resetForm } from './form.js?v=3.0-2212261747';
-import { normalizeTags, parseAmount } from './money.js?v=3.0-2212261747';
-import { neighborSuggestionsFor } from './neighbors.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { neighborVectors, storeOptionsHtml, suggestForDraft } from './semantic.js?v=3.0-2212261747';
-import { hasRuleGroup, resolveReportGroup } from './tag-rules.js?v=3.0-2212261747';
-import { escapeHtml } from './ui-common.js?v=3.0-2212261747';
-import { todayISO } from './years.js?v=3.0-2212261747';
+import { isKnownCategory } from './categories.js?v=3.0-2312260913';
+import { normalizeScope } from './config.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { resetForm } from './form.js?v=3.0-2312260913';
+import { normalizeTags, parseAmount } from './money.js?v=3.0-2312260913';
+import { neighborSuggestionsFor } from './neighbors.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { neighborVectors, storeOptionsHtml, suggestForDraft } from './semantic.js?v=3.0-2312260913';
+import { hasRuleGroup, resolveReportGroup } from './tag-rules.js?v=3.0-2312260913';
+import { escapeHtml } from './ui-common.js?v=3.0-2312260913';
+import { todayISO } from './years.js?v=3.0-2312260913';
 
 const byId = id => document.getElementById(id);
 let timer = 0;

@@ -1,13 +1,13 @@
-import { getAiSettings, getSelectedAiModel } from './ai-settings.js?v=3.0-2212261747';
-import { normalizeStandardBilansCategory } from './categories.js?v=3.0-2212261747';
-import { normalizeScope } from './config.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { isValidDateISO } from './entry-move.js?v=3.0-2212261747';
-import { reloadEntries } from './form.js?v=3.0-2212261747';
-import { applyInventoryMovementsFromPending } from './inventory-actions.js?v=3.0-2212261747';
-import { forceInventoryPendingManualReview, getInventoryCandidates, getInventoryItems, inferInventoryCategory, inventoryEntryHash, inventoryEntryKey, normalizeInventoryCategory, normalizeInventoryProductName, saveInventoryPending, setInventoryBusy, setInventoryStatus } from './inventory-store.js?v=3.0-2212261747';
-import { renderInventory, showInventoryPendingPopup } from './inventory-ui.js?v=3.0-2212261747';
-import { isNetworkAvailable, normalizeInventoryConfidence, reportError, showMessage } from './ui-common.js?v=3.0-2212261747';
+import { getAiSettings, getSelectedAiModel } from './ai-settings.js?v=3.0-2312260913';
+import { normalizeStandardBilansCategory } from './categories.js?v=3.0-2312260913';
+import { normalizeScope } from './config.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { isValidDateISO } from './entry-move.js?v=3.0-2312260913';
+import { reloadEntries } from './form.js?v=3.0-2312260913';
+import { applyInventoryMovementsFromPending } from './inventory-actions.js?v=3.0-2312260913';
+import { forceInventoryPendingManualReview, getInventoryCandidates, getInventoryItems, inferInventoryCategory, inventoryEntryHash, inventoryEntryKey, normalizeInventoryCategory, normalizeInventoryProductName, saveInventoryPending, setInventoryBusy, setInventoryStatus } from './inventory-store.js?v=3.0-2312260913';
+import { renderInventory, showInventoryPendingPopup } from './inventory-ui.js?v=3.0-2312260913';
+import { isNetworkAvailable, normalizeInventoryConfidence, reportError, showMessage } from './ui-common.js?v=3.0-2312260913';
 
 function buildInventoryAiPrompt(entries) {
   const compactEntries = entries.map(entry => ({

@@ -1,6 +1,6 @@
-import { getPrivacySettings } from './privacy.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { isNetworkAvailable, reportError } from './ui-common.js?v=3.0-2212261747';
+import { getPrivacySettings } from './privacy.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { isNetworkAvailable, reportError } from './ui-common.js?v=3.0-2312260913';
 
 export const WEEKDAYS = [
   'niedziela',
@@ -454,14 +454,14 @@ function getLocalNamedays(date = new Date()) {
   return LOCAL_NAME_DAYS[key] || '';
 }
 
-function formatVisibleNamedays(names, limit = 8) {
+function formatVisibleNamedays(names, limit = 2) {
   const parts = cleanNamedayText(names)
     .split(',')
     .map(item => cleanNamedayText(item))
     .filter(Boolean);
   if (!parts.length) return '';
   const visible = parts.slice(0, limit).join(', ');
-  return parts.length > limit ? `${visible} +${parts.length - limit}` : visible;
+  return visible;
 }
 
 export function setTodayHeader(namedays = '') {

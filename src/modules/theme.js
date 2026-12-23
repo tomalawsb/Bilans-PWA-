@@ -1,8 +1,8 @@
-import { reportError } from './ui-common.js?v=3.0-2212261747';
-import { THEMES, THEME_KEY, THEME_UPDATED_AT_KEY } from './config.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { parseDateTimeMs } from './entry-meta.js?v=3.0-2212261747';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
+import { reportError } from './ui-common.js?v=3.0-2312260913';
+import { THEMES, THEME_KEY, THEME_UPDATED_AT_KEY } from './config.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { parseDateTimeMs } from './entry-meta.js?v=3.0-2312260913';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
 
 export function getSavedTheme() {
   try {
@@ -22,6 +22,9 @@ function applyTheme(themeName, save = true, options = {}) {
   document.body.dataset.theme = safeTheme;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute('content', THEMES[safeTheme].color);
+  try {
+    globalThis.BilansNativeUI?.setSystemBars?.(safeTheme === 'dark', THEMES[safeTheme].color);
+  } catch (_) { /* poza APK Androida mostek nie istnieje */ }
   if (el.themeSelect) el.themeSelect.value = safeTheme;
   for (const card of el.themeCards || []) {
     card.classList.toggle('active', card.dataset.themeOption === safeTheme);

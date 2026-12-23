@@ -1,23 +1,23 @@
-import { applyBilansAiAnalysis, callBilansAi, renderModelSuggestionHtml, requestModelSuggestions, scrollToParseResult } from './ai-parse.js?v=3.0-2212261747';
-import { getAiSettings, isExternalAiEnabled } from './ai-settings.js?v=3.0-2212261747';
-import { estimateBilansAiConfidence, getAllCategories, normalizeStandardBilansCategory } from './categories.js?v=3.0-2212261747';
-import { SCOPES, normalizeScope } from './config.js?v=3.0-2212261747';
-import { addManyEntries, deleteManyEntries, ensureDatabaseReady } from './db.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { getDeviceId, makeSyncId, stripLocalId } from './entry-meta.js?v=3.0-2212261747';
-import { isValidDateISO } from './entry-move.js?v=3.0-2212261747';
-import { reloadEntries } from './form.js?v=3.0-2212261747';
-import { learnFromParsedEntries } from './learning.js?v=3.0-2212261747';
-import { formatMoney, normalizeTags } from './money.js?v=3.0-2212261747';
-import { parseLooseAmount, parseNaturalText } from './parser.js?v=3.0-2212261747';
-import { summarize } from './reports.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { confirmDuplicatesBeforeSave, hasInventory, inventoryOptions, learnFromSavedDrafts, refineDraftSuggestions, storeOptionsHtml, suggestForDraft } from './semantic.js?v=3.0-2212261747';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
-import { resolveReportGroup } from './tag-rules.js?v=3.0-2212261747';
-import { escapeHtml, formatInventoryConfidence, isNetworkAvailable, reportError, showMessage, showUndoToast } from './ui-common.js?v=3.0-2212261747';
-import { renderVoicePreview, setVoiceButtonsState } from './voice.js?v=3.0-2212261747';
-import { getWeekday } from './years.js?v=3.0-2212261747';
+import { applyBilansAiAnalysis, callBilansAi, renderModelSuggestionHtml, requestModelSuggestions, scrollToParseResult } from './ai-parse.js?v=3.0-2312260913';
+import { getAiSettings, isExternalAiEnabled } from './ai-settings.js?v=3.0-2312260913';
+import { estimateBilansAiConfidence, getAllCategories, normalizeStandardBilansCategory } from './categories.js?v=3.0-2312260913';
+import { SCOPES, normalizeScope } from './config.js?v=3.0-2312260913';
+import { addManyEntries, deleteManyEntries, ensureDatabaseReady } from './db.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { getDeviceId, makeSyncId, stripLocalId } from './entry-meta.js?v=3.0-2312260913';
+import { isValidDateISO } from './entry-move.js?v=3.0-2312260913';
+import { reloadEntries } from './form.js?v=3.0-2312260913';
+import { learnFromParsedEntries } from './learning.js?v=3.0-2312260913';
+import { formatMoney, normalizeTags } from './money.js?v=3.0-2312260913';
+import { parseLooseAmount, parseNaturalText } from './parser.js?v=3.0-2312260913';
+import { summarize } from './reports.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { confirmDuplicatesBeforeSave, hasInventory, inventoryOptions, learnFromSavedDrafts, refineDraftSuggestions, storeOptionsHtml, suggestForDraft } from './semantic.js?v=3.0-2312260913';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
+import { resolveReportGroup } from './tag-rules.js?v=3.0-2312260913';
+import { escapeHtml, formatInventoryConfidence, isNetworkAvailable, reportError, showMessage, showUndoToast } from './ui-common.js?v=3.0-2312260913';
+import { renderVoicePreview, setVoiceButtonsState } from './voice.js?v=3.0-2312260913';
+import { getWeekday } from './years.js?v=3.0-2312260913';
 
 function optionsHtml(values, selectedValue) {
   const selected = String(selectedValue ?? '');
@@ -409,12 +409,14 @@ function renderParseCard(entry, index, count) {
 
 export function renderParsePreview() {
   if (!state.parsedDrafts.length) {
-    el.parsePreview.innerHTML = '<div class="empty-state">Brak rozpoznanych pozycji.</div>';
+    el.parsePreview.innerHTML = '';
+    el.parsePreview.classList.add('hidden');
     setParsedSaveButtonsState(false);
     if (state.parseSaveInProgress) setParsedSaveInProgress(true);
     return;
   }
 
+  el.parsePreview.classList.remove('hidden');
   el.parsePreview.innerHTML = '<div class="parse-summary parse-summary-modern" id="parseSummaryText">' + renderParseSummaryHtml() + '</div>'
     + state.parsedDrafts.map((entry, index) => renderParseCard(entry, index, state.parsedDrafts.length)).join('')
     + '<datalist id="storeOptions">' + storeOptionsHtml() + '</datalist>';

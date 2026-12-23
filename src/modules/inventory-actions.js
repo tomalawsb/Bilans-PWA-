@@ -1,9 +1,9 @@
-import { getInventoryAnalysis, getInventoryItems, getInventoryMovements, getInventoryPending, inferInventoryCategory, inventoryProductKey, normalizeInventoryCategory, normalizeInventoryProductName, saveInventoryAnalysis, saveInventoryItems, saveInventoryMovements, saveInventoryPending } from './inventory-store.js?v=3.0-2212261747';
-import { renderInventory } from './inventory-ui.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
-import { escapeHtml, normalizeInventoryConfidence, promptTextDialog, showMessage } from './ui-common.js?v=3.0-2212261747';
-import { todayISO } from './years.js?v=3.0-2212261747';
+import { getInventoryAnalysis, getInventoryItems, getInventoryMovements, getInventoryPending, inferInventoryCategory, inventoryProductKey, normalizeInventoryCategory, normalizeInventoryProductName, saveInventoryAnalysis, saveInventoryItems, saveInventoryMovements, saveInventoryPending } from './inventory-store.js?v=3.0-2312260913';
+import { renderInventory } from './inventory-ui.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
+import { escapeHtml, normalizeInventoryConfidence, promptTextDialog, showMessage } from './ui-common.js?v=3.0-2312260913';
+import { todayISO } from './years.js?v=3.0-2312260913';
 
 function createInventoryMovement({ entryKey = '', entryHash = '', entry = null, action = 'korekta_reczna', product, quantity, unit = 'szt', unitCost = 0, category = '', confidence = 1, reason = '', sourceDescription = 'Korekta ręczna magazynu' }) {
   const now = new Date().toISOString();

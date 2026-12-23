@@ -1,21 +1,21 @@
 // Połączenie modelu znaczeniowego (window.BilansEmbed) z programem: pamięć wektorów, indeksowanie w tle,
 // podpowiedzi sklepu i magazynu, wyszukiwanie po znaczeniu, wykrywanie duplikatów.
 // Każda funkcja ma rezerwę bez modelu (dopasowanie tekstowe) i nigdy nie blokuje zapisu ani interfejsu.
-import { deleteEntry, saveEntry } from './db.js?v=3.0-2212261747';
-import { findDuplicatePairs, findDuplicatesForNew, mergeEntries, pairKey, textsNeedingVectors } from './duplicates.js?v=3.0-2212261747';
-import { rememberDeletedEntry } from './entry-meta.js?v=3.0-2212261747';
-import { reloadEntries } from './form.js?v=3.0-2212261747';
-import { getInventoryItems } from './inventory-store.js?v=3.0-2212261747';
-import { kvGet, kvSet } from './kv-store.js?v=3.0-2212261747';
-import { formatMoney } from './money.js?v=3.0-2212261747';
-import { recentHistory } from './neighbors.js?v=3.0-2212261747';
-import { entryMeaningText, rankEntriesByMeaning, rankEntriesByText, scorePercent, SEARCH_THRESHOLD } from './semantic-search.js?v=3.0-2212261747';
-import { fold, textSimilarity } from './text-match.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { learnAliases, matchInventory, matchStore, storeCandidates } from './store-match.js?v=3.0-2212261747';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
-import { confirmDialog, escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2212261747';
-import { cosine, createVectorStore } from './vector-store.js?v=3.0-2212261747';
+import { deleteEntry, saveEntry } from './db.js?v=3.0-2312260913';
+import { findDuplicatePairs, findDuplicatesForNew, mergeEntries, pairKey, textsNeedingVectors } from './duplicates.js?v=3.0-2312260913';
+import { rememberDeletedEntry } from './entry-meta.js?v=3.0-2312260913';
+import { reloadEntries } from './form.js?v=3.0-2312260913';
+import { getInventoryItems } from './inventory-store.js?v=3.0-2312260913';
+import { kvGet, kvSet } from './kv-store.js?v=3.0-2312260913';
+import { formatMoney } from './money.js?v=3.0-2312260913';
+import { recentHistory } from './neighbors.js?v=3.0-2312260913';
+import { entryMeaningText, rankEntriesByMeaning, rankEntriesByText, scorePercent, SEARCH_THRESHOLD } from './semantic-search.js?v=3.0-2312260913';
+import { fold, textSimilarity } from './text-match.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { learnAliases, matchInventory, matchStore, storeCandidates } from './store-match.js?v=3.0-2312260913';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
+import { confirmDialog, escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2312260913';
+import { cosine, createVectorStore } from './vector-store.js?v=3.0-2312260913';
 
 export const STORE_ALIASES_KEY = 'embedStoreAliases';
 export const INVENTORY_ALIASES_KEY = 'embedInventoryAliases';

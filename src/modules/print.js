@@ -1,11 +1,11 @@
-import { CALENDAR_MONTHS_PL, buildMonthKey, entriesForDate, entriesForYear, getHeatLevel, getHeatTone, getHeatValueForTone, splitMonthKey, summarizeDayActivity } from './calendar.js?v=3.0-2212261747';
-import { formatScope } from './config.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { formatMoney } from './money.js?v=3.0-2212261747';
-import { summarize, summarizePayout } from './reports.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { downloadBlob, escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2212261747';
-import { getWeekday, todayISO } from './years.js?v=3.0-2212261747';
+import { CALENDAR_MONTHS_PL, buildMonthKey, entriesForDate, entriesForYear, getHeatLevel, getHeatTone, getHeatValueForTone, splitMonthKey, summarizeDayActivity } from './calendar.js?v=3.0-2312260913';
+import { formatScope } from './config.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { formatMoney } from './money.js?v=3.0-2312260913';
+import { summarize, summarizePayout } from './reports.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { downloadBlob, escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2312260913';
+import { getWeekday, todayISO } from './years.js?v=3.0-2312260913';
 
 function canvasToBlob(canvas) {
   return new Promise(resolve => canvas.toBlob(blob => resolve(blob), 'image/png'));

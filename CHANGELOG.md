@@ -2,6 +2,23 @@
 
 Historia zmian. Aktualny stan projektu: [RAPORT_PROGRAMISTY.md](RAPORT_PROGRAMISTY.md).
 
+## 3.0 v23.12.26.0913 (23.12.2026)
+
+**Poprawki wyglądu, kontrastu pól i dolnej belki na Androidzie**
+
+- **Dolna belka i bezpieczne marginesy (Android / PWA):** dodano obsługę wcięć systemowych w natywnym `tools/android/MainActivity.java` (`ViewCompat.setOnApplyWindowInsetsListener` dla paska stanu, wcięcia ekranu, paska nawigacji 3-przyciskowej i gestów oraz klawiatury, plus synchronizacja motywu pasków przez `BilansNativeUI`). W CSS wprowadzono zmienne `--safe-top` i `--safe-bottom`, dzięki czemu dolna belka zakładek, pływający pasek „Zatwierdź pozycję”, menu „Więcej” i komunikaty zawsze mieszczą się ponad nawigacją systemową i nie zachodzą na siebie.
+- **Czytelność ekranu pozycji i kontrast w całej aplikacji:** naprawiono zbyt szeroką regułę stylowania przycisków w `src/styles.css`, która nadawała kafelkom pól pozycji (`.parse-tile-toggle`) i pustym dniom kalendarza (`.year-day`) ciemne tło akcentu. Pola „Kategoria”, „Ilość”, „Typ”, „Kwota”, „Data”, „Płatność”, „Rodzaj”, „Sklep”, „Magazyn” i „Opis” mają teraz jasne tło z wyraźnymi podpisami i wartościami (kontrast zgodny z WCAG AA w trybie jasnym i ciemnym), bez łamania słowa „Przychód” na dwie linie i bez ucinania daty.
+- **Profesjonalna paleta kolorów i przyciski:** zastąpiono cukierkowe, jaskrawe odcienie stonowaną, profesjonalną paletą finansową we wszystkich motywach (w tym domyślnym klasycznym i diamentowym). Przyciski główne, pomocnicze, ostrzegawcze i aktywna zakładka zyskały subtelne gradienty, delikatny połysk górnej krawędzi i lekką głębię przy pełnej czytelności napisów.
+
+## 3.0 v23.12.26.0718 (23.12.2026)
+
+**Naprawa eksportu kopii danych (JSON) i odświeżenie wyglądu**
+
+- **Eksport kopii JSON (PC, PWA i Android APK):** w trybie lokalnym usunięto blokadę brakujących lat bufora — pełna kopia lokalna zawsze się generuje bez komunikatu o połączeniu z internetem; w trybie Dropbox przy braku części lat offline pojawia się okno z opcją zapisania kopii lokalnej bez brakujących lat.
+- **Okno zapisu kopii:** dodano awaryjny przycisk „Kopiuj JSON” do schowka, usunięto przedwczesne zamykanie okna przed arkuszem udostępniania, błędy eksportu pokazują się w oknie dialogowym, a w aplikacji Android APK zapis trafia bezpośrednio do folderu Pobrane przez natywny mostek (`BilansNativeExport`).
+- **Wygląd i typografia:** nowa czysta paleta kolorów (neutralne jasne tło, białe karty, jeden kolor akcentu, kolor kafelka bilansu zawsze zgodny ze znakiem kwoty), spójna 6-stopniowa skala czcionek, czytelne nieaktywne przyciski, bardziej zwarty ekran Start (pole „Nowy wpis” widoczne bez przewijania), skrócone imieniny w nagłówku, czystsza Historia z menu akcji `⋯`, zwijane sekcje w Ustawieniach, brak nakładania się komunikatów na pasek Raportów oraz ograniczona szerokość na komputerze.
+- **Porządki w kodzie:** usunięto 5 nieużywanych funkcji w `src/modules/parser.js` (ESLint: 0 błędów) i zlikwidowano zbędne zapytania `/api/embed/status` w aplikacji natywnej.
+
 ## 3.0 v17.12.26.0725 (17.12.2026)
 
 Główny numer wersji: **3.0** (wcześniej 164). Android: `versionName 3.0`, `versionCode 165`, plik `Bilans-3.0.apk`.

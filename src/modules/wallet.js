@@ -1,17 +1,17 @@
-import { safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2212261747';
-import { categoryKey, getCustomCategoriesUpdatedAt, isKnownCategory, refreshCategorySelects, renderCustomCategoriesList, sanitizeCategoryName, saveCustomCategories, uniqueCategoryList } from './categories.js?v=3.0-2212261747';
-import { CATEGORIES, LEGACY_WALLET_MONTHS_KEY, WALLET_STATE_KEY, WALLET_YEAR_SUMMARIES_KEY } from './config.js?v=3.0-2212261747';
-import { getEntriesForYears } from './db.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { parseDateTimeMs } from './entry-meta.js?v=3.0-2212261747';
-import { formatMoney } from './money.js?v=3.0-2212261747';
-import { parseLooseAmount } from './parser.js?v=3.0-2212261747';
-import { DEFAULT_MAIN_REPORT_SETTINGS, getMainReportSettings, normalizeMainReportTileOrder, renderMainReportSettings, saveMainReportSettings } from './reports.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
-import { confirmDialog, escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2212261747';
-import { activeAnchor, addAnchor, addMove, anchorKey, balanceFrom, cashEntriesAfterAnchor, cashFlowInRange, computeWalletBalance, isCashPayment, localDateOf, makeAnchor, makeMove, mergeWalletStates, movesAfterAnchor, normalizeWalletState, removeWalletItem, sumCash, sumMoves } from './wallet-calc.js?v=3.0-2212261747';
-import { getCachedDataYears, getDirtyDataYears, normalizeDataYear, registerKnownDataYears, todayISO } from './years.js?v=3.0-2212261747';
+import { safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2312260913';
+import { categoryKey, getCustomCategoriesUpdatedAt, isKnownCategory, refreshCategorySelects, renderCustomCategoriesList, sanitizeCategoryName, saveCustomCategories, uniqueCategoryList } from './categories.js?v=3.0-2312260913';
+import { CATEGORIES, LEGACY_WALLET_MONTHS_KEY, WALLET_STATE_KEY, WALLET_YEAR_SUMMARIES_KEY } from './config.js?v=3.0-2312260913';
+import { getEntriesForYears } from './db.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { parseDateTimeMs } from './entry-meta.js?v=3.0-2312260913';
+import { formatMoney } from './money.js?v=3.0-2312260913';
+import { parseLooseAmount } from './parser.js?v=3.0-2312260913';
+import { DEFAULT_MAIN_REPORT_SETTINGS, getMainReportSettings, normalizeMainReportTileOrder, renderMainReportSettings, saveMainReportSettings } from './reports.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
+import { confirmDialog, escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2312260913';
+import { activeAnchor, addAnchor, addMove, anchorKey, balanceFrom, cashEntriesAfterAnchor, cashFlowInRange, computeWalletBalance, isCashPayment, localDateOf, makeAnchor, makeMove, mergeWalletStates, movesAfterAnchor, normalizeWalletState, removeWalletItem, sumCash, sumMoves } from './wallet-calc.js?v=3.0-2312260913';
+import { getCachedDataYears, getDirtyDataYears, normalizeDataYear, registerKnownDataYears, todayISO } from './years.js?v=3.0-2312260913';
 
 export { isCashPayment };
 
@@ -245,11 +245,12 @@ export function renderWalletReport(range = lastFlowRange) {
   const summary = summarizeWallet();
 
   if (el.startWalletBalance) {
-    el.startWalletBalance.textContent = summary.configured ? formatMoney(summary.balance) : '—';
-    el.startWalletBalance.classList.toggle('amount-expense', summary.balance < 0);
+    el.startWalletBalance.textContent = summary.configured ? formatMoney(summary.balance) : 'Ustaw stan';
+    el.startWalletBalance.classList.toggle('amount-expense', summary.configured && summary.balance < 0);
+    el.startWalletBalance.classList.toggle('wallet-unset-cta', !summary.configured);
   }
   if (el.startWalletDetails) {
-    el.startWalletDetails.textContent = summary.configured ? 'Ciągły · gotówka' : 'Ustaw stan w Raportach';
+    el.startWalletDetails.textContent = summary.configured ? 'Ciągły · gotówka' : 'Gotówka · dotknij';
   }
 
   if (!el.walletReport) return;

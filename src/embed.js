@@ -11,8 +11,9 @@
   const installedKey = 'bilans-embed-browser-installed-v1';
   const loadingKey = 'bilans-embed-browser-loading-v1';
   const crashKey = 'bilans-embed-browser-crash-v1';
-  const WORKER_URL = './src/embed-worker.js?v=3.0-2212261747';
-  const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && location.protocol === 'http:';
+  const WORKER_URL = './src/embed-worker.js?v=3.0-2312260913';
+  const isNativeApp = Boolean(window.BilansNativeExport || window.Capacitor?.isNativePlatform?.());
+  const local = !isNativeApp && ['127.0.0.1', 'localhost'].includes(location.hostname) && location.protocol === 'http:';
   const core = window.BilansEmbedCore;
   const nav = globalThis.navigator || {};
   const fmt = bytes => (core ? core.formatBytes(bytes) : bytes + ' B');
@@ -48,6 +49,7 @@
   let desktopInfo = null;        // odpowiedź /api/embed/status (komputer)
   let desktopChecked = false;
   let desktopCheckedAt = 0;
+  let desktopStatusPromise = null;
 
   const preferredVariant = () => store.get(variantKey) || 'auto';
   const currentVariant = () => (core ? core.chooseVariant(nav.deviceMemory, preferredVariant()) : 'fp32');
@@ -108,16 +110,20 @@
   // ---------- komputer: lokalna usługa ----------
   async function desktopStatus() {
     if (!local) return null;
-    // Brak usługi (np. serwer testowy) sprawdzamy ponownie najwcześniej po 60 s – bez zalewu żądań i błędów 404.
     if (desktopChecked && (desktopInfo || Date.now() - desktopCheckedAt < 60000)) return desktopInfo;
-    try {
-      const response = await fetch('/api/embed/status', { cache: 'no-store', credentials: 'same-origin' });
-      desktopInfo = response.ok ? await response.json() : null;
-      if (desktopInfo && !(desktopInfo.available && desktopInfo.token)) desktopInfo = null;
-    } catch (_) { desktopInfo = null; }
-    desktopChecked = true;
-    desktopCheckedAt = Date.now();
-    return desktopInfo;
+    if (desktopStatusPromise) return desktopStatusPromise;
+    desktopStatusPromise = (async () => {
+      try {
+        const response = await fetch('/api/embed/status', { cache: 'no-store', credentials: 'same-origin' });
+        desktopInfo = response.ok ? await response.json() : null;
+        if (desktopInfo && !(desktopInfo.available && desktopInfo.token)) desktopInfo = null;
+      } catch (_) { desktopInfo = null; }
+      desktopChecked = true;
+      desktopCheckedAt = Date.now();
+      desktopStatusPromise = null;
+      return desktopInfo;
+    })();
+    return desktopStatusPromise;
   }
 
   function decodeVectors(list) {

@@ -1,11 +1,11 @@
-import { applyBilansAiRules, inferStandardBilansCategoryFromText, isKnownCategory, normalizeKnownCategory, normalizeStandardBilansCategory } from './categories.js?v=3.0-2212261747';
-import { normalizeScope } from './config.js?v=3.0-2212261747';
-import { getDeviceId, makeSyncId } from './entry-meta.js?v=3.0-2212261747';
-import { isValidDateISO } from './entry-move.js?v=3.0-2212261747';
-import { applyLearningToEntry, levenshteinDistance, normalizeText } from './learning.js?v=3.0-2212261747';
-import { cleanEntryTags, normalizeTags } from './money.js?v=3.0-2212261747';
-import { enrichEntryWithTagRules } from './tag-rules.js?v=3.0-2212261747';
-import { getWeekday, todayISO } from './years.js?v=3.0-2212261747';
+import { applyBilansAiRules, inferStandardBilansCategoryFromText, isKnownCategory, normalizeKnownCategory, normalizeStandardBilansCategory } from './categories.js?v=3.0-2312260913';
+import { normalizeScope } from './config.js?v=3.0-2312260913';
+import { getDeviceId, makeSyncId } from './entry-meta.js?v=3.0-2312260913';
+import { isValidDateISO } from './entry-move.js?v=3.0-2312260913';
+import { applyLearningToEntry, levenshteinDistance, normalizeText } from './learning.js?v=3.0-2312260913';
+import { cleanEntryTags, normalizeTags } from './money.js?v=3.0-2312260913';
+import { enrichEntryWithTagRules } from './tag-rules.js?v=3.0-2312260913';
+import { getWeekday, todayISO } from './years.js?v=3.0-2312260913';
 
 export const ZLOTY_WORDS = 'złotych|zlotych|złoty|zloty|złote|zlote|zł|zl|pln';
 export const GROSZ_WORDS = 'groszy|grosze|grosz|gr';
@@ -196,28 +196,6 @@ export function parseDateFromText(text) {
   return parseExplicitDateFromText(text) || todayISO();
 }
 
-function parseDateForAmount(source, amountIndex, segmentStart = 0) {
-  const text = String(source ?? '');
-  const index = Math.max(0, Number(amountIndex) || 0);
-  const segmentStartIndex = Math.max(0, Number(segmentStart) || 0);
-  const lineStart = Math.max(text.lastIndexOf('\n', index), text.lastIndexOf(';', index));
-  const nextLineBreak = text.indexOf('\n', index);
-  const nextSemicolon = text.indexOf(';', index);
-  const lineEndCandidates = [nextLineBreak, nextSemicolon].filter(pos => pos >= 0);
-  const lineEnd = lineEndCandidates.length ? Math.min(...lineEndCandidates) : text.length;
-  const localStart = Math.max(lineStart + 1, segmentStartIndex);
-  const sameLine = text.slice(localStart, lineEnd);
-  const sameLineDate = parseExplicitDateFromText(sameLine);
-  if (sameLineDate) return sameLineDate;
-
-  const previousParts = text.slice(0, index).split(/[;,\n]/).reverse();
-  for (const part of previousParts) {
-    const date = parseExplicitDateFromText(part);
-    if (date) return date;
-  }
-
-  return parseDateFromText(sameLine || text);
-}
 
 // Słownik kategorii parsera lokalnego. Słowa porównujemy po „złożeniu” tekstu
 // (małe litery, bez polskich znaków) i od początku wyrazu, z tolerancją końcówek
@@ -580,43 +558,6 @@ function findAmountMatches(text) {
   return matches.sort((a, b) => a.index - b.index);
 }
 
-function takeBeforeDescription(text, from, to) {
-  let part = text.slice(from, to);
-  const separatorMatches = [...part.matchAll(/(?:[;\n,]|\s+(?:i|oraz|plus)\s+)/giu)];
-  const lastSeparator = separatorMatches.at(-1);
-  if (lastSeparator) part = part.slice(lastSeparator.index + lastSeparator[0].length);
-  return cleanDescription(part);
-}
-
-function takeAfterDescription(text, from, to) {
-  // Nie ucinamy opisu po przecinku ani po „i”, bo dyktowanie często daje:
-  // „100 zł przychód, naprawa telewizora i fotela masującego”.
-  // Granicą kolejnej pozycji jest następna rozpoznana kwota, średnik albo nowa linia.
-  let part = text.slice(from, to);
-  const firstHardSeparator = part.search(/[;\n]/);
-  if (firstHardSeparator >= 0) part = part.slice(0, firstHardSeparator);
-  return cleanDescription(part);
-}
-
-function takeBeforeContext(text, from, to) {
-  let part = text.slice(from, to);
-  const separatorMatches = [...part.matchAll(/(?:[;\n,]|\s+(?:i|oraz|plus)\s+)/giu)];
-  const lastSeparator = separatorMatches.at(-1);
-  if (lastSeparator) part = part.slice(lastSeparator.index + lastSeparator[0].length);
-  return part.replace(/^[\s,.;:–—-]+|[\s,.;:–—-]+$/g, '').trim();
-}
-
-function takeAfterContext(text, from, to) {
-  let part = text.slice(from, to);
-  const firstHardSeparator = part.search(/[;\n]/);
-  if (firstHardSeparator >= 0) part = part.slice(0, firstHardSeparator);
-
-  // Jeżeli po kwocie jest tylko znacznik następnej pozycji, np. „wydatek domowy”,
-  // nie dopinamy go do bieżącej pozycji, bo psuje rodzaj i kategorię.
-  if (!cleanDescription(part)) return '';
-
-  return part.replace(/^[\s,.;:–—-]+|[\s,.;:–—-]+$/g, '').trim();
-}
 
 // ===== Jawne polecenia użytkownika (etap 1 i 4 potoku rozpoznawania) =====
 // Kolejność potoku: tekst → jawne polecenia → parser lokalny → AI → ponowne

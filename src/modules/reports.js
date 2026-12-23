@@ -1,12 +1,12 @@
-import { getAllCategories, normalizeKnownCategory } from './categories.js?v=3.0-2212261747';
-import { MAIN_REPORT_SETTINGS_KEY } from './config.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { formatMoney, fromCents, sumMoney, toCents } from './money.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
-import { isFirmEntry, isHomeExpense } from './report-calc.js?v=3.0-2212261747';
-import { escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2212261747';
-import { monthKey, todayISO } from './years.js?v=3.0-2212261747';
+import { getAllCategories, normalizeKnownCategory } from './categories.js?v=3.0-2312260913';
+import { MAIN_REPORT_SETTINGS_KEY } from './config.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { formatMoney, fromCents, sumMoney, toCents } from './money.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
+import { isFirmEntry, isHomeExpense } from './report-calc.js?v=3.0-2312260913';
+import { escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2312260913';
+import { monthKey, todayISO } from './years.js?v=3.0-2312260913';
 
 export function summarize(entries) {
   let incomeCents = 0;
@@ -211,8 +211,10 @@ export function renderMainReport() {
 
   const reportEntries = getMainReportEntries();
 
+  const mainReportWrap = el.mainReport.closest('.start-main-report');
   if (!reportEntries.length) {
-    el.mainReport.innerHTML = '<div class="empty-state">Brak danych do raportu głównego.</div>';
+    el.mainReport.innerHTML = '';
+    if (mainReportWrap) mainReportWrap.classList.add('hidden');
     return;
   }
 
@@ -275,9 +277,8 @@ export function renderMainReport() {
     .map(key => rows.get(key))
     .filter(Boolean);
 
-  el.mainReport.innerHTML = orderedRows.length
-    ? orderedRows.join('')
-    : '<div class="empty-state">Wszystkie kafelki raportu głównego są ukryte. Zmień to w sekcji Więcej → Kategorie i raport.</div>';
+  if (mainReportWrap) mainReportWrap.classList.toggle('hidden', !orderedRows.length);
+  el.mainReport.innerHTML = orderedRows.join('');
 }
 
 function saveVisibleMainReportOrder() {
@@ -381,11 +382,18 @@ export function renderSummary() {
   };
 
   setAmount(el.monthBalance, monthSummary.balance, true);
+  const monthCard = el.monthBalance?.closest?.('.month-start-card');
+  if (monthCard) {
+    monthCard.classList.toggle('balance-positive', monthSummary.balance > 0);
+    monthCard.classList.toggle('balance-negative', monthSummary.balance < 0);
+  }
   setText(el.monthDetails, new Intl.DateTimeFormat('pl-PL', { month: 'long', year: 'numeric' }).format(new Date(currentMonth + '-15T12:00:00')));
   setAmount(el.allBalance, payoutSummary.balance, true);
   setText(el.allDetails, 'na czysto');
   setAmount(el.startIncome, monthSummary.income);
+  if (el.startIncome) el.startIncome.classList.toggle('amount-income', monthSummary.income > 0);
   setAmount(el.startExpense, monthSummary.expense);
+  if (el.startExpense) el.startExpense.classList.toggle('amount-expense', monthSummary.expense > 0);
   renderRecentEntries();
 }
 

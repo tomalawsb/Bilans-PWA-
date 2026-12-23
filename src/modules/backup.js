@@ -1,16 +1,16 @@
-import { clearEntries, getAllEntries } from './db.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { downloadDropboxYear, getStorageMode, hasDropboxConnection, makeExportPayload, syncDropboxStructuredData, updateCloudUi, uploadLocalStateToDropbox } from './dropbox.js?v=3.0-2212261747';
-import { markDropboxForceLocalUpload, rememberDeletedEntries } from './entry-meta.js?v=3.0-2212261747';
-import { reloadEntries, resetForm } from './form.js?v=3.0-2212261747';
-import { buildImportPreview, confirmImportPreview, formatImportResultMessage, importableEntries, importPayload, renderImportPreview } from './import.js?v=3.0-2212261747';
-import { duplicateChoiceDialog, duplicateEntryLine, findImportDuplicates } from './semantic.js?v=3.0-2212261747';
-import { migrateInventoryLocalStorage } from './inventory-store.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
-import { confirmDialog, isNetworkAvailable, savePreparedFileDialog, showMessage } from './ui-common.js?v=3.0-2212261747';
-import { refreshWalletYearSummariesFromDatabase } from './wallet.js?v=3.0-2212261747';
-import { getCachedDataYears, getKnownDataYears, todayISO } from './years.js?v=3.0-2212261747';
+import { clearEntries, getAllEntries } from './db.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { downloadDropboxYear, getStorageMode, hasDropboxConnection, makeExportPayload, syncDropboxStructuredData, updateCloudUi, uploadLocalStateToDropbox } from './dropbox.js?v=3.0-2312260913';
+import { markDropboxForceLocalUpload, rememberDeletedEntries } from './entry-meta.js?v=3.0-2312260913';
+import { reloadEntries, resetForm } from './form.js?v=3.0-2312260913';
+import { buildImportPreview, confirmImportPreview, formatImportResultMessage, importableEntries, importPayload, renderImportPreview } from './import.js?v=3.0-2312260913';
+import { duplicateChoiceDialog, duplicateEntryLine, findImportDuplicates } from './semantic.js?v=3.0-2312260913';
+import { migrateInventoryLocalStorage } from './inventory-store.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
+import { alertDialog, confirmDialog, isNetworkAvailable, savePreparedFileDialog, showMessage } from './ui-common.js?v=3.0-2312260913';
+import { refreshWalletYearSummariesFromDatabase } from './wallet.js?v=3.0-2312260913';
+import { getCachedDataYears, getKnownDataYears, markDataYearsCached, normalizeDataYear, todayISO } from './years.js?v=3.0-2312260913';
 
 export function setupFirstRunMode() {
   const mode = getStorageMode();
@@ -18,9 +18,13 @@ export function setupFirstRunMode() {
 }
 
 export async function exportJson() {
-  const canRefreshDropbox = getStorageMode() === 'dropbox' && hasDropboxConnection() && isNetworkAvailable();
+  const isDropboxMode = getStorageMode() === 'dropbox';
+  const canRefreshDropbox = isDropboxMode && hasDropboxConnection() && isNetworkAvailable();
   if (canRefreshDropbox) {
-    if (state.dropboxSyncBusy) throw new Error('Trwa synchronizacja Dropbox. Poczekaj chwilę i ponów zapis kopii.');
+    if (state.dropboxSyncBusy) {
+      await alertDialog('Trwa synchronizacja Dropbox. Poczekaj chwilę i ponów zapis kopii.', { title: 'Synchronizacja w toku' });
+      return;
+    }
     state.dropboxSyncBusy = true;
     try {
       await syncDropboxStructuredData({ allKnownYears: true, allLocalYears: true });
@@ -33,38 +37,82 @@ export async function exportJson() {
       }
     }
   }
-  const missingYears = [...getKnownDataYears()].filter(year => !getCachedDataYears().has(year));
-  if (missingYears.length && getStorageMode() === 'dropbox' && hasDropboxConnection() && isNetworkAvailable()) {
-    for (const year of missingYears) await downloadDropboxYear(year, { silent: true });
+
+  let skippedCloudYears = [];
+  if (isDropboxMode) {
+    const missingYears = [...getKnownDataYears()].filter(year => !getCachedDataYears().has(year));
+    if (missingYears.length && hasDropboxConnection() && isNetworkAvailable()) {
+      for (const year of missingYears) {
+        try { await downloadDropboxYear(year, { silent: true }); } catch (_) { /* obsłużone niżej */ }
+      }
+    }
+    const stillMissing = [...getKnownDataYears()].filter(year => !getCachedDataYears().has(year));
+    if (stillMissing.length) {
+      const proceedPartial = await confirmDialog(
+        `Nie udało się pobrać z chmury lat: ${stillMissing.join(', ')}. Możesz zapisać kopię lokalną bez tych lat albo anulować i spróbować ponownie po połączeniu z internetem.`,
+        {
+          title: 'Brak części lat z chmury',
+          okLabel: `Zapisz kopię lokalną (bez lat: ${stillMissing.join(', ')})`,
+          cancelLabel: 'Anuluj',
+          danger: false
+        }
+      );
+      if (!proceedPartial) {
+        showMessage('Zapis kopii anulowany. Dane w programie są bez zmian.');
+        return;
+      }
+      skippedCloudYears = stillMissing;
+    }
   }
-  const stillMissing = [...getKnownDataYears()].filter(year => !getCachedDataYears().has(year));
-  if (stillMissing.length) {
-    throw new Error(`Pełna kopia wymaga dołączenia lat: ${stillMissing.join(', ')}. Połącz internet i spróbuj ponownie.`);
-  }
+
   const completeEntries = await getAllEntries();
+  if (!isDropboxMode) {
+    const localYears = new Set([todayISO().slice(0, 4)]);
+    for (const entry of completeEntries) {
+      const year = normalizeDataYear(String(entry?.entryDate || '').slice(0, 4));
+      if (year) localYears.add(year);
+    }
+    markDataYearsCached(localYears);
+  }
+
   migrateInventoryLocalStorage({ rebuild: true, skipSync: true });
   await refreshWalletYearSummariesFromDatabase(getCachedDataYears());
   const payload = makeExportPayload(completeEntries);
+  const jsonText = JSON.stringify(payload, null, 2);
 
   const fileName = `portfel-pro-backup-${todayISO()}.json`;
-  // Przygotowanie kopii (synchronizacja, odczyt bazy) trwa dluzej niz gest
-  // uzytkownika, wiec zapis robimy z osobnego przycisku w oknie dialogowym.
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const saved = await savePreparedFileDialog(blob, fileName, {
-    title: 'Kopia danych gotowa',
-    text: `Dotknij „Zapisz kopię”, aby zapisać plik ${fileName} na urządzeniu (folder Pobrane, Dropbox albo menedżer plików).`,
-    okLabel: 'Zapisz kopię'
-  });
+  const blob = new Blob([jsonText], { type: 'application/json' });
+  let saved;
+  try {
+    saved = await savePreparedFileDialog(blob, fileName, {
+      title: 'Kopia danych gotowa',
+      text: `Dotknij „Zapisz kopię”, aby zapisać plik ${fileName} w folderze Pobrane, albo użyj „Kopiuj JSON”, aby skopiować treść kopii do schowka.`,
+      okLabel: 'Zapisz kopię',
+      textContent: jsonText,
+      allowCopy: true
+    });
+  } catch (error) {
+    await alertDialog(error?.message || 'Nie udało się zapisać pliku kopii na urządzeniu.', { title: 'Błąd zapisu kopii', danger: true });
+    return;
+  }
   if (!saved) {
-    showMessage('Zapis kopii anulowany. Dane w programie są bez zmian.', 'error');
+    showMessage('Zapis kopii anulowany. Dane w programie są bez zmian.');
     return;
   }
   const preview = buildImportPreview(payload, { replace: false, applyDeletions: false });
   renderImportPreview(preview, fileName);
-  const freshnessNote = canRefreshDropbox ? 'Sprawdzono wszystkie roczne pliki Dropbox.' : 'Kopia przedstawia pełny lokalny stan dostępny offline.';
-  const saveNote = saved.method === 'share'
-    ? `Kopia zapisana/udostępniona: ${fileName}.`
-    : `Przygotowano kopię ${fileName} — sprawdź powiadomienie o pobraniu, plik w folderze Pobrane.`;
+  const freshnessNote = skippedCloudYears.length
+    ? `Kopia lokalna bez niepobranych lat z Dropboxa: ${skippedCloudYears.join(', ')}.`
+    : canRefreshDropbox
+      ? 'Sprawdzono wszystkie roczne pliki Dropbox.'
+      : 'Kopia przedstawia pełny lokalny stan bazy.';
+  const saveNote = saved.method === 'native'
+    ? `Kopia zapisana w folderze Pobrane: ${saved.location || fileName}.`
+    : saved.method === 'copy'
+      ? `Skopiowano kopię JSON do schowka (${fileName}).`
+      : saved.method === 'share'
+        ? `Kopia udostępniona: ${fileName}.`
+        : `Przekazano kopię ${fileName} do pobrania (folder Pobrane).`;
   showMessage(`${saveNote} Wpisy: ${preview.entriesValid}, ruchy magazynowe: ${preview.inventoryMovements}, do sprawdzenia: ${preview.inventoryPending}. ${freshnessNote}`);
   await reloadEntries();
 }

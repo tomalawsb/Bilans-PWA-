@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f3ea">
+  <meta name="theme-color" content="#F7F7F5">
   <meta name="description" content="Portfel PRO — lokalny rejestr przychodów, wydatków, raportów i kalendarza.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.dropboxapi.com https://content.dropboxapi.com https://nameday.abalin.net https://api.openai.com https://generativelanguage.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none';">
   <title>Portfel PRO</title>
-  <link id="appManifest" rel="manifest" href="./manifest.webmanifest?v=3.0-2212261747">
-  <link rel="icon" href="./icons/favicon.ico?v=3.0-2212261747" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=3.0-2212261747">
-  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=3.0-2212261747">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=3.0-2212261747">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=3.0-2212261747">
-  <link rel="stylesheet" href="./src/styles.css?v=3.0-2212261747">
+  <link id="appManifest" rel="manifest" href="./manifest.webmanifest?v=3.0-2312260913">
+  <link rel="icon" href="./icons/favicon.ico?v=3.0-2312260913" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=3.0-2312260913">
+  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=3.0-2312260913">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=3.0-2312260913">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=3.0-2312260913">
+  <link rel="stylesheet" href="./src/styles.css?v=3.0-2312260913">
 </head>
 <body data-theme="classic">
-  <script src="./src/boot.js?v=3.0-2212261747"></script>
+  <script src="./src/boot.js?v=3.0-2312260913"></script>
   <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
     <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7V6a2 2 0 0 1 2-2h13v3"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><circle cx="16.5" cy="14" r="1" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
@@ -46,7 +46,7 @@
   <main class="app-shell">
     <header class="app-header">
       <div class="brand-block">
-        <img class="app-logo" src="./icons/logo-portfel-pro.png?v=3.0-2212261747" alt="Portfel PRO" width="46" height="46">
+        <img class="app-logo" src="./icons/logo-portfel-pro.png?v=3.0-2312260913" alt="Portfel PRO" width="46" height="46">
         <div>
           <h1>Portfel PRO</h1>
           <p id="todayLabel">&nbsp;</p>
@@ -119,59 +119,59 @@
     <section class="tab-page active" data-tab-page="start">
       <section class="start-tiles" aria-label="Najważniejsze podsumowanie">
         <div class="start-tiles-row start-tiles-main">
-          <article class="summary-card wallet-start-card" data-jump-tab="reports" role="button" tabindex="0" data-help="Gotówka w portfelu – stan ciągły. Kliknij, aby przejść do Raportów i ustawić stan.">
-            <span>W portfelu teraz</span>
-            <strong id="startWalletBalance">0,00 zł</strong>
-            <small id="startWalletDetails">Ciągły · gotówka</small>
-          </article>
           <article class="summary-card primary-summary month-start-card">
-            <span>Ten miesiąc (bilans)</span>
+            <div class="summary-card-top">
+              <span>Ten miesiąc (bilans)</span>
+              <small id="monthDetails">bieżący miesiąc</small>
+            </div>
             <strong id="monthBalance">0,00 zł</strong>
-            <small id="monthDetails">bieżący miesiąc</small>
           </article>
         </div>
         <div class="start-tiles-row start-tiles-small">
-          <article class="summary-card payout-summary-card">
-            <span>Wynik firmy / wypłata</span>
-            <strong id="allBalance">0,00 zł</strong>
-            <small id="allDetails">na czysto</small>
-          </article>
           <article class="summary-card">
             <span>Przychody</span>
-            <strong id="startIncome">0,00 zł</strong>
-            <small>w tym miesiącu</small>
+            <strong id="startIncome" class="amount-income">0,00 zł</strong>
           </article>
           <article class="summary-card">
             <span>Wydatki</span>
-            <strong id="startExpense">0,00 zł</strong>
-            <small>w tym miesiącu</small>
+            <strong id="startExpense" class="amount-expense">0,00 zł</strong>
+          </article>
+          <article class="summary-card payout-summary-card">
+            <span>Wynik firmy</span>
+            <strong id="allBalance">0,00 zł</strong>
+            <small id="allDetails">na czysto</small>
+          </article>
+          <article class="summary-card wallet-start-card" data-jump-tab="reports" role="button" tabindex="0" data-help="Gotówka w portfelu – stan ciągły. Kliknij, aby przejść do Raportów i ustawić stan.">
+            <span>W portfelu teraz</span>
+            <strong id="startWalletBalance">Ustaw stan</strong>
+            <small id="startWalletDetails">Gotówka · dotknij</small>
           </article>
         </div>
       </section>
 
       <div class="start-columns">
       <section class="panel quick-parser-panel main-task-panel">
-        <div class="panel-title-row">
-          <div>
-            <h2><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Nowy wpis</h2>
-            <p>Powiedz albo wpisz, co kupiłeś. Kilka zakupów oddziel przecinkiem.</p>
-          </div>
+        <div class="panel-title-row quick-panel-head">
+          <h2><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Nowy wpis</h2>
+          <details class="how-to-dictate">
+            <summary>Jak dyktować?</summary>
+            <div class="how-to-dictate-body">
+              <p id="quickTextHelp">Przykłady: „zarobek 100 zł ustawienie anteny gotówka”, „firmowe 2 routery po 150 zł przelew”, „prywatnie paliwo 200 zł blik”.</p>
+              <p>Kilka zakupów oddziel przecinkiem. Słowa <b>karta / gotówka / BLIK / przelew</b> oraz <b>firmowe / domowe / prywatnie</b> możesz powiedzieć w dowolnym miejscu zakupu. Bez słowa o płatności wpis idzie jako <b>gotówka</b>.</p>
+            </div>
+          </details>
         </div>
         <label>
           <span class="sr-only">Tekst do rozpoznania</span>
-          <textarea id="quickText" data-help="Wpisz albo podyktuj tekst, np. „Dino 13,50 zł karta” lub „zarobek 100 zł ustawienie anteny”." rows="3" placeholder="np. Dino 13,50 zł karta" aria-describedby="quickTextHelp"></textarea>
+          <textarea id="quickText" data-help="Wpisz albo podyktuj tekst, np. „Dino 13,50 zł karta” lub „zarobek 100 zł ustawienie anteny”." rows="2" placeholder="np. Dino 13,50 zł karta · kilka zakupów oddziel przecinkiem" aria-describedby="quickTextHelp"></textarea>
         </label>
         <p id="embedQuickStatus" class="field-help model-status" role="status" hidden></p>
         <button id="embedRetryButton" type="button" class="ghost" hidden>Ponów podpowiedzi modelu</button>
-        <details class="how-to-dictate"><summary>Jak dyktować?</summary>
-          <p id="quickTextHelp">Przykłady: „zarobek 100 zł ustawienie anteny gotówka”, „firmowe 2 routery po 150 zł przelew”, „prywatnie paliwo 200 zł blik”.</p>
-          <p>Kilka zakupów oddziel przecinkiem. Słowa <b>karta / gotówka / BLIK / przelew</b> oraz <b>firmowe / domowe / prywatnie</b> możesz powiedzieć w dowolnym miejscu zakupu. Bez słowa o płatności wpis idzie jako <b>gotówka</b>. Kwota, którą zapłaciłeś, jest sumą wpisu — cenę za sztukę albo za kilo program wyliczy sam.</p>
-        </details>
         <div class="form-actions parser-actions">
           <button id="startDictateButton" class="secondary" type="button" data-help="Otwiera dyktowanie głosem. Podyktowany tekst trafi do rozpoznania."><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg> Dyktuj</button>
           <button id="parseButton" type="button" data-help="Analizuje wpisany tekst i przygotowuje pozycje do zapisania. Niczego jeszcze nie zapisuje.">Rozpoznaj</button>
         </div>
-        <div id="parsePreview" class="parse-preview"><div class="empty-state">Brak rozpoznanych pozycji.</div></div>
+        <div id="parsePreview" class="parse-preview hidden"></div>
         <div id="parseBottomActions" class="parse-floating-bar hidden" role="region" aria-label="Zatwierdzanie rozpoznanych pozycji">
           <span id="parseFloatingSummary" class="parse-floating-summary" aria-live="polite"></span>
           <button id="addParsedBottomButton" type="button" disabled>Zatwierdź wszystkie</button>
@@ -187,7 +187,7 @@
       </section>
       </div>
 
-      <details class="panel start-main-report">
+      <details class="panel start-main-report hidden">
         <summary>Raport główny (kafelki do ustawienia)</summary>
         <p>Bieżący miesiąc. Widoczność ustawisz w sekcji Więcej → Kategorie i raport. Kolejność zmienisz przeciąganiem: na telefonie i tablecie przytrzymaj dłużej kafelek, a na komputerze złap myszką uchwyt ⠿.</p>
         <div id="mainReport" class="category-report main-report"></div>
@@ -701,7 +701,7 @@
         <div class="panel-title-row">
           <div>
             <h2>Pomoc i instrukcja obsługi</h2>
-            <p>Krótka instrukcja dla Portfel PRO 3.0 v22.12.26.1747.</p>
+            <p>Krótka instrukcja dla Portfel PRO 3.0 v23.12.26.0913.</p>
           </div>
         </div>
 
@@ -831,7 +831,7 @@
             <ol>
               <li>W sekcji <strong>Więcej → Ustawienia</strong> kliknij <strong>Odśwież program</strong>.</li>
               <li>Odśwież stronę w przeglądarce.</li>
-              <li>Jeżeli dalej widzisz starą wersję, otwórz adres z dopiskiem <code>?v=3.0-2212261747</code>.</li>
+              <li>Jeżeli dalej widzisz starą wersję, otwórz adres z dopiskiem <code>?v=3.0-2312260913</code>.</li>
             </ol>
           </article>
         </div>
@@ -929,7 +929,9 @@
 
     <section class="tab-page" data-tab-page="settings">
 
-      <section class="panel app-settings-panel">
+      <details class="panel settings-accordion app-settings-panel" open>
+        <summary class="settings-accordion-summary"><span>Aplikacja i skróty</span></summary>
+        <div class="settings-accordion-body">
         <div class="panel-title-row">
           <div>
             <h2>Aplikacja i skróty</h2>
@@ -942,10 +944,13 @@
           <button id="cacheResetButton" class="ghost" type="button">Odśwież program</button>
         </div>
         <p id="installStatus" class="settings-status">Sprawdzam możliwość instalacji…</p>
-        <p class="app-version-line">Wersja programu: <span id="appVersionBadge" class="version-badge">3.0 v22.12.26.1747</span></p>
-      </section>
+        <p class="app-version-line">Wersja programu: <span id="appVersionBadge" class="version-badge">3.0 v23.12.26.0913</span></p>
+        </div>
+      </details>
 
-      <section class="panel ai-settings-panel">
+      <details class="panel settings-accordion ai-settings-panel">
+        <summary class="settings-accordion-summary"><span>AI / Rozpoznawanie</span></summary>
+        <div class="settings-accordion-body">
         <div class="panel-title-row">
           <div>
             <h2>AI / Rozpoznawanie</h2>
@@ -979,9 +984,12 @@
           </div>
           <div id="aiSettingsStatus" class="settings-status wide"></div>
         </div>
-      </section>
+        </div>
+      </details>
 
-      <section class="panel privacy-settings-panel" aria-labelledby="privacyHeading">
+      <details class="panel settings-accordion privacy-settings-panel" aria-labelledby="privacyHeading">
+        <summary class="settings-accordion-summary"><span>Prywatność – co wychodzi poza urządzenie</span></summary>
+        <div class="settings-accordion-body">
         <h2 id="privacyHeading">Prywatność – co wychodzi poza urządzenie</h2>
         <p>Domyślnie wszystkie dane zostają na tym urządzeniu. Każdą usługę zewnętrzną włączasz osobno.</p>
         <label class="check-row"><input id="privacyExternalAi" type="checkbox" aria-describedby="privacyExternalAiHelp"> Używaj zewnętrznego AI przy „Rozpoznaj”</label>
@@ -997,9 +1005,12 @@
         <div class="form-actions">
           <button id="forgetSecretsButton" class="ghost" type="button">Wyloguj Dropbox i usuń klucz AI</button>
         </div>
-      </section>
+        </div>
+      </details>
 
-      <section class="panel diagnostics-panel" aria-labelledby="diagnosticsHeading">
+      <details class="panel settings-accordion diagnostics-panel" aria-labelledby="diagnosticsHeading">
+        <summary class="settings-accordion-summary"><span>Diagnostyka</span></summary>
+        <div class="settings-accordion-body">
         <h2 id="diagnosticsHeading">Diagnostyka</h2>
         <p id="diagnosticsInfo" class="settings-status" role="status"></p>
         <pre id="diagnosticsLog" class="diagnostics-log" tabindex="0" aria-label="Dziennik błędów"></pre>
@@ -1008,9 +1019,12 @@
           <button id="diagnosticsCopyButton" class="secondary" type="button">Kopiuj raport</button>
           <button id="diagnosticsClearButton" class="ghost" type="button">Wyczyść dziennik</button>
         </div>
-      </section>
+        </div>
+      </details>
 
-      <section class="panel embed-settings-panel">
+      <details class="panel settings-accordion embed-settings-panel">
+        <summary class="settings-accordion-summary"><span>Model znaczeniowy (EmbeddingGemma 2)</span></summary>
+        <div class="settings-accordion-body">
         <h2>Model znaczeniowy (EmbeddingGemma 2)</h2>
         <label><input id="embedEnabled" type="checkbox"> Używaj modelu znaczeniowego do podpowiedzi, dopasowania sklepów i magazynu, wyszukiwania po znaczeniu i wykrywania duplikatów</label>
         <p>Model porównuje znaczenie opisów, np. „biedra” z Biedronką albo „jedzenie na mieście” z pizzą i kebabem. Każdą podpowiedź zatwierdzasz sam; model nie ustala płatności, kwot ani dat, a jawne słowa (firmowe / domowe / prywatnie, karta / gotówka / BLIK) zawsze mają pierwszeństwo. Bez modelu wszystko działa dalej na parserze i dopasowaniu tekstowym.</p>
@@ -1050,9 +1064,12 @@
             <button id="embedLegacyDelete" type="button" class="danger-outline">Usuń stary model E5</button>
           </div>
         </div>
-      </section>
+        </div>
+      </details>
 
-      <section class="panel appearance-panel">
+      <details class="panel settings-accordion appearance-panel">
+        <summary class="settings-accordion-summary"><span>Wygląd programu</span></summary>
+        <div class="settings-accordion-body">
         <div class="panel-title-row">
           <div>
             <h2>Wygląd programu</h2>
@@ -1095,10 +1112,13 @@
             <button class="theme-card" type="button" data-theme-option="dark"><span></span>Ciemny</button>
           </div>
         </div>
-      </section>
+        </div>
+      </details>
 
 
-      <section class="panel danger-zone-panel" aria-labelledby="dangerZoneHeading">
+      <details class="panel settings-accordion danger-zone-panel" aria-labelledby="dangerZoneHeading">
+        <summary class="settings-accordion-summary"><span>Usuwanie danych</span></summary>
+        <div class="settings-accordion-body">
         <div class="panel-title-row">
           <div>
             <h2 id="dangerZoneHeading">Usuwanie danych</h2>
@@ -1109,13 +1129,14 @@
           <button id="clearAllButton" class="danger-outline" type="button" data-help="Usuwa wszystkie wpisy finansowe. Nie usuwa ustawień programu ani połączenia z Dropboxem."><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg> Usuń wszystkie wpisy</button>
           <button id="factoryResetButton" class="danger-outline" type="button" data-help="Pełny reset: usuwa wpisy, ustawienia, połączenie z Dropboxem, cache i lokalną bazę aplikacji."><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg> Ustawienia fabryczne</button>
         </div>
-      </section>
+        </div>
+      </details>
     </section>
   </main>
 
-  <script src="./src/config.js?v=3.0-2212261747"></script>
-  <script src="./src/embed-core.js?v=3.0-2212261747"></script>
-  <script src="./src/embed.js?v=3.0-2212261747"></script>
-  <script src="./src/app.js?v=3.0-2212261747" type="module"></script>
+  <script src="./src/config.js?v=3.0-2312260913"></script>
+  <script src="./src/embed-core.js?v=3.0-2312260913"></script>
+  <script src="./src/embed.js?v=3.0-2312260913"></script>
+  <script src="./src/app.js?v=3.0-2312260913" type="module"></script>
 </body>
 </html>

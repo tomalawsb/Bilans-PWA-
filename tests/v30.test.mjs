@@ -242,3 +242,110 @@ test('import: wykrywa wpisy podobne do już zapisanych', async () => {
     assert.deepEqual(found.map(item => item.index), [0]);
   } finally { state.allEntries = saved; }
 });
+
+
+test('eksport JSON w trybie lokalnym działa bez cachedDataYears i bez błędu o internecie', async () => {
+  const { createRequire } = await import('node:module');
+  try { createRequire(import.meta.url)('fake-indexeddb/auto'); } catch (_) {
+    // Minimalny mock IndexedDB gdy brak fake-indexeddb
+    const rows = [];
+    let nextId = 1;
+    const mkReq = (res) => { const r = { result: res, onsuccess: null, onerror: null }; queueMicrotask(() => r.onsuccess?.({ target: r })); return r; };
+    const store = {
+      add(v) { const rec = { ...v, id: v.id || nextId++ }; rows.push(rec); return mkReq(rec.id); },
+      put(v) { const idx = rows.findIndex(x => x.id === v.id); const rec = { ...v, id: v.id || nextId++ }; if (idx >= 0) rows[idx] = rec; else rows.push(rec); return mkReq(rec.id); },
+      getAll() { return mkReq([...rows]); },
+      clear() { rows.length = 0; return mkReq(undefined); },
+    };
+    const db = {
+      objectStoreNames: { contains: () => true },
+      transaction() {
+        const tx = { objectStore: () => store, oncomplete: null, onerror: null };
+        queueMicrotask(() => tx.oncomplete?.());
+        return tx;
+      },
+    };
+    globalThis.indexedDB = { open() { return mkReq(db); } };
+  }
+  if (!globalThis.localStorage) {
+    const map = new Map();
+    globalThis.localStorage = { getItem: k => map.has(k) ? map.get(k) : null, setItem: (k, v) => map.set(k, String(v)), removeItem: k => map.delete(k), clear: () => map.clear() };
+  }
+  const { exportJson } = await import('../src/modules/backup.js?v=3.0-2312260718');
+  const { openDatabase, saveEntry, clearEntries } = await import('../src/modules/db.js?v=3.0-2312260718');
+  const { state } = await import('../src/modules/state.js?v=3.0-2312260718');
+  const { el } = await import('../src/modules/dom.js?v=3.0-2312260718');
+
+  // Przygotuj minimalny DOM i tryb lokalny z pustym CACHED_DATA_YEARS_KEY
+  localStorage.clear();
+  localStorage.setItem('portfel-pro-storage-mode', 'local');
+  const noopEl = () => ({
+    textContent: '', innerHTML: '', value: '', disabled: false, hidden: false,
+    dataset: {}, style: {},
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    querySelector() { return noopEl(); },
+    querySelectorAll() { return []; },
+    closest() { return null; },
+    addEventListener() {},
+    setAttribute() {}, removeAttribute() {}, focus() {}, close() {}, showModal() {},
+  });
+  Object.assign(el, {
+    messageBox: noopEl(), importPreview: noopEl(), entriesCounter: noopEl(),
+    entriesTableBody: noopEl(), mobileEntries: noopEl(), monthBalance: noopEl(),
+    monthDetails: noopEl(), allBalance: noopEl(), allDetails: noopEl(),
+    startIncome: noopEl(), startExpense: noopEl(), recentEntries: noopEl(),
+    mainReport: noopEl(), startWalletBalance: noopEl(), startWalletDetails: noopEl(),
+    walletReport: null, reportMonth: noopEl(), searchQuery: noopEl(), filterCategory: noopEl(), filterType: noopEl(), filterScope: noopEl(), filterPayment: noopEl(), filterFrom: noopEl(), filterTo: noopEl(), calendarGrid: noopEl(), calendarMonthLabel: noopEl(), yearCalendarGrid: noopEl(), yearCalendarLabel: noopEl(), selectedDayTitle: noopEl(), selectedDayList: noopEl(),
+  });
+  let savedPayload = null;
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+  globalThis.window = Object.assign(globalThis.window || {}, {
+    clearTimeout() {}, setTimeout() { return 0; },
+    BilansNativeExport: {
+      saveTextFile(filename, mime, content) {
+        savedPayload = { filename, mime, content };
+        return JSON.stringify({ ok: true, path: 'Download/' + filename });
+      }
+    }
+  });
+  // Minimalny dokument dla savePreparedFileDialog — od razu klika Zapisz
+  const dialogStub = {
+    open: false,
+    querySelector(sel) {
+      if (!this._els) this._els = {};
+      if (!this._els[sel]) this._els[sel] = noopEl();
+      return this._els[sel];
+    },
+    showModal() {
+      this.open = true;
+      if (this._els?.['#saveFileOk']?.onclick) this._els['#saveFileOk'].onclick();
+    },
+    close() { this.open = false; },
+    setAttribute() {}, removeAttribute() {},
+  };
+  globalThis.document = {
+    querySelector(sel) { return sel === '#saveFileDialog' ? dialogStub : null; }, querySelectorAll() { return []; }, getElementById() { return null; },
+    createElement() { return dialogStub; },
+    body: { appendChild() {} },
+  };
+  try {
+    state.db = await openDatabase();
+    await clearEntries();
+    await saveEntry({
+      entryDate: '2026-12-22', entryType: 'wydatek', scope: 'domowe',
+      category: 'Zakupy spożywcze', amount: 42.5, paymentMethod: 'karta',
+      description: 'Test eksportu lokalnego', tags: []
+    }, { localEdit: true });
+    // Celowo czyścimy bufor lat, żeby odtworzyć problem ze świeżego profilu
+    localStorage.removeItem('portfel-pro-cached-data-years-v1');
+    await exportJson();
+    assert.ok(savedPayload, 'eksport powinien zapisać plik JSON');
+    assert.match(savedPayload.filename, /^portfel-pro-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    const parsed = JSON.parse(savedPayload.content);
+    assert.ok(Array.isArray(parsed.entries) && parsed.entries.length >= 1, 'kopia powinna zawierać lokalny wpis');
+  } finally {
+    globalThis.document = prevDoc;
+    globalThis.window = prevWin;
+  }
+});

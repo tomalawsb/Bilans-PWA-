@@ -1,12 +1,12 @@
-import { showPersistentAlert } from './ui-common.js?v=3.0-2212261747';
-import { KV_STORE } from './kv-store.js?v=3.0-2212261747';
-import { DB_NAME, DB_VERSION, DEFAULT_TAG_RULES, LEARNING_RULE_STORE, STORE, TAG_RULE_STORE } from './config.js?v=3.0-2212261747';
-import { parseDateTimeMs, prepareEntryForStorage, rememberDeletedEntries } from './entry-meta.js?v=3.0-2212261747';
-import { renderHistoryYearFilters } from './history.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { getRuleSectionUpdatedAt, normalizeRule, touchRuleSection } from './tag-rules.js?v=3.0-2212261747';
-import { renderTagRules } from './tag-rules-ui.js?v=3.0-2212261747';
-import { markDataYearDirty, normalizeDataYear } from './years.js?v=3.0-2212261747';
+import { showPersistentAlert } from './ui-common.js?v=3.0-2312260913';
+import { KV_STORE } from './kv-store.js?v=3.0-2312260913';
+import { DB_NAME, DB_VERSION, DEFAULT_TAG_RULES, LEARNING_RULE_STORE, STORE, TAG_RULE_STORE } from './config.js?v=3.0-2312260913';
+import { parseDateTimeMs, prepareEntryForStorage, rememberDeletedEntries } from './entry-meta.js?v=3.0-2312260913';
+import { renderHistoryYearFilters } from './history.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { getRuleSectionUpdatedAt, normalizeRule, touchRuleSection } from './tag-rules.js?v=3.0-2312260913';
+import { renderTagRules } from './tag-rules-ui.js?v=3.0-2312260913';
+import { markDataYearDirty, normalizeDataYear } from './years.js?v=3.0-2312260913';
 
 // Migracje bazy krok po kroku (F9). Każdy krok jest idempotentny, więc baza
 // w dowolnej starszej wersji dochodzi do bieżącej bez utraty danych.

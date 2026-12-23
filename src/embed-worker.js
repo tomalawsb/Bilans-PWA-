@@ -2,7 +2,7 @@
 // Działa wyłącznie na plikach z Cache Storage urządzenia. Nie wykonuje żadnych żądań sieciowych z opisami wpisów.
 import * as ort from './vendor/onnxruntime-web-1.31.1/ort.webgpu.min.mjs';
 import { Tokenizer } from './vendor/tokenizers-0.2.0/tokenizers.min.mjs';
-import './embed-core.js?v=3.0-2212261747';
+import './embed-core.js?v=3.0-2312260913';
 
 const core = globalThis.BilansEmbedCore;
 const BATCH = 8;

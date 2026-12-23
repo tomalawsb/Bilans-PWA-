@@ -1,16 +1,16 @@
-import { applyBilansAiRules, getAllCategories, isKnownCategory, normalizeKnownCategory } from './categories.js?v=3.0-2212261747';
-import { normalizeScope } from './config.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { callJsonAi } from './inventory-ai.js?v=3.0-2212261747';
-import { applyLearningToEntry, normalizeLearningPhrase } from './learning.js?v=3.0-2212261747';
-import { cleanEntryTags, normalizeTags } from './money.js?v=3.0-2212261747';
-import { neighborSuggestionsFor } from './neighbors.js?v=3.0-2212261747';
-import { neighborVectors } from './semantic.js?v=3.0-2212261747';
-import { hasRuleGroup, resolveReportGroup } from './tag-rules.js?v=3.0-2212261747';
-import { renderParsePreview } from './parse-preview.js?v=3.0-2212261747';
-import { applyExplicitUserRules, detectExplicitCommands, detectExplicitEntryType, detectExplicitScope, validateParsedEntry } from './parser.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { escapeHtml, normalizeInventoryConfidence } from './ui-common.js?v=3.0-2212261747';
+import { applyBilansAiRules, getAllCategories, isKnownCategory, normalizeKnownCategory } from './categories.js?v=3.0-2312260913';
+import { normalizeScope } from './config.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { callJsonAi } from './inventory-ai.js?v=3.0-2312260913';
+import { applyLearningToEntry, normalizeLearningPhrase } from './learning.js?v=3.0-2312260913';
+import { cleanEntryTags, normalizeTags } from './money.js?v=3.0-2312260913';
+import { neighborSuggestionsFor } from './neighbors.js?v=3.0-2312260913';
+import { neighborVectors } from './semantic.js?v=3.0-2312260913';
+import { hasRuleGroup, resolveReportGroup } from './tag-rules.js?v=3.0-2312260913';
+import { renderParsePreview } from './parse-preview.js?v=3.0-2312260913';
+import { applyExplicitUserRules, detectExplicitCommands, detectExplicitEntryType, detectExplicitScope, validateParsedEntry } from './parser.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { escapeHtml, normalizeInventoryConfidence } from './ui-common.js?v=3.0-2312260913';
 
 function getBilansAiResponseSchema() {
   return {

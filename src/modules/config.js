@@ -1,7 +1,7 @@
-import { normalizeText } from './learning.js?v=3.0-2212261747';
+import { normalizeText } from './learning.js?v=3.0-2312260913';
 export const DB_NAME = 'bilans-pwa-etap1';
 export const DB_VERSION = 5;
-export const APP_VERSION = '3.0 v22.12.26.1747';
+export const APP_VERSION = '3.0 v23.12.26.0913';
 const RAW_DROPBOX_DEFAULT_APP_KEY = String(globalThis.PORTFEL_PRO_CONFIG?.dropboxAppKey || '').trim();
 export const DROPBOX_DEFAULT_APP_KEY = /^WSTAW_TUTAJ/i.test(RAW_DROPBOX_DEFAULT_APP_KEY) ? '' : RAW_DROPBOX_DEFAULT_APP_KEY; // Ustaw w src/config.js, wtedy użytkownik klika tylko Połącz z Dropbox.
 export const MAIN_INSTALL_KEY = 'portfel-pro-main-installed';
@@ -52,15 +52,15 @@ export const INVENTORY_SOURCE_DEVICE_KEY = 'portfel-pro-inventory-source-device-
 export const INVENTORY_LEGACY_ITEMS_KEYS = ['portfel-pro-inventory-v1', 'portfel-pro-inventory', 'inventory'];
 
 export const THEMES = {
-  classic: { name: 'Jasny klasyczny', color: '#f6f3ea' },
-  blue: { name: 'Błękitny firmowy', color: '#edf5ff' },
-  green: { name: 'Zielony bilans', color: '#eef8f1' },
-  gold: { name: 'Złoty', color: '#fff6d7' },
-  ruby: { name: 'Rubinowy', color: '#fff1f5' },
-  amber: { name: 'Bursztynowy', color: '#fff7ed' },
-  diamond: { name: 'Diamentowy', color: '#f5fbff' },
+  classic: { name: 'Jasny klasyczny', color: '#f3f5f8' },
+  blue: { name: 'Błękitny firmowy', color: '#f1f5f9' },
+  green: { name: 'Zielony bilans', color: '#f2f6f4' },
+  gold: { name: 'Złoty', color: '#f7f5ee' },
+  ruby: { name: 'Rubinowy', color: '#f7f3f5' },
+  amber: { name: 'Bursztynowy', color: '#f7f4f0' },
+  diamond: { name: 'Diamentowy', color: '#f2f6f8' },
   contrast: { name: 'Kontrastowy', color: '#ffffff' },
-  dark: { name: 'Ciemny', color: '#101827' }
+  dark: { name: 'Ciemny', color: '#0f172a' }
 };
 
 export const CATEGORIES = [

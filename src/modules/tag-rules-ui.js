@@ -1,13 +1,13 @@
-import { deleteTagRule, reloadTagRules, saveTagRule } from './db.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { applyFilters } from './history.js?v=3.0-2212261747';
-import { renderMainReportSettings } from './reports.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
-import { ruleIdFromName, touchRuleSection } from './tag-rules.js?v=3.0-2212261747';
-import { confirmDialog, escapeHtml, showMessage } from './ui-common.js?v=3.0-2212261747';
-import { semanticNameMatches } from './semantic.js?v=3.0-2212261747';
-import { fold } from './text-match.js?v=3.0-2212261747';
+import { deleteTagRule, reloadTagRules, saveTagRule } from './db.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { applyFilters } from './history.js?v=3.0-2312260913';
+import { renderMainReportSettings } from './reports.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
+import { ruleIdFromName, touchRuleSection } from './tag-rules.js?v=3.0-2312260913';
+import { confirmDialog, escapeHtml, showMessage } from './ui-common.js?v=3.0-2312260913';
+import { semanticNameMatches } from './semantic.js?v=3.0-2312260913';
+import { fold } from './text-match.js?v=3.0-2312260913';
 
 // 3.0: tekst reguły do wyszukiwania po znaczeniu: nazwa grupy, kategoria i warianty nazw.
 const ruleSearchText = rule => [rule.name, rule.category, ...(rule.aliases || [])].join(', ');

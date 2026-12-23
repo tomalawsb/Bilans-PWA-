@@ -1,11 +1,11 @@
 // Ustawienia → Prywatność i Diagnostyka.
-import { APP_VERSION, AI_SETTINGS_KEY, DROPBOX_TOKEN_KEY } from './config.js?v=3.0-2212261747';
-import { getAiSettings, renderAiSettings } from './ai-settings.js?v=3.0-2212261747';
-import { updateCloudUi } from './dropbox.js?v=3.0-2212261747';
-import { getPrivacySettings, savePrivacySettings, setSessionAiKey } from './privacy.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { setJsonLocalStorage } from './storage.js?v=3.0-2212261747';
-import { clearErrorLog, confirmDialog, formatErrorLog, getErrorLog, reportError, showMessage } from './ui-common.js?v=3.0-2212261747';
+import { APP_VERSION, AI_SETTINGS_KEY, DROPBOX_TOKEN_KEY } from './config.js?v=3.0-2312260913';
+import { getAiSettings, renderAiSettings } from './ai-settings.js?v=3.0-2312260913';
+import { updateCloudUi } from './dropbox.js?v=3.0-2312260913';
+import { getPrivacySettings, savePrivacySettings, setSessionAiKey } from './privacy.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { setJsonLocalStorage } from './storage.js?v=3.0-2312260913';
+import { clearErrorLog, confirmDialog, formatErrorLog, getErrorLog, reportError, showMessage } from './ui-common.js?v=3.0-2312260913';
 
 const TOGGLES = {
   privacyExternalAi: 'useExternalAi',

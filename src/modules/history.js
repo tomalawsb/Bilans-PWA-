@@ -1,23 +1,23 @@
-import { ensureDataYearAvailable, renderCalendar, renderYearCalendar } from './calendar.js?v=3.0-2212261747';
-import { ENTRY_SYNC_BACKFILL_KEY, KNOWN_DATA_YEARS_KEY, formatScope, normalizeScope } from './config.js?v=3.0-2212261747';
-import { deleteEntry, getAvailableEntryYears, getEntryById, saveEntry } from './db.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { getStorageMode, hasDropboxConnection, syncDropboxYearFile } from './dropbox.js?v=3.0-2212261747';
-import { rememberDeletedEntry } from './entry-meta.js?v=3.0-2212261747';
-import { promptMoveEntry } from './entry-move.js?v=3.0-2212261747';
-import { makeEntryFromForm, reloadEntries, resetForm } from './form.js?v=3.0-2212261747';
-import { learnFromParsedEntries } from './learning.js?v=3.0-2212261747';
-import { formatMoney } from './money.js?v=3.0-2212261747';
-import { renderMainReport, renderSummary } from './reports.js?v=3.0-2212261747';
-import { renderReportsTab } from './report-view.js?v=3.0-2212261747';
-import { clearFormSuggestions } from './entry-form-assist.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { clearSemanticSearch, confirmDuplicatesBeforeSave, scoreBadgeHtml, semanticFilter, semanticSearchEnabled } from './semantic.js?v=3.0-2212261747';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
-import { resolveReportGroup } from './tag-rules.js?v=3.0-2212261747';
-import { confirmDialog, escapeHtml, isNetworkAvailable, reportError, showMessage } from './ui-common.js?v=3.0-2212261747';
-import { renderWalletReport } from './wallet.js?v=3.0-2212261747';
-import { getCachedDataYears, getKnownDataYears, getSelectedHistoryYears, markDataYearsCached, normalizeDataYear, registerKnownDataYears, saveSelectedHistoryYears, todayISO } from './years.js?v=3.0-2212261747';
+import { ensureDataYearAvailable, renderCalendar, renderYearCalendar } from './calendar.js?v=3.0-2312260913';
+import { ENTRY_SYNC_BACKFILL_KEY, KNOWN_DATA_YEARS_KEY, formatScope, normalizeScope } from './config.js?v=3.0-2312260913';
+import { deleteEntry, getAvailableEntryYears, getEntryById, saveEntry } from './db.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { getStorageMode, hasDropboxConnection, syncDropboxYearFile } from './dropbox.js?v=3.0-2312260913';
+import { rememberDeletedEntry } from './entry-meta.js?v=3.0-2312260913';
+import { promptMoveEntry } from './entry-move.js?v=3.0-2312260913';
+import { makeEntryFromForm, reloadEntries, resetForm } from './form.js?v=3.0-2312260913';
+import { learnFromParsedEntries } from './learning.js?v=3.0-2312260913';
+import { formatMoney } from './money.js?v=3.0-2312260913';
+import { renderMainReport, renderSummary } from './reports.js?v=3.0-2312260913';
+import { renderReportsTab } from './report-view.js?v=3.0-2312260913';
+import { clearFormSuggestions } from './entry-form-assist.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { clearSemanticSearch, confirmDuplicatesBeforeSave, scoreBadgeHtml, semanticFilter, semanticSearchEnabled } from './semantic.js?v=3.0-2312260913';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
+import { resolveReportGroup } from './tag-rules.js?v=3.0-2312260913';
+import { confirmDialog, escapeHtml, isNetworkAvailable, reportError, showMessage } from './ui-common.js?v=3.0-2312260913';
+import { renderWalletReport } from './wallet.js?v=3.0-2312260913';
+import { getCachedDataYears, getKnownDataYears, getSelectedHistoryYears, markDataYearsCached, normalizeDataYear, registerKnownDataYears, saveSelectedHistoryYears, todayISO } from './years.js?v=3.0-2312260913';
 
 function getCurrentFilters() {
   return {
@@ -229,24 +229,32 @@ function entryRowHtml(entry) {
 
 function entryCardHtml(entry) {
   const amountClass = entry.entryType === 'przychód' ? 'amount-income' : 'amount-expense';
-  const sign = entry.entryType === 'przychód' ? '+' : '-';
+  const sign = entry.entryType === 'przychód' ? '+' : '−';
+  const titleText = entry.description || entry.category || 'Wpis';
+  const subParts = [entry.entryDate, entry.category, formatScope(entry.scope), entry.paymentMethod].filter(Boolean);
+  const groupName = resolveReportGroup(entry);
+  const hasTags = Array.isArray(entry.tags) && entry.tags.length > 0;
   return `
       <article class="entry-card" draggable="true" data-entry-id="${entry.id}" title="Przeciągnij na dzień w kalendarzu, aby zmienić datę">
         <div class="entry-card-head">
-          <div>
-            <strong>${escapeHtml(entry.category)}</strong><br>
-            <small>${escapeHtml(entry.entryDate)} · ${escapeHtml(entry.weekday)} · ${escapeHtml(formatScope(entry.scope))} · ${escapeHtml(entry.paymentMethod)}</small>
+          <div class="entry-card-main">
+            <strong class="entry-card-title">${escapeHtml(titleText)}${scoreBadgeHtml(entry)}</strong>
+            <small class="entry-card-meta">${escapeHtml(subParts.join(' · '))}${entry.store ? ' · ' + escapeHtml(entry.store) : ''}</small>
           </div>
-          <strong class="${amountClass}">${sign}${formatMoney(entry.amount)}</strong>
+          <div class="entry-card-right">
+            <strong class="entry-card-amount ${amountClass}">${sign}${formatMoney(entry.amount)}</strong>
+            <details class="entry-actions-menu">
+              <summary aria-label="Akcje wpisu" title="Akcje wpisu">⋯</summary>
+              <div class="entry-actions-popover">
+                <button class="ghost small-button" type="button" data-action="edit" data-id="${entry.id}">Edytuj</button>
+                <button class="ghost small-button" type="button" data-action="move" data-id="${entry.id}">Przenieś</button>
+                <button class="danger-outline small-button" type="button" data-action="delete" data-id="${entry.id}">Usuń</button>
+              </div>
+            </details>
+          </div>
         </div>
-        <div>${escapeHtml(entry.description || '—')}${scoreBadgeHtml(entry)}${entry.store ? ' <small>· ' + escapeHtml(entry.store) + '</small>' : ''}</div>
-        <small>Grupa: ${escapeHtml(resolveReportGroup(entry))}</small>
-        <div>${tagsHtml(entry.tags)}</div>
-        <div class="row-actions">
-          <button class="secondary" type="button" data-action="edit" data-id="${entry.id}" data-help="Otwiera ten wpis w formularzu edycji.">Edytuj</button>
-          <button class="ghost" type="button" data-action="move" data-id="${entry.id}">Przenieś</button>
-          <button class="danger" type="button" data-action="delete" data-id="${entry.id}" data-help="Usuwa tylko ten jeden wpis po potwierdzeniu.">Usuń</button>
-        </div>
+        ${groupName && groupName !== entry.category ? `<small class="entry-card-group">Grupa: ${escapeHtml(groupName)}</small>` : ''}
+        ${hasTags ? `<div class="entry-card-tags">${tagsHtml(entry.tags)}</div>` : ''}
       </article>
     `;
 }

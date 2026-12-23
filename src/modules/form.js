@@ -1,14 +1,14 @@
-import { getEntriesForYears } from './db.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { getDeviceId, makeSyncId } from './entry-meta.js?v=3.0-2212261747';
-import { applyFilters } from './history.js?v=3.0-2212261747';
-import { normalizeTags, parseAmount } from './money.js?v=3.0-2212261747';
-import { scheduleBackgroundIndexing } from './semantic.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { enrichEntryWithTagRules } from './tag-rules.js?v=3.0-2212261747';
-import { escapeHtml } from './ui-common.js?v=3.0-2212261747';
-import { refreshWalletYearSummariesFromDatabase } from './wallet.js?v=3.0-2212261747';
-import { getRequiredLoadedYears, getWeekday, todayISO } from './years.js?v=3.0-2212261747';
+import { getEntriesForYears } from './db.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { getDeviceId, makeSyncId } from './entry-meta.js?v=3.0-2312260913';
+import { applyFilters } from './history.js?v=3.0-2312260913';
+import { normalizeTags, parseAmount } from './money.js?v=3.0-2312260913';
+import { scheduleBackgroundIndexing } from './semantic.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { enrichEntryWithTagRules } from './tag-rules.js?v=3.0-2312260913';
+import { escapeHtml } from './ui-common.js?v=3.0-2312260913';
+import { refreshWalletYearSummariesFromDatabase } from './wallet.js?v=3.0-2312260913';
+import { getRequiredLoadedYears, getWeekday, todayISO } from './years.js?v=3.0-2312260913';
 
 export function fillSelect(select, values, includeEmpty = false) {
   const empty = includeEmpty ? '<option value="">Wszystko</option>' : '';

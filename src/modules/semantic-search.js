@@ -3,8 +3,8 @@
 // Kategoria na początku wyraźnie rozdziela wyniki (np. „jedzenie na mieście”: pizza/kebab ≥ 0,879, paliwo/kurtka/zakupy ≤ 0,862);
 // sam opis dawał zbyt zbliżone podobieństwa (0,83–0,85) i nie dało się dobrać progu.
 // Bez modelu: dopasowanie tekstowe z tolerancją literówek i odmiany (słabsze – nie zna synonimów).
-import { fold, textSimilarity } from './text-match.js?v=3.0-2212261747';
-import { cosine } from './vector-store.js?v=3.0-2212261747';
+import { fold, textSimilarity } from './text-match.js?v=3.0-2312260913';
+import { cosine } from './vector-store.js?v=3.0-2312260913';
 
 export const SEARCH_THRESHOLD = 0.87;        // dobrany na tekstach „Kategoria: opis” (FP32 i FP16 dają te same wyniki)
 export const TEXT_SEARCH_THRESHOLD = 0.6;

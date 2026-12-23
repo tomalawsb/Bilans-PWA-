@@ -1,9 +1,9 @@
-import { ERROR_LOG_KEY, safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2212261747';
-import { el } from './dom.js?v=3.0-2212261747';
-import { getStorageMode, hasDropboxConnection, updateCloudUi } from './dropbox.js?v=3.0-2212261747';
-import { state } from './state.js?v=3.0-2212261747';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2212261747';
-import { handlePossibleYearRollover } from './years.js?v=3.0-2212261747';
+import { ERROR_LOG_KEY, safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2312260913';
+import { el } from './dom.js?v=3.0-2312260913';
+import { getStorageMode, hasDropboxConnection, updateCloudUi } from './dropbox.js?v=3.0-2312260913';
+import { state } from './state.js?v=3.0-2312260913';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
+import { handlePossibleYearRollover } from './years.js?v=3.0-2312260913';
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -58,11 +58,17 @@ export function formatInventoryConfidence(value = 0) {
 }
 
 export function showMessage(text, type = 'success') {
-  el.messageBox.textContent = text;
+  if (!el.messageBox) return;
+  el.messageBox.innerHTML = '<span class="message-text"></span><button type="button" class="message-close" aria-label="Zamknij komunikat">×</button>';
+  el.messageBox.querySelector('.message-text').textContent = text;
+  el.messageBox.querySelector('.message-close').onclick = () => {
+    window.clearTimeout(showMessage.timer);
+    el.messageBox.classList.add('hidden');
+  };
   el.messageBox.classList.toggle('error', type === 'error');
   el.messageBox.classList.remove('hidden');
   window.clearTimeout(showMessage.timer);
-  showMessage.timer = window.setTimeout(() => el.messageBox.classList.add('hidden'), 4200);
+  showMessage.timer = window.setTimeout(() => el.messageBox.classList.add('hidden'), type === 'error' ? 7000 : 4200);
 }
 
 export function isNetworkAvailable() {
@@ -399,7 +405,7 @@ function ensureAppDialog() {
   return dialog;
 }
 
-function runDialog({ title, text, okLabel = 'OK', cancelLabel = 'Anuluj', danger = false, fieldHtml = '' }) {
+function runDialog({ title, text, okLabel = 'OK', cancelLabel = 'Anuluj', showCancel = true, danger = false, fieldHtml = '' }) {
   const dialog = ensureAppDialog();
   dialog.querySelector('#appDialogTitle').textContent = title;
   dialog.querySelector('#appDialogText').textContent = text || '';
@@ -407,7 +413,9 @@ function runDialog({ title, text, okLabel = 'OK', cancelLabel = 'Anuluj', danger
   const ok = dialog.querySelector('#appDialogOk');
   ok.textContent = okLabel;
   ok.classList.toggle('danger', danger);
-  dialog.querySelector('#appDialogCancel').textContent = cancelLabel;
+  const cancel = dialog.querySelector('#appDialogCancel');
+  cancel.textContent = cancelLabel;
+  cancel.hidden = !showCancel;
   return new Promise(resolve => {
     dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true });
     dialog.returnValue = 'cancel';
@@ -418,7 +426,11 @@ function runDialog({ title, text, okLabel = 'OK', cancelLabel = 'Anuluj', danger
 }
 
 export function confirmDialog(text, options = {}) {
-  return runDialog({ title: options.title || 'Potwierdź', text, okLabel: options.okLabel || 'Tak', cancelLabel: options.cancelLabel || 'Anuluj', danger: options.danger !== false });
+  return runDialog({ title: options.title || 'Potwierdź', text, okLabel: options.okLabel || 'Tak', cancelLabel: options.cancelLabel || 'Anuluj', showCancel: true, danger: options.danger !== false });
+}
+
+export function alertDialog(text, options = {}) {
+  return runDialog({ title: options.title || 'Informacja', text, okLabel: options.okLabel || 'Rozumiem', showCancel: false, danger: Boolean(options.danger) });
 }
 
 export async function promptDateDialog(text, currentValue, options = {}) {
@@ -484,11 +496,62 @@ function downloadViaLink(blob, filename) {
 // 'download' – plik przekazany do pobrania przez <a download>,
 // 'download-after-cancel' – użytkownik anulował arkusz, więc pobrano zapasowo.
 // Opcja preferDownload pomija arkusz (np. kopia w tle przed importem).
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const comma = result.indexOf(',');
+      resolve(comma >= 0 ? result.slice(comma + 1) : result);
+    };
+    reader.onerror = () => reject(reader.error || new Error('Nie udało się odczytać danych pliku.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.select();
+  const ok = document.execCommand('copy');
+  area.remove();
+  if (!ok) throw new Error('Przeglądarka nie pozwoliła skopiować tekstu do schowka.');
+}
+
+async function tryNativeAndroidSave(blob, filename, options = {}) {
+  const bridge = typeof window !== 'undefined' ? window.BilansNativeExport : null;
+  if (!bridge) return null;
+  const mime = blob?.type || 'application/octet-stream';
+  if (typeof options.textContent === 'string' && typeof bridge.saveTextFile === 'function') {
+    const raw = bridge.saveTextFile(filename, mime, options.textContent);
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (parsed && parsed.ok) return { method: 'native', filename, location: parsed.path || filename };
+    throw new Error(parsed?.error || 'Nie udało się zapisać pliku w folderze Pobrane.');
+  }
+  if (typeof bridge.saveBase64File === 'function') {
+    const b64 = await blobToBase64(blob);
+    const raw = bridge.saveBase64File(filename, mime, b64);
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (parsed && parsed.ok) return { method: 'native', filename, location: parsed.path || filename };
+    throw new Error(parsed?.error || 'Nie udało się zapisać pliku w folderze Pobrane.');
+  }
+  return null;
+}
+
 export async function saveBlobFile(blob, filename, options = {}) {
   const { preferDownload = false, title = filename } = options;
+  const nativeResult = await tryNativeAndroidSave(blob, filename, options);
+  if (nativeResult) return nativeResult;
+
   if (!preferDownload && typeof File === 'function') {
-    // Niektore telefony odrzucaja udostepnianie pliku application/json;
-    // probujemy tez typow zastepczych, nazwa pliku zostaje ta sama.
     const types = [...new Set([blob.type || 'application/octet-stream', 'application/octet-stream', 'text/plain'])];
     let file = null;
     for (const type of types) {
@@ -500,9 +563,6 @@ export async function saveBlobFile(blob, filename, options = {}) {
         await navigator.share({ files: [file], title });
         return { method: 'share', filename };
       } catch (error) {
-        // Anulowanie arkusza (AbortError) ani inny błąd share (np. brak
-        // aktywacji użytkownika po długiej synchronizacji) nie może zostawić
-        // użytkownika bez pliku – pobieramy zapasowo.
         downloadViaLink(blob, filename);
         return { method: error?.name === 'AbortError' ? 'download-after-cancel' : 'download', filename };
       }
@@ -517,45 +577,92 @@ export function downloadBlob(blob, filename, options = {}) {
 }
 
 export function downloadJsonFile(payload, filename, options = {}) {
-  return saveBlobFile(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), filename, options);
+  const textContent = JSON.stringify(payload, null, 2);
+  return saveBlobFile(new Blob([textContent], { type: 'application/json' }), filename, { ...options, textContent });
 }
 
-// Okno „plik gotowy – dotknij, aby zapisać”. Przygotowanie kopii trwa
-// (odczyt bazy, synchronizacja), wiec gest uzytkownika z pierwszego
-// klikniecia wygasa i telefon odrzuca arkusz udostepniania/pobranie.
-// Osobny przycisk w tym oknie daje swiezy gest: zapis startuje
-// bezposrednio w obsludze klikniecia, bez zadnego oczekiwania przed nim.
-// Zwraca wynik saveBlobFile albo null, gdy uzytkownik anulowal okno.
+// Okno „plik gotowy – dotknij, aby zapisać”. Daje świeży gest użytkownika,
+// nie zamyka okna przed zakończeniem udostępniania i oferuje awaryjne kopiowanie JSON.
 export function savePreparedFileDialog(blob, filename, options = {}) {
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     let overlay = document.querySelector('#saveFileDialog');
     if (!overlay) {
       overlay = document.createElement('dialog');
       overlay.id = 'saveFileDialog';
       overlay.className = 'app-dialog';
       overlay.innerHTML = '<div class="app-dialog-form"><h2 id="saveFileTitle"></h2><p id="saveFileText"></p>'
-        + '<div class="form-actions"><button type="button" class="ghost" id="saveFileCancel">Anuluj</button>'
-        + '<button type="button" id="saveFileOk">Zapisz plik</button></div></div>';
+        + '<p id="saveFileStatus" class="field-help hidden" role="status"></p>'
+        + '<div class="form-actions save-file-actions">'
+        + '<button type="button" class="ghost" id="saveFileCancel">Anuluj</button>'
+        + '<button type="button" class="secondary hidden" id="saveFileCopy">Kopiuj JSON</button>'
+        + '<button type="button" id="saveFileOk">Zapisz plik</button>'
+        + '</div></div>';
       document.body.appendChild(overlay);
     }
     overlay.querySelector('#saveFileTitle').textContent = options.title || 'Plik gotowy do zapisania';
     overlay.querySelector('#saveFileText').textContent = options.text
       || `Dotknij „Zapisz plik”, aby zapisać ${filename} na urządzeniu (folder Pobrane, Dropbox albo menedżer plików).`;
+    const statusEl = overlay.querySelector('#saveFileStatus');
     const okButton = overlay.querySelector('#saveFileOk');
+    const copyButton = overlay.querySelector('#saveFileCopy');
     const cancelButton = overlay.querySelector('#saveFileCancel');
+
+    statusEl.textContent = '';
+    statusEl.classList.add('hidden');
+    okButton.disabled = false;
+    cancelButton.disabled = false;
     okButton.textContent = options.okLabel || 'Zapisz plik';
+
+    const canCopy = Boolean(options.allowCopy && typeof options.textContent === 'string');
+    copyButton.classList.toggle('hidden', !canCopy);
+    copyButton.disabled = false;
+
     let settled = false;
+    const closeDialog = () => {
+      try { overlay.close(); } catch { overlay.removeAttribute('open'); }
+    };
     const finish = value => {
       if (settled) return;
       settled = true;
-      try { overlay.close(); } catch { overlay.removeAttribute('open'); }
+      closeDialog();
       resolve(value);
     };
-    okButton.onclick = () => {
-      // Zapis startuje synchronicznie w geście kliknięcia – bez await przed share/pobraniem.
-      const pending = saveBlobFile(blob, filename, options);
-      finish(pending);
+    const fail = error => {
+      if (settled) return;
+      settled = true;
+      closeDialog();
+      reject(error);
     };
+
+    okButton.onclick = () => {
+      if (settled) return;
+      okButton.disabled = true;
+      copyButton.disabled = true;
+      cancelButton.disabled = true;
+      okButton.textContent = 'Zapisywanie…';
+      // Zapis startuje synchronicznie w geście kliknięcia; okno zamykamy dopiero po zakończeniu.
+      Promise.resolve()
+        .then(() => saveBlobFile(blob, filename, options))
+        .then(result => finish(result))
+        .catch(error => fail(error));
+    };
+
+    copyButton.onclick = () => {
+      if (settled || !canCopy) return;
+      copyButton.disabled = true;
+      copyTextToClipboard(options.textContent)
+        .then(() => {
+          statusEl.textContent = 'Skopiowano zawartość kopii JSON do schowka.';
+          statusEl.classList.remove('hidden');
+          finish({ method: 'copy', filename });
+        })
+        .catch(error => {
+          copyButton.disabled = false;
+          statusEl.textContent = error?.message || 'Nie udało się skopiować JSON do schowka.';
+          statusEl.classList.remove('hidden');
+        });
+    };
+
     cancelButton.onclick = () => finish(null);
     overlay.oncancel = () => finish(null);
     if (typeof overlay.showModal === 'function') { if (!overlay.open) overlay.showModal(); }
