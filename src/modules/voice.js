@@ -1,10 +1,10 @@
-import { formatScope } from './config.js?v=3.0-2312260913';
-import { el } from './dom.js?v=3.0-2312260913';
-import { formatMoney } from './money.js?v=3.0-2312260913';
-import { handleAddParsedEntries, handleParseText, renderParsePreview } from './parse-preview.js?v=3.0-2312260913';
-import { isFileProtocol } from './pwa.js?v=3.0-2312260913';
-import { state } from './state.js?v=3.0-2312260913';
-import { escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2312260913';
+import { formatScope } from './config.js?v=3.0-2312260933';
+import { el } from './dom.js?v=3.0-2312260933';
+import { formatMoney } from './money.js?v=3.0-2312260933';
+import { handleAddParsedEntries, handleParseText, renderParsePreview } from './parse-preview.js?v=3.0-2312260933';
+import { isFileProtocol } from './pwa.js?v=3.0-2312260933';
+import { state } from './state.js?v=3.0-2312260933';
+import { escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2312260933';
 
 function getSpeechRecognitionConstructor() {
   return window.SpeechRecognition || window.webkitSpeechRecognition || null;

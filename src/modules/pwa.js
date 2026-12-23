@@ -1,8 +1,8 @@
-import { APP_VERSION, MAIN_INSTALL_KEY, VOICE_INSTALL_KEY } from './config.js?v=3.0-2312260913';
-import { el } from './dom.js?v=3.0-2312260913';
-import { state } from './state.js?v=3.0-2312260913';
-import { reportError, showMessage } from './ui-common.js?v=3.0-2312260913';
-import { isVoiceActionRequested } from './voice.js?v=3.0-2312260913';
+import { APP_VERSION, MAIN_INSTALL_KEY, VOICE_INSTALL_KEY } from './config.js?v=3.0-2312260933';
+import { el } from './dom.js?v=3.0-2312260933';
+import { state } from './state.js?v=3.0-2312260933';
+import { reportError, showMessage } from './ui-common.js?v=3.0-2312260933';
+import { isVoiceActionRequested } from './voice.js?v=3.0-2312260933';
 
 export function isFileProtocol() {
   return window.location.protocol === 'file:';

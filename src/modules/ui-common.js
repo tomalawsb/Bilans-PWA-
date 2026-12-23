@@ -1,9 +1,9 @@
-import { ERROR_LOG_KEY, safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2312260913';
-import { el } from './dom.js?v=3.0-2312260913';
-import { getStorageMode, hasDropboxConnection, updateCloudUi } from './dropbox.js?v=3.0-2312260913';
-import { state } from './state.js?v=3.0-2312260913';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
-import { handlePossibleYearRollover } from './years.js?v=3.0-2312260913';
+import { ERROR_LOG_KEY, safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2312260933';
+import { el } from './dom.js?v=3.0-2312260933';
+import { getStorageMode, hasDropboxConnection, updateCloudUi } from './dropbox.js?v=3.0-2312260933';
+import { state } from './state.js?v=3.0-2312260933';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260933';
+import { handlePossibleYearRollover } from './years.js?v=3.0-2312260933';
 
 export function escapeHtml(value) {
   return String(value ?? '')

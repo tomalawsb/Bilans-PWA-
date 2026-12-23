@@ -1,14 +1,14 @@
-import { isKnownCategory, normalizeKnownCategory } from './categories.js?v=3.0-2312260913';
-import { LEARNING_AUTO_CONFIRMATIONS, LEARNING_MAX_EXAMPLES, LEARNING_RULE_STORE, normalizeScope } from './config.js?v=3.0-2312260913';
-import { txNamedStore } from './db.js?v=3.0-2312260913';
-import { el } from './dom.js?v=3.0-2312260913';
-import { parseDateTimeMs } from './entry-meta.js?v=3.0-2312260913';
-import { normalizeTags } from './money.js?v=3.0-2312260913';
-import { GROSZ_WORDS, MONEY_NUMBER_PATTERN, ZLOTY_WORDS, detectCategoryFromRules, detectExplicitEntryType, detectExplicitScope } from './parser.js?v=3.0-2312260913';
-import { state } from './state.js?v=3.0-2312260913';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
-import { getRuleSectionUpdatedAt, inferReportGroup, normalizeAlias, resolveReportGroup, touchRuleSection } from './tag-rules.js?v=3.0-2312260913';
-import { confirmDialog, escapeHtml, showMessage } from './ui-common.js?v=3.0-2312260913';
+import { isKnownCategory, normalizeKnownCategory } from './categories.js?v=3.0-2312260933';
+import { LEARNING_AUTO_CONFIRMATIONS, LEARNING_MAX_EXAMPLES, LEARNING_RULE_STORE, normalizeScope } from './config.js?v=3.0-2312260933';
+import { txNamedStore } from './db.js?v=3.0-2312260933';
+import { el } from './dom.js?v=3.0-2312260933';
+import { parseDateTimeMs } from './entry-meta.js?v=3.0-2312260933';
+import { normalizeTags } from './money.js?v=3.0-2312260933';
+import { GROSZ_WORDS, MONEY_NUMBER_PATTERN, ZLOTY_WORDS, detectCategoryFromRules, detectExplicitEntryType, detectExplicitScope } from './parser.js?v=3.0-2312260933';
+import { state } from './state.js?v=3.0-2312260933';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260933';
+import { getRuleSectionUpdatedAt, inferReportGroup, normalizeAlias, resolveReportGroup, touchRuleSection } from './tag-rules.js?v=3.0-2312260933';
+import { confirmDialog, escapeHtml, showMessage } from './ui-common.js?v=3.0-2312260933';
 
 export function normalizeText(value) {
   return String(value ?? '')

@@ -1,16 +1,16 @@
-import { clearEntries, getAllEntries } from './db.js?v=3.0-2312260913';
-import { el } from './dom.js?v=3.0-2312260913';
-import { downloadDropboxYear, getStorageMode, hasDropboxConnection, makeExportPayload, syncDropboxStructuredData, updateCloudUi, uploadLocalStateToDropbox } from './dropbox.js?v=3.0-2312260913';
-import { markDropboxForceLocalUpload, rememberDeletedEntries } from './entry-meta.js?v=3.0-2312260913';
-import { reloadEntries, resetForm } from './form.js?v=3.0-2312260913';
-import { buildImportPreview, confirmImportPreview, formatImportResultMessage, importableEntries, importPayload, renderImportPreview } from './import.js?v=3.0-2312260913';
-import { duplicateChoiceDialog, duplicateEntryLine, findImportDuplicates } from './semantic.js?v=3.0-2312260913';
-import { migrateInventoryLocalStorage } from './inventory-store.js?v=3.0-2312260913';
-import { state } from './state.js?v=3.0-2312260913';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
-import { alertDialog, confirmDialog, isNetworkAvailable, savePreparedFileDialog, showMessage } from './ui-common.js?v=3.0-2312260913';
-import { refreshWalletYearSummariesFromDatabase } from './wallet.js?v=3.0-2312260913';
-import { getCachedDataYears, getKnownDataYears, markDataYearsCached, normalizeDataYear, todayISO } from './years.js?v=3.0-2312260913';
+import { clearEntries, getAllEntries } from './db.js?v=3.0-2312260933';
+import { el } from './dom.js?v=3.0-2312260933';
+import { downloadDropboxYear, getStorageMode, hasDropboxConnection, makeExportPayload, syncDropboxStructuredData, updateCloudUi, uploadLocalStateToDropbox } from './dropbox.js?v=3.0-2312260933';
+import { markDropboxForceLocalUpload, rememberDeletedEntries } from './entry-meta.js?v=3.0-2312260933';
+import { reloadEntries, resetForm } from './form.js?v=3.0-2312260933';
+import { buildImportPreview, confirmImportPreview, formatImportResultMessage, importableEntries, importPayload, renderImportPreview } from './import.js?v=3.0-2312260933';
+import { duplicateChoiceDialog, duplicateEntryLine, findImportDuplicates } from './semantic.js?v=3.0-2312260933';
+import { migrateInventoryLocalStorage } from './inventory-store.js?v=3.0-2312260933';
+import { state } from './state.js?v=3.0-2312260933';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260933';
+import { alertDialog, confirmDialog, isNetworkAvailable, savePreparedFileDialog, showMessage } from './ui-common.js?v=3.0-2312260933';
+import { refreshWalletYearSummariesFromDatabase } from './wallet.js?v=3.0-2312260933';
+import { getCachedDataYears, getKnownDataYears, markDataYearsCached, normalizeDataYear, todayISO } from './years.js?v=3.0-2312260933';
 
 export function setupFirstRunMode() {
   const mode = getStorageMode();

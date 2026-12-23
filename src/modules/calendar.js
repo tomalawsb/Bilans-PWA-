@@ -1,13 +1,13 @@
-import { formatScope } from './config.js?v=3.0-2312260913';
-import { el } from './dom.js?v=3.0-2312260913';
-import { downloadDropboxYear, getStorageMode, hasDropboxConnection } from './dropbox.js?v=3.0-2312260913';
-import { reloadEntries } from './form.js?v=3.0-2312260913';
-import { renderHistoryYearFilters } from './history.js?v=3.0-2312260913';
-import { formatMoney } from './money.js?v=3.0-2312260913';
-import { summarize, summarizePayout } from './reports.js?v=3.0-2312260913';
-import { state } from './state.js?v=3.0-2312260913';
-import { escapeHtml, isNetworkAvailable, showMessage } from './ui-common.js?v=3.0-2312260913';
-import { getCachedDataYears, getSelectedHistoryYears, markDataYearsCached, normalizeDataYear, saveSelectedHistoryYears, todayISO } from './years.js?v=3.0-2312260913';
+import { formatScope } from './config.js?v=3.0-2312260933';
+import { el } from './dom.js?v=3.0-2312260933';
+import { downloadDropboxYear, getStorageMode, hasDropboxConnection } from './dropbox.js?v=3.0-2312260933';
+import { reloadEntries } from './form.js?v=3.0-2312260933';
+import { renderHistoryYearFilters } from './history.js?v=3.0-2312260933';
+import { formatMoney } from './money.js?v=3.0-2312260933';
+import { summarize, summarizePayout } from './reports.js?v=3.0-2312260933';
+import { state } from './state.js?v=3.0-2312260933';
+import { escapeHtml, isNetworkAvailable, showMessage } from './ui-common.js?v=3.0-2312260933';
+import { getCachedDataYears, getSelectedHistoryYears, markDataYearsCached, normalizeDataYear, saveSelectedHistoryYears, todayISO } from './years.js?v=3.0-2312260933';
 
 export const CALENDAR_MONTHS_PL = [
   'styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec',

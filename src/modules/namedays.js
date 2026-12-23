@@ -1,6 +1,6 @@
-import { getPrivacySettings } from './privacy.js?v=3.0-2312260913';
-import { el } from './dom.js?v=3.0-2312260913';
-import { isNetworkAvailable, reportError } from './ui-common.js?v=3.0-2312260913';
+import { getPrivacySettings } from './privacy.js?v=3.0-2312260933';
+import { el } from './dom.js?v=3.0-2312260933';
+import { isNetworkAvailable, reportError } from './ui-common.js?v=3.0-2312260933';
 
 export const WEEKDAYS = [
   'niedziela',

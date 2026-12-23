@@ -7,16 +7,16 @@
   <meta name="description" content="Portfel PRO — lokalny rejestr przychodów, wydatków, raportów i kalendarza.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.dropboxapi.com https://content.dropboxapi.com https://nameday.abalin.net https://api.openai.com https://generativelanguage.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none';">
   <title>Portfel PRO</title>
-  <link id="appManifest" rel="manifest" href="./manifest.webmanifest?v=3.0-2312260913">
-  <link rel="icon" href="./icons/favicon.ico?v=3.0-2312260913" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=3.0-2312260913">
-  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=3.0-2312260913">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=3.0-2312260913">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=3.0-2312260913">
-  <link rel="stylesheet" href="./src/styles.css?v=3.0-2312260913">
+  <link id="appManifest" rel="manifest" href="./manifest.webmanifest?v=3.0-2312260933">
+  <link rel="icon" href="./icons/favicon.ico?v=3.0-2312260933" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png?v=3.0-2312260933">
+  <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png?v=3.0-2312260933">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=3.0-2312260933">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=3.0-2312260933">
+  <link rel="stylesheet" href="./src/styles.css?v=3.0-2312260933">
 </head>
 <body data-theme="classic">
-  <script src="./src/boot.js?v=3.0-2312260913"></script>
+  <script src="./src/boot.js?v=3.0-2312260933"></script>
   <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
     <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7V6a2 2 0 0 1 2-2h13v3"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><circle cx="16.5" cy="14" r="1" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
@@ -46,7 +46,7 @@
   <main class="app-shell">
     <header class="app-header">
       <div class="brand-block">
-        <img class="app-logo" src="./icons/logo-portfel-pro.png?v=3.0-2312260913" alt="Portfel PRO" width="46" height="46">
+        <img class="app-logo" src="./icons/logo-portfel-pro.png?v=3.0-2312260933" alt="Portfel PRO" width="46" height="46">
         <div>
           <h1>Portfel PRO</h1>
           <p id="todayLabel">&nbsp;</p>
@@ -128,11 +128,11 @@
           </article>
         </div>
         <div class="start-tiles-row start-tiles-small">
-          <article class="summary-card">
+          <article class="summary-card income-summary-card">
             <span>Przychody</span>
             <strong id="startIncome" class="amount-income">0,00 zł</strong>
           </article>
-          <article class="summary-card">
+          <article class="summary-card expense-summary-card">
             <span>Wydatki</span>
             <strong id="startExpense" class="amount-expense">0,00 zł</strong>
           </article>
@@ -152,7 +152,7 @@
       <div class="start-columns">
       <section class="panel quick-parser-panel main-task-panel">
         <div class="panel-title-row quick-panel-head">
-          <h2><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Nowy wpis</h2>
+          <h2 class="sr-only">Nowy wpis</h2>
           <details class="how-to-dictate">
             <summary>Jak dyktować?</summary>
             <div class="how-to-dictate-body">
@@ -701,7 +701,7 @@
         <div class="panel-title-row">
           <div>
             <h2>Pomoc i instrukcja obsługi</h2>
-            <p>Krótka instrukcja dla Portfel PRO 3.0 v23.12.26.0913.</p>
+            <p>Krótka instrukcja dla Portfel PRO 3.0 v23.12.26.0933.</p>
           </div>
         </div>
 
@@ -831,7 +831,7 @@
             <ol>
               <li>W sekcji <strong>Więcej → Ustawienia</strong> kliknij <strong>Odśwież program</strong>.</li>
               <li>Odśwież stronę w przeglądarce.</li>
-              <li>Jeżeli dalej widzisz starą wersję, otwórz adres z dopiskiem <code>?v=3.0-2312260913</code>.</li>
+              <li>Jeżeli dalej widzisz starą wersję, otwórz adres z dopiskiem <code>?v=3.0-2312260933</code>.</li>
             </ol>
           </article>
         </div>
@@ -944,7 +944,7 @@
           <button id="cacheResetButton" class="ghost" type="button">Odśwież program</button>
         </div>
         <p id="installStatus" class="settings-status">Sprawdzam możliwość instalacji…</p>
-        <p class="app-version-line">Wersja programu: <span id="appVersionBadge" class="version-badge">3.0 v23.12.26.0913</span></p>
+        <p class="app-version-line">Wersja programu: <span id="appVersionBadge" class="version-badge">3.0 v23.12.26.0933</span></p>
         </div>
       </details>
 
@@ -1134,9 +1134,9 @@
     </section>
   </main>
 
-  <script src="./src/config.js?v=3.0-2312260913"></script>
-  <script src="./src/embed-core.js?v=3.0-2312260913"></script>
-  <script src="./src/embed.js?v=3.0-2312260913"></script>
-  <script src="./src/app.js?v=3.0-2312260913" type="module"></script>
+  <script src="./src/config.js?v=3.0-2312260933"></script>
+  <script src="./src/embed-core.js?v=3.0-2312260933"></script>
+  <script src="./src/embed.js?v=3.0-2312260933"></script>
+  <script src="./src/app.js?v=3.0-2312260933" type="module"></script>
 </body>
 </html>

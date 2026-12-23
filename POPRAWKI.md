@@ -337,3 +337,10 @@ Razem: 51
 - [x] **W3** (Estetyka i paleta) – Zbyt cukierkowe kolory i płaskie przyciski bez gradientów ani ozdobników.
   - Gdzie: `src/styles.css`, `src/modules/config.js`
   - Naprawa: Wprowadzono stonowaną, profesjonalną paletę finansową dla motywów aplikacji oraz subtelne gradienty, delikatne rozjaśnienie górnej krawędzi i lekkie cienie na przyciskach i aktywnej zakładce przy zachowaniu czytelnego kontrastu.
+
+## Poprawki ekranu Start i menu (3.0 v23.12.26.0933)
+
+- [x] **W4** – Usunąć napis „+ Nowy wpis” na Starcie. Zrobione (`index.html`, nagłówek tylko dla czytników ekranu).
+- [x] **W5** – Ozdobny lewy pasek na wszystkich kafelkach Startu w kolorach znaczenia. Zrobione (`index.html`, `src/styles.css`).
+- [x] **W6** – Nagłówek „Portfel PRO” zgodny z motywem. Zrobione (`src/styles.css`).
+- [x] **W7** – Większe etykiety menu „Więcej”, zgodne z ustawieniem „Rozmiar czcionki”; przyczyną była reguła 11 px dla `.app-tabs .tab-label`. Zrobione (`src/styles.css`).

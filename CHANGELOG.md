@@ -2,6 +2,15 @@
 
 Historia zmian. Aktualny stan projektu: [RAPORT_PROGRAMISTY.md](RAPORT_PROGRAMISTY.md).
 
+## 3.0 v23.12.26.0933 (23.12.2026)
+
+**Dopracowanie ekranu Start, nagłówka i menu „Więcej”**
+
+- Usunięto napis „+ Nowy wpis” nad polem wpisu (pole, „Jak dyktować?”, Dyktuj i Rozpoznaj zostają; nagłówek pozostał tylko dla czytników ekranu).
+- Wszystkie kafelki Startu mają ozdobny lewy pasek jak „W portfelu teraz”: Przychody – stonowany kolor przychodu, Wydatki – kolor wydatku, Wynik firmy – przygaszony akcent motywu.
+- Nagłówek „Portfel PRO” przyjmuje kolory wybranego motywu (również rubinowego i ciemnego) zamiast stałej bieli.
+- Menu „Więcej”: etykiety powiększone do 16 px i skalowane ustawieniem „Rozmiar czcionki” (np. 20,8 px przy bardzo dużej); dolna belka zakładek nadal mieści się bez przepełnienia.
+
 ## 3.0 v23.12.26.0913 (23.12.2026)
 
 **Poprawki wyglądu, kontrastu pól i dolnej belki na Androidzie**

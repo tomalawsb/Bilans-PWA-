@@ -1,5 +1,5 @@
 // Walidacja pól importowanych wpisów (F1, F5, F6). Czyste funkcje – bez DOM i bazy.
-import { normalizeText } from './learning.js?v=3.0-2312260913';
+import { normalizeText } from './learning.js?v=3.0-2312260933';
 
 export const PAYMENT_METHODS = ['nieokreślona', 'gotówka', 'karta', 'bank', 'blik', 'inne'];
 const PAYMENT_ALIASES = {

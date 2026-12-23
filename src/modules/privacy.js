@@ -1,5 +1,5 @@
 // Ustawienia prywatności (S2, S3, S6, S7): co może opuścić urządzenie.
-import { safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2312260913';
+import { safeJsonParseLocalStorage, setJsonLocalStorage } from './storage.js?v=3.0-2312260933';
 
 export const PRIVACY_SETTINGS_KEY = 'portfel-pro-privacy-v1';
 export const AI_SESSION_KEY = 'portfel-pro-ai-key-session';

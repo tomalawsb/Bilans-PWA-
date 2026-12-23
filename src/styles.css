@@ -4957,3 +4957,54 @@ body[data-theme="dark"] .year-day {
 .undo-toast button:hover:not(:disabled) {
   background: linear-gradient(180deg, #FFFFFF 0%, #CBD5E1 100%);
 }
+
+
+/* =====================================================================
+   Poprawki 3.0 (2): nagłówek w kolorach motywu, ozdobne lewe paski
+   wszystkich kafelków Startu, czytelne menu „Więcej”, bez nagłówka „Nowy wpis”.
+   ===================================================================== */
+.quick-panel-head { justify-content: center; margin-bottom: 6px; }
+.quick-panel-head h2.sr-only { flex: 0 0 auto; }
+
+/* Nagłówek „Portfel PRO” podąża za wybranym motywem */
+.app-header,
+body[data-theme] .app-header {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-2) 70%, var(--panel)) 0%, var(--panel) 100%);
+  border-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+}
+body[data-theme] .app-header h1 { color: var(--text); }
+body[data-theme="dark"] .app-header {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-2) 80%, var(--panel)) 0%, var(--panel) 100%);
+}
+
+/* Ozdobny lewy pasek na każdym kafelku Startu (znaczenie = kolor) */
+.start-tiles .summary-card { border-left: 3px solid var(--line-strong); }
+.start-tiles .income-summary-card { border-left-color: color-mix(in srgb, var(--income) 75%, var(--panel)); }
+.start-tiles .expense-summary-card { border-left-color: color-mix(in srgb, var(--expense) 75%, var(--panel)); }
+.start-tiles .payout-summary-card { border-left-color: color-mix(in srgb, var(--accent) 55%, var(--panel)); }
+.start-tiles .wallet-start-card { border-left: 3px solid var(--accent); }
+.start-tiles .month-start-card { border-left-width: 4px; }
+
+/* Menu „Więcej”: większe, czytelne etykiety zgodne z ustawieniem „Rozmiar czcionki” */
+.more-menu .tab-button,
+.app-tabs .more-menu .tab-button {
+  min-height: calc(50px * var(--font-scale, 1));
+  padding: 10px 14px !important;
+  gap: 12px !important;
+  font-size: calc(16px * var(--font-scale, 1)) !important;
+  font-weight: 600;
+  color: var(--text);
+  justify-content: flex-start;
+}
+.more-menu .tab-button .tab-label,
+.app-tabs .more-menu .tab-label {
+  font-size: calc(16px * var(--font-scale, 1)) !important;
+  letter-spacing: 0 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+}
+.more-menu .tab-button .tab-icon .icon { width: 22px; height: 22px; }
+@media (max-width: 640px) {
+  .app-tabs > .tab-button .tab-label,
+  .app-tabs > .more-wrap .more-button .tab-label { font-size: calc(11px * var(--font-scale, 1)) !important; }
+}

@@ -1,23 +1,23 @@
-import { ensureDataYearAvailable, renderCalendar, renderYearCalendar } from './calendar.js?v=3.0-2312260913';
-import { ENTRY_SYNC_BACKFILL_KEY, KNOWN_DATA_YEARS_KEY, formatScope, normalizeScope } from './config.js?v=3.0-2312260913';
-import { deleteEntry, getAvailableEntryYears, getEntryById, saveEntry } from './db.js?v=3.0-2312260913';
-import { el } from './dom.js?v=3.0-2312260913';
-import { getStorageMode, hasDropboxConnection, syncDropboxYearFile } from './dropbox.js?v=3.0-2312260913';
-import { rememberDeletedEntry } from './entry-meta.js?v=3.0-2312260913';
-import { promptMoveEntry } from './entry-move.js?v=3.0-2312260913';
-import { makeEntryFromForm, reloadEntries, resetForm } from './form.js?v=3.0-2312260913';
-import { learnFromParsedEntries } from './learning.js?v=3.0-2312260913';
-import { formatMoney } from './money.js?v=3.0-2312260913';
-import { renderMainReport, renderSummary } from './reports.js?v=3.0-2312260913';
-import { renderReportsTab } from './report-view.js?v=3.0-2312260913';
-import { clearFormSuggestions } from './entry-form-assist.js?v=3.0-2312260913';
-import { state } from './state.js?v=3.0-2312260913';
-import { clearSemanticSearch, confirmDuplicatesBeforeSave, scoreBadgeHtml, semanticFilter, semanticSearchEnabled } from './semantic.js?v=3.0-2312260913';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
-import { resolveReportGroup } from './tag-rules.js?v=3.0-2312260913';
-import { confirmDialog, escapeHtml, isNetworkAvailable, reportError, showMessage } from './ui-common.js?v=3.0-2312260913';
-import { renderWalletReport } from './wallet.js?v=3.0-2312260913';
-import { getCachedDataYears, getKnownDataYears, getSelectedHistoryYears, markDataYearsCached, normalizeDataYear, registerKnownDataYears, saveSelectedHistoryYears, todayISO } from './years.js?v=3.0-2312260913';
+import { ensureDataYearAvailable, renderCalendar, renderYearCalendar } from './calendar.js?v=3.0-2312260933';
+import { ENTRY_SYNC_BACKFILL_KEY, KNOWN_DATA_YEARS_KEY, formatScope, normalizeScope } from './config.js?v=3.0-2312260933';
+import { deleteEntry, getAvailableEntryYears, getEntryById, saveEntry } from './db.js?v=3.0-2312260933';
+import { el } from './dom.js?v=3.0-2312260933';
+import { getStorageMode, hasDropboxConnection, syncDropboxYearFile } from './dropbox.js?v=3.0-2312260933';
+import { rememberDeletedEntry } from './entry-meta.js?v=3.0-2312260933';
+import { promptMoveEntry } from './entry-move.js?v=3.0-2312260933';
+import { makeEntryFromForm, reloadEntries, resetForm } from './form.js?v=3.0-2312260933';
+import { learnFromParsedEntries } from './learning.js?v=3.0-2312260933';
+import { formatMoney } from './money.js?v=3.0-2312260933';
+import { renderMainReport, renderSummary } from './reports.js?v=3.0-2312260933';
+import { renderReportsTab } from './report-view.js?v=3.0-2312260933';
+import { clearFormSuggestions } from './entry-form-assist.js?v=3.0-2312260933';
+import { state } from './state.js?v=3.0-2312260933';
+import { clearSemanticSearch, confirmDuplicatesBeforeSave, scoreBadgeHtml, semanticFilter, semanticSearchEnabled } from './semantic.js?v=3.0-2312260933';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260933';
+import { resolveReportGroup } from './tag-rules.js?v=3.0-2312260933';
+import { confirmDialog, escapeHtml, isNetworkAvailable, reportError, showMessage } from './ui-common.js?v=3.0-2312260933';
+import { renderWalletReport } from './wallet.js?v=3.0-2312260933';
+import { getCachedDataYears, getKnownDataYears, getSelectedHistoryYears, markDataYearsCached, normalizeDataYear, registerKnownDataYears, saveSelectedHistoryYears, todayISO } from './years.js?v=3.0-2312260933';
 
 function getCurrentFilters() {
   return {

@@ -1,12 +1,12 @@
-import { getAllCategories, normalizeKnownCategory } from './categories.js?v=3.0-2312260913';
-import { MAIN_REPORT_SETTINGS_KEY } from './config.js?v=3.0-2312260913';
-import { el } from './dom.js?v=3.0-2312260913';
-import { formatMoney, fromCents, sumMoney, toCents } from './money.js?v=3.0-2312260913';
-import { state } from './state.js?v=3.0-2312260913';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
-import { isFirmEntry, isHomeExpense } from './report-calc.js?v=3.0-2312260913';
-import { escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2312260913';
-import { monthKey, todayISO } from './years.js?v=3.0-2312260913';
+import { getAllCategories, normalizeKnownCategory } from './categories.js?v=3.0-2312260933';
+import { MAIN_REPORT_SETTINGS_KEY } from './config.js?v=3.0-2312260933';
+import { el } from './dom.js?v=3.0-2312260933';
+import { formatMoney, fromCents, sumMoney, toCents } from './money.js?v=3.0-2312260933';
+import { state } from './state.js?v=3.0-2312260933';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260933';
+import { isFirmEntry, isHomeExpense } from './report-calc.js?v=3.0-2312260933';
+import { escapeHtml, reportError, showMessage } from './ui-common.js?v=3.0-2312260933';
+import { monthKey, todayISO } from './years.js?v=3.0-2312260933';
 
 export function summarize(entries) {
   let incomeCents = 0;

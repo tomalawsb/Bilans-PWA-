@@ -11,7 +11,7 @@
   const installedKey = 'bilans-embed-browser-installed-v1';
   const loadingKey = 'bilans-embed-browser-loading-v1';
   const crashKey = 'bilans-embed-browser-crash-v1';
-  const WORKER_URL = './src/embed-worker.js?v=3.0-2312260913';
+  const WORKER_URL = './src/embed-worker.js?v=3.0-2312260933';
   const isNativeApp = Boolean(window.BilansNativeExport || window.Capacitor?.isNativePlatform?.());
   const local = !isNativeApp && ['127.0.0.1', 'localhost'].includes(location.hostname) && location.protocol === 'http:';
   const core = window.BilansEmbedCore;

@@ -1,11 +1,11 @@
-import { CACHED_DATA_YEARS_KEY, DIRTY_DATA_YEARS_KEY, HISTORY_YEARS_KEY, KNOWN_DATA_YEARS_KEY, LAST_ACTIVE_YEAR_KEY } from './config.js?v=3.0-2312260913';
-import { el } from './dom.js?v=3.0-2312260913';
-import { reloadEntries } from './form.js?v=3.0-2312260913';
-import { renderHistoryYearFilters } from './history.js?v=3.0-2312260913';
-import { WEEKDAYS } from './namedays.js?v=3.0-2312260913';
-import { dataYearDirtyGenerations, state } from './state.js?v=3.0-2312260913';
-import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260913';
-import { reportError, showMessage } from './ui-common.js?v=3.0-2312260913';
+import { CACHED_DATA_YEARS_KEY, DIRTY_DATA_YEARS_KEY, HISTORY_YEARS_KEY, KNOWN_DATA_YEARS_KEY, LAST_ACTIVE_YEAR_KEY } from './config.js?v=3.0-2312260933';
+import { el } from './dom.js?v=3.0-2312260933';
+import { reloadEntries } from './form.js?v=3.0-2312260933';
+import { renderHistoryYearFilters } from './history.js?v=3.0-2312260933';
+import { WEEKDAYS } from './namedays.js?v=3.0-2312260933';
+import { dataYearDirtyGenerations, state } from './state.js?v=3.0-2312260933';
+import { scheduleDropboxAutoSync } from './sync.js?v=3.0-2312260933';
+import { reportError, showMessage } from './ui-common.js?v=3.0-2312260933';
 
 export function todayISO() {
   const now = new Date();

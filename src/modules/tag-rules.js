@@ -1,11 +1,11 @@
-import { reportError } from './ui-common.js?v=3.0-2312260913';
-import { isKnownCategory, normalizeKnownCategory } from './categories.js?v=3.0-2312260913';
-import { LEARNING_RULES_UPDATED_AT_KEY, TAG_RULES_UPDATED_AT_KEY } from './config.js?v=3.0-2312260913';
-import { makeSyncId } from './entry-meta.js?v=3.0-2312260913';
-import { normalizeText } from './learning.js?v=3.0-2312260913';
-import { normalizeTags } from './money.js?v=3.0-2312260913';
-import { cleanDescription } from './parser.js?v=3.0-2312260913';
-import { state } from './state.js?v=3.0-2312260913';
+import { reportError } from './ui-common.js?v=3.0-2312260933';
+import { isKnownCategory, normalizeKnownCategory } from './categories.js?v=3.0-2312260933';
+import { LEARNING_RULES_UPDATED_AT_KEY, TAG_RULES_UPDATED_AT_KEY } from './config.js?v=3.0-2312260933';
+import { makeSyncId } from './entry-meta.js?v=3.0-2312260933';
+import { normalizeText } from './learning.js?v=3.0-2312260933';
+import { normalizeTags } from './money.js?v=3.0-2312260933';
+import { cleanDescription } from './parser.js?v=3.0-2312260933';
+import { state } from './state.js?v=3.0-2312260933';
 
 export function ruleIdFromName(name) {
   return `rule-${normalizeText(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || Date.now()}`;

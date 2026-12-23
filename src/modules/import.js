@@ -1,20 +1,20 @@
-import { kvSet } from './kv-store.js?v=3.0-2312260913';
-import { makeExportPayload } from './dropbox.js?v=3.0-2312260913';
-import { importAiSettingsFromPayload } from './ai-settings.js?v=3.0-2312260913';
-import { DROPBOX_YEARLY_SCHEMA } from './config.js?v=3.0-2312260913';
-import { applyEntryChanges, getAllEntries, getEntriesForYear, importTagRulesFromPayload } from './db.js?v=3.0-2312260913';
-import { el } from './dom.js?v=3.0-2312260913';
-import { applyImportedDeletions, collectDeletedEntries, deletedEntriesMap, forgetDeletedEntriesForImportedEntries, getDeletedEntries, isEntryBlockedByDeletion, rememberDeletedEntries, rememberDeletedEntry, saveDeletedEntries, stripLocalId } from './entry-meta.js?v=3.0-2312260913';
-import { reloadEntries } from './form.js?v=3.0-2312260913';
-import { renderHistoryYearFilters } from './history.js?v=3.0-2312260913';
-import { collectImportedEntries, entrySignature, isImportableEntry, isIncomingEntryNewer, normalizeImportedEntry } from './import-normalize.js?v=3.0-2312260913';
-import { getInventoryItems, getInventoryMovements, getInventoryPending, importInventoryFromPayload, normalizeInventoryPayload } from './inventory-store.js?v=3.0-2312260913';
-import { importLearningRulesFromPayload } from './learning.js?v=3.0-2312260913';
-import { state } from './state.js?v=3.0-2312260913';
-import { importThemeFromPayload } from './theme.js?v=3.0-2312260913';
-import { confirmDialog, downloadJsonFile, reportError, showMessage } from './ui-common.js?v=3.0-2312260913';
-import { importCustomCategoriesFromPayload, importWalletStateFromPayload, importWalletYearSummaries } from './wallet.js?v=3.0-2312260913';
-import { markDataYearDirty, markDataYearsCached, normalizeDataYear, registerKnownDataYears } from './years.js?v=3.0-2312260913';
+import { kvSet } from './kv-store.js?v=3.0-2312260933';
+import { makeExportPayload } from './dropbox.js?v=3.0-2312260933';
+import { importAiSettingsFromPayload } from './ai-settings.js?v=3.0-2312260933';
+import { DROPBOX_YEARLY_SCHEMA } from './config.js?v=3.0-2312260933';
+import { applyEntryChanges, getAllEntries, getEntriesForYear, importTagRulesFromPayload } from './db.js?v=3.0-2312260933';
+import { el } from './dom.js?v=3.0-2312260933';
+import { applyImportedDeletions, collectDeletedEntries, deletedEntriesMap, forgetDeletedEntriesForImportedEntries, getDeletedEntries, isEntryBlockedByDeletion, rememberDeletedEntries, rememberDeletedEntry, saveDeletedEntries, stripLocalId } from './entry-meta.js?v=3.0-2312260933';
+import { reloadEntries } from './form.js?v=3.0-2312260933';
+import { renderHistoryYearFilters } from './history.js?v=3.0-2312260933';
+import { collectImportedEntries, entrySignature, isImportableEntry, isIncomingEntryNewer, normalizeImportedEntry } from './import-normalize.js?v=3.0-2312260933';
+import { getInventoryItems, getInventoryMovements, getInventoryPending, importInventoryFromPayload, normalizeInventoryPayload } from './inventory-store.js?v=3.0-2312260933';
+import { importLearningRulesFromPayload } from './learning.js?v=3.0-2312260933';
+import { state } from './state.js?v=3.0-2312260933';
+import { importThemeFromPayload } from './theme.js?v=3.0-2312260933';
+import { confirmDialog, downloadJsonFile, reportError, showMessage } from './ui-common.js?v=3.0-2312260933';
+import { importCustomCategoriesFromPayload, importWalletStateFromPayload, importWalletYearSummaries } from './wallet.js?v=3.0-2312260933';
+import { markDataYearDirty, markDataYearsCached, normalizeDataYear, registerKnownDataYears } from './years.js?v=3.0-2312260933';
 
 function hasImportableSettingsPayload(payload) {
   if (!payload || typeof payload !== 'object') return false;
